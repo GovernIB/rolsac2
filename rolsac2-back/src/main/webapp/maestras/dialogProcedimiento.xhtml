@@ -173,7 +173,7 @@
                                               requiredMessage="#{labels['dict.obligatorio.fechaPublicacion']}"
                                               required="#{empty param['formDialog:closeButton']}"
                                               showTime="true" showOn="button" widgetVar="fechaWidget">
-                                    <p:ajax event="change" process="@this" update=":formDialog:bloqueTxtFechaPublicacion"/>
+                                    <p:ajax event="change" process="@this" />
                                 </p:datePicker>
                             </p>
                             </h:panelGroup>

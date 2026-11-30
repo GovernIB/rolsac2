@@ -120,7 +120,7 @@
                         <h:panelGroup id="bloqueValTxtFechaPublicacion" layout="block">
                         <p:outputLabel value="#{labels['dialogServicio.fecha.publicacion']}:" for="txtFechaPublicacion" styleClass="mb-1 pt-0 negrita" pt:aria-label="#{labels['dialogServicio.fecha.publicacion']}:"/>
                         <p>
-                            <p:datePicker showIcon="#{dialogServicio.isModoConsulta() ? 'false' : 'true'}" id="txtFechaPublicacion" styleClass="fecha" locale="#{sessionBean.lang}" readonly="#{dialogServicio.isModoConsulta()}" value="#{dialogServicio.data.fechaPublicacion}" pattern="dd/MM/yyyy HH:mm" showTime="true" showOn="button" required="#{empty param['formDialog:closeButton']}" widgetVar="fechaWidget"><p:ajax event="change" process="@this" update=":formDialog:bloqueValTxtFechaPublicacion"/></p:datePicker>
+                            <p:datePicker showIcon="#{dialogServicio.isModoConsulta() ? 'false' : 'true'}" id="txtFechaPublicacion" styleClass="fecha" locale="#{sessionBean.lang}" readonly="#{dialogServicio.isModoConsulta()}" value="#{dialogServicio.data.fechaPublicacion}" pattern="dd/MM/yyyy HH:mm" showTime="true" showOn="button" required="#{empty param['formDialog:closeButton']}" widgetVar="fechaWidget"><p:ajax event="change" process="@this" /></p:datePicker>
                         </p>
                     </h:panelGroup>
                     </div>
