@@ -89,7 +89,7 @@
                         <h:panelGroup id="bloqueValTxtFechaPublicacion" layout="block">
                         <p:outputLabel value="#{labels['dialogProcedimientoTramite.fechaPublicacion']}:" for="txtFechaPublicacion" styleClass="mb-1 pt-0 negrita" pt:aria-label="#{labels['dialogProcedimientoTramite.fechaPublicacion']}:"/>
                         <p>
-                            <p:datePicker showIcon="#{dialogProcedimientoTramite.isModoConsulta() ? 'false' : 'true'}" id="txtFechaPublicacion" styleClass="fecha" locale="#{sessionBean.lang}" readonly="#{dialogProcedimientoTramite.isModoConsulta()}" value="#{dialogProcedimientoTramite.data.fechaPublicacion}" pattern="dd/MM/yyyy HH:mm" required="#{empty param['formDialog:closeButton']}" showTime="true" requiredMessage="#{labels['dict.obligatorio.fechaPublicacion']}" widgetVar="fechaWidget" showOn="button"><p:ajax event="change" process="@this" update=":formDialog:bloqueValTxtFechaPublicacion"/></p:datePicker>
+                            <p:datePicker showIcon="#{dialogProcedimientoTramite.isModoConsulta() ? 'false' : 'true'}" id="txtFechaPublicacion" styleClass="fecha" locale="#{sessionBean.lang}" readonly="#{dialogProcedimientoTramite.isModoConsulta()}" value="#{dialogProcedimientoTramite.data.fechaPublicacion}" pattern="dd/MM/yyyy HH:mm" required="#{empty param['formDialog:closeButton']}" showTime="true" requiredMessage="#{labels['dict.obligatorio.fechaPublicacion']}" widgetVar="fechaWidget" showOn="button"><p:ajax event="change" process="@this" /></p:datePicker>
                         </p>
                     </h:panelGroup>
                     </div>
@@ -120,7 +120,7 @@
                         <h:panelGroup id="bloqueValTxtFechaInicio" layout="block">
                         <p:outputLabel value="#{labels['dialogProcedimientoTramite.fechaInicio']}:" for="txtFechaInicio" styleClass="mb-1 pt-0 negrita" pt:aria-label="#{labels['dialogProcedimientoTramite.fechaInicio']}:"/>
                         <p>
-                            <p:datePicker showIcon="#{dialogProcedimientoTramite.isModoConsulta() ? 'false' : 'true'}" id="txtFechaInicio" styleClass="fecha" locale="#{sessionBean.lang}" readonly="#{dialogProcedimientoTramite.isModoConsulta()}" value="#{dialogProcedimientoTramite.data.fechaInicio}" required="#{empty param['formDialog:closeButton']}" requiredMessage="#{labels['dict.obligatorio.fechaInicio']}" showTime="true" pattern="dd/MM/yyyy HH:mm" showOn="button" widgetVar="fechaInicioWidget"><p:ajax event="change" process="@this" update=":formDialog:bloqueValTxtFechaInicio"/></p:datePicker>
+                            <p:datePicker showIcon="#{dialogProcedimientoTramite.isModoConsulta() ? 'false' : 'true'}" id="txtFechaInicio" styleClass="fecha" locale="#{sessionBean.lang}" readonly="#{dialogProcedimientoTramite.isModoConsulta()}" value="#{dialogProcedimientoTramite.data.fechaInicio}" required="#{empty param['formDialog:closeButton']}" requiredMessage="#{labels['dict.obligatorio.fechaInicio']}" showTime="true" pattern="dd/MM/yyyy HH:mm" showOn="button" widgetVar="fechaInicioWidget"><p:ajax event="change" process="@this" /></p:datePicker>
                         </p>
                     </h:panelGroup>
                     </div>
@@ -252,7 +252,7 @@
                                 <p:outputLabel id="lbltxtTraId" styleClass="mr-2 mb-1 pt-0 negrita" value="#{labels['dict.identificador']}:" for="txtTraId" pt:aria-label="#{labels['dict.identificador']}:"/>
                                 <p:inputText id="txtTraId" readonly="#{dialogProcedimientoTramite.isModoConsulta() ||                                                   !dialogProcedimientoTramite.canalesSeleccionados.contains('TEL')}" value="#{dialogProcedimientoTramite.data.tipoTramitacion.tramiteId}" styleClass="w95" onblur="this.value = this.value.toUpperCase();" requiredMessage="#{labels['dict.obligatorio.identificador']}" required="#{empty param['formDialog:closeButton'] and dialogProcedimientoTramite.isOpcionTelematicaDatos()}" maxlength="255">
                                     <p:keyFilter regEx="/[0-9_-a-zA-Z\.]/i" preventPaste="false"/>
-                                    <f:validateRegex pattern="^[0-9_-a-zA-Z\.]{1,50}$"/>
+                                    <f:validateRegex pattern="^[0-9_-a-zA-Z\.]{1,50}$" disabled="#{not empty param['formDialog:closeButton']}" />
                                 <p:ajax event="blur" process="@this" update=":formDialog:bloqueValTxtTraId"/></p:inputText>
                             </h:panelGroup>
                     </div>
