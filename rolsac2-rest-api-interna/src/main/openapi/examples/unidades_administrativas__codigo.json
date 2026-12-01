@@ -1,0 +1,39 @@
+{
+  "dateDownload": "2026-12-01T13:22:35.717112+01:00",
+  "totalCount": 1,
+  "itemsReturned": 1,
+  "pageSize": "10",
+  "totalPages": 1,
+  "page": 0,
+  "items": [
+    {
+      "link_padre": null,
+      "codigo": 1,
+      "codigoDIR3": "A04003003",
+      "link_entidad": null,
+      "dominio": null,
+      "email": null,
+      "fax": null,
+      "nombre": "Gobierno de las Islas Baleares",
+      "estado": null,
+      "orden": null,
+      "presentacion": null,
+      "responsableNombre": null,
+      "responsableEmail": null,
+      "link_responsableSexo": null,
+      "link_tipo": null,
+      "telefono": null,
+      "url": null,
+      "identificador": "Gobierno de las Islas Baleares",
+      "usuarioAuditoria": null,
+      "version": null,
+      "responsable": null,
+      "abreviatura": null
+    }
+  ],
+  "tiempo": 44,
+  "status": "200",
+  "mensaje": null,
+  "resultadoURL": null,
+  "resultadoLong": null
+}

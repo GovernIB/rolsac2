@@ -1,0 +1,29 @@
+{
+  "dateDownload": "2026-12-01T13:22:35.717112+01:00",
+  "totalCount": 1,
+  "itemsReturned": 1,
+  "pageSize": "0",
+  "totalPages": 0,
+  "page": 0,
+  "items": [
+    {
+      "codigo": 1,
+      "fechaAprobacion": null,
+      "numero": null,
+      "fechaBoletin": null,
+      "numeroBoletin": null,
+      "urlBoletin": null,
+      "nombre": "Normativa de ejemplo",
+      "nombreResponsable": null,
+      "vigente": null,
+      "link_boletinOficial": null,
+      "link_tipoNormativa": null,
+      "link_entidad": null
+    }
+  ],
+  "tiempo": 44,
+  "status": "200",
+  "mensaje": null,
+  "resultadoURL": null,
+  "resultadoLong": null
+}

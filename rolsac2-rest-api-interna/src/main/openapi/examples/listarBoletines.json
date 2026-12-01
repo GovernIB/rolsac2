@@ -1,0 +1,33 @@
+{
+  "dateDownload": "2026-12-01T13:22:35.717112+01:00",
+  "totalCount": 3,
+  "itemsReturned": 3,
+  "pageSize": "10",
+  "totalPages": 1,
+  "page": 0,
+  "items": [
+    {
+      "identificador": "DOUE",
+      "url": null,
+      "codigo": 22,
+      "nombre": "DOUE"
+    },
+    {
+      "identificador": "BOE",
+      "url": null,
+      "codigo": 21,
+      "nombre": "BOE"
+    },
+    {
+      "identificador": "BOIB",
+      "url": "http://boib.caib.es/pdf/2009015/mp2.pdf",
+      "codigo": 1,
+      "nombre": "BOIB"
+    }
+  ],
+  "tiempo": 44,
+  "status": "200",
+  "mensaje": null,
+  "resultadoURL": null,
+  "resultadoLong": null
+}

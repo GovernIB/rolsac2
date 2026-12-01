@@ -1,0 +1,23 @@
+{
+  "dateDownload": null,
+  "totalCount": null,
+  "itemsReturned": null,
+  "pageSize": null,
+  "totalPages": null,
+  "page": null,
+  "items": null,
+  "tiempo": 44,
+  "status": "200",
+  "mensaje": "La petición ha sido procesada correctamente",
+  "resultadoURL": null,
+  "resultadoLong": null,
+  "resultado": [
+    {
+      "referencia": "FICHERO-EJEMPLO",
+      "filename": "ejemplo.txt",
+      "codigo": 1,
+      "tipo": "text/plain",
+      "contenido": "RWplbXBsbyBkZSBmaWNoZXJv"
+    }
+  ]
+}

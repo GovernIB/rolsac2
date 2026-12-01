@@ -1,0 +1,37 @@
+{
+  "dateDownload": "2026-12-01T13:22:35.717112+01:00",
+  "totalCount": 1,
+  "itemsReturned": 1,
+  "pageSize": "10",
+  "totalPages": 1,
+  "page": 0,
+  "items": [
+    {
+      "codigoWF": 1,
+      "procedimientoWF": 1,
+      "fase": null,
+      "tasas": [],
+      "requisitos": null,
+      "nombre": "Solicitud de ejemplo",
+      "documentacion": null,
+      "observacion": null,
+      "terminoMaximo": null,
+      "fechaPublicacion": null,
+      "fechaInicio": null,
+      "fechaCierre": null,
+      "tramitPresencial": null,
+      "tramitElectronica": null,
+      "tramitTelefonica": null,
+      "codigo": 1,
+      "link_unidadAdministrativa": null,
+      "link_procedimiento": null,
+      "link_tipoTramitacion": null,
+      "link_plantillaSel": null
+    }
+  ],
+  "tiempo": 44,
+  "status": "200",
+  "mensaje": null,
+  "resultadoURL": null,
+  "resultadoLong": null
+}

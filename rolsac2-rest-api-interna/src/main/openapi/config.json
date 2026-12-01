@@ -1,0 +1,2303 @@
+{
+  "schemas": {
+    "TipoBoletin": {
+      "type": "object",
+      "description": "Tipo de boletín oficial",
+      "required": [
+        "identificador"
+      ],
+      "properties": {
+        "identificador": {
+          "type": "string",
+          "description": "Identificador del boletín"
+        },
+        "url": {
+          "type": "string",
+          "nullable": true,
+          "description": "URL del boletín oficial o fuente de publicación"
+        },
+        "codigo": {
+          "type": "integer",
+          "format": "int64",
+          "description": "Código numérico del boletín"
+        },
+        "nombre": {
+          "type": "string",
+          "description": "Nombre del boletín"
+        }
+      }
+    },
+    "TipoLegitimacion": {
+      "type": "object",
+      "description": "Objeto TipoLegitimacion devuelto por la API interna.",
+      "properties": {
+        "identificador": {
+          "type": "string",
+          "description": "Identificador del tipo de legitimación",
+          "nullable": true
+        },
+        "descripcion": {
+          "type": "string",
+          "description": "Descripción del tipo de legitimación",
+          "nullable": true
+        },
+        "codigo": {
+          "type": "integer",
+          "format": "int64",
+          "description": "Código numérico del tipo de legitimación",
+          "nullable": true
+        },
+        "porDefecto": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Indica si este tipo de legitimación se utiliza por defecto",
+          "nullable": true
+        }
+      }
+    },
+    "Fichero": {
+      "type": "object",
+      "description": "Objeto Fichero devuelto por la API interna.",
+      "properties": {
+        "referencia": {
+          "type": "string",
+          "description": "referencia",
+          "nullable": true
+        },
+        "filename": {
+          "type": "string",
+          "description": "filename",
+          "nullable": true
+        },
+        "codigo": {
+          "type": "integer",
+          "format": "int64",
+          "description": "codigo",
+          "nullable": true
+        },
+        "tipo": {
+          "type": "string",
+          "description": "tipo",
+          "nullable": true
+        },
+        "contenido": {
+          "type": "string",
+          "description": "contenido",
+          "nullable": true
+        }
+      }
+    },
+    "Procedimientos": {
+      "type": "object",
+      "description": "Objeto Procedimientos devuelto por la API interna.",
+      "properties": {
+        "codigo": {
+          "type": "integer",
+          "format": "int64",
+          "description": "codigo",
+          "nullable": false
+        },
+        "destinatarios": {
+          "type": "string",
+          "description": "destinatarios",
+          "nullable": true
+        },
+        "fechaActualizacion": {
+          "type": "integer",
+          "format": "int64",
+          "description": "Fecha (marca temporal; confirmar configuración de Jackson).",
+          "nullable": true
+        },
+        "fechaCaducidad": {
+          "type": "integer",
+          "format": "int64",
+          "description": "Fecha (marca temporal; confirmar configuración de Jackson).",
+          "nullable": true
+        },
+        "fechaPublicacion": {
+          "type": "integer",
+          "format": "int64",
+          "description": "Fecha (marca temporal; confirmar configuración de Jackson).",
+          "nullable": true
+        },
+        "observaciones": {
+          "type": "string",
+          "description": "observaciones",
+          "nullable": true
+        },
+        "requisitos": {
+          "type": "string",
+          "description": "requisitos",
+          "nullable": true
+        },
+        "codigoSIA": {
+          "type": "integer",
+          "format": "int32",
+          "description": "codigoSIA",
+          "nullable": true
+        },
+        "estadoSIA": {
+          "type": "string",
+          "description": "estadoSIA",
+          "nullable": true
+        },
+        "fechaSIA": {
+          "type": "integer",
+          "format": "int64",
+          "description": "Fecha (marca temporal; confirmar configuración de Jackson).",
+          "nullable": true
+        },
+        "linkUnidadAdministrativaCompetente": {
+          "allOf": [
+            {
+              "$ref": "#/components/schemas/Link"
+            }
+          ],
+          "description": "linkUnidadAdministrativaCompetente",
+          "nullable": true
+        },
+        "linkUnidadAdministrativaInstructora": {
+          "allOf": [
+            {
+              "$ref": "#/components/schemas/Link"
+            }
+          ],
+          "description": "linkUnidadAdministrativaInstructora",
+          "nullable": true
+        },
+        "comun": {
+          "type": "integer",
+          "format": "int32",
+          "description": "comun",
+          "nullable": false
+        },
+        "linkLopdInfoAdicional": {
+          "allOf": [
+            {
+              "$ref": "#/components/schemas/Link"
+            }
+          ],
+          "description": "linkLopdInfoAdicional",
+          "nullable": true
+        },
+        "lopdResponsable": {
+          "type": "string",
+          "description": "lopdResponsable",
+          "nullable": true
+        },
+        "lopdFinalidad": {
+          "type": "string",
+          "description": "lopdFinalidad",
+          "nullable": true
+        },
+        "lopdDestinatario": {
+          "type": "string",
+          "description": "lopdDestinatario",
+          "nullable": true
+        },
+        "lopdDerechos": {
+          "type": "string",
+          "description": "lopdDerechos",
+          "nullable": true
+        },
+        "lopdCabecera": {
+          "type": "string",
+          "description": "lopdCabecera",
+          "nullable": true
+        },
+        "lopdLegitimacion": {
+          "allOf": [
+            {
+              "$ref": "#/components/schemas/Legitimacion"
+            }
+          ],
+          "description": "lopdLegitimacion",
+          "nullable": true
+        },
+        "lopdComun": {
+          "type": "string",
+          "description": "lopdComun",
+          "nullable": true
+        },
+        "objeto": {
+          "type": "string",
+          "description": "objeto",
+          "nullable": true
+        },
+        "codigoWF": {
+          "type": "integer",
+          "format": "int64",
+          "description": "codigoWF",
+          "nullable": true
+        },
+        "tipo": {
+          "type": "string",
+          "description": "tipo",
+          "nullable": true
+        },
+        "workflow": {
+          "type": "string",
+          "description": "workflow",
+          "nullable": true
+        },
+        "estado": {
+          "type": "string",
+          "description": "estado",
+          "nullable": true
+        },
+        "interno": {
+          "type": "integer",
+          "format": "int32",
+          "description": "interno",
+          "nullable": true
+        },
+        "publicado": {
+          "type": "integer",
+          "format": "int32",
+          "description": "publicado",
+          "nullable": true
+        },
+        "iniciacion": {
+          "allOf": [
+            {
+              "$ref": "#/components/schemas/Inicio"
+            }
+          ],
+          "description": "iniciacion",
+          "nullable": true
+        },
+        "silencio": {
+          "allOf": [
+            {
+              "$ref": "#/components/schemas/Silencio"
+            }
+          ],
+          "description": "silencio",
+          "nullable": true
+        },
+        "tipoProcedimiento": {
+          "allOf": [
+            {
+              "$ref": "#/components/schemas/TipoProcedimiento"
+            }
+          ],
+          "description": "tipoProcedimiento",
+          "nullable": true
+        },
+        "tipoVia": {
+          "type": "integer",
+          "format": "int64",
+          "description": "tipoVia",
+          "nullable": true
+        },
+        "habilitadoApoderado": {
+          "type": "integer",
+          "format": "int32",
+          "description": "habilitadoApoderado",
+          "nullable": true
+        },
+        "habilitadoFuncionario": {
+          "type": "string",
+          "description": "habilitadoFuncionario",
+          "nullable": true
+        },
+        "responsableEmail": {
+          "type": "string",
+          "description": "responsableEmail",
+          "nullable": true
+        },
+        "responsableTelefono": {
+          "type": "string",
+          "description": "responsableTelefono",
+          "nullable": true
+        },
+        "datosContacto": {
+          "allOf": [
+            {
+              "$ref": "#/components/schemas/DatosContacto"
+            }
+          ],
+          "description": "datosContacto",
+          "nullable": true
+        },
+        "nombreProcedimientoWorkFlow": {
+          "type": "string",
+          "description": "nombreProcedimientoWorkFlow",
+          "nullable": true
+        },
+        "terminoResolucion": {
+          "type": "string",
+          "description": "terminoResolucion",
+          "nullable": true
+        },
+        "tramitElectronica": {
+          "type": "integer",
+          "format": "int32",
+          "description": "tramitElectronica",
+          "nullable": true
+        },
+        "tramitPresencial": {
+          "type": "integer",
+          "format": "int32",
+          "description": "tramitPresencial",
+          "nullable": true
+        },
+        "tramitTelefonica": {
+          "type": "integer",
+          "format": "int32",
+          "description": "tramitTelefonica",
+          "nullable": true
+        },
+        "activoLOPD": {
+          "type": "integer",
+          "format": "int32",
+          "description": "activoLOPD",
+          "nullable": true
+        },
+        "esPdu": {
+          "type": "integer",
+          "format": "int32",
+          "description": "esPdu",
+          "nullable": true
+        }
+      }
+    },
+    "Link": {
+      "type": "object",
+      "description": "Objeto Link devuelto por la API interna.",
+      "properties": {
+        "rel": {
+          "type": "string",
+          "description": "Entidad relacionada",
+          "nullable": true
+        },
+        "codigo": {
+          "type": "string",
+          "description": "Codigo",
+          "nullable": true
+        },
+        "href": {
+          "type": "string",
+          "description": "Url",
+          "nullable": true
+        },
+        "descripcion": {
+          "type": "string",
+          "description": "Descripcion",
+          "nullable": true
+        }
+      }
+    },
+    "Legitimacion": {
+      "type": "object",
+      "description": "Objeto Legitimacion devuelto por la API interna.",
+      "properties": {
+        "codigo": {
+          "type": "integer",
+          "format": "int64",
+          "description": "codigo",
+          "nullable": false
+        },
+        "identificador": {
+          "type": "string",
+          "description": "identificador",
+          "nullable": true
+        },
+        "descripcion": {
+          "type": "string",
+          "description": "descripcion",
+          "nullable": true
+        }
+      }
+    },
+    "Inicio": {
+      "type": "object",
+      "description": "Objeto Inicio devuelto por la API interna.",
+      "properties": {
+        "codigo": {
+          "type": "integer",
+          "format": "int64",
+          "description": "codigo",
+          "nullable": false
+        },
+        "identificador": {
+          "type": "string",
+          "description": "identificador",
+          "nullable": true
+        },
+        "descripcion": {
+          "type": "string",
+          "description": "descripcion",
+          "nullable": true
+        }
+      }
+    },
+    "Silencio": {
+      "type": "object",
+      "description": "Objeto Silencio devuelto por la API interna.",
+      "properties": {
+        "codigo": {
+          "type": "integer",
+          "format": "int64",
+          "description": "codigo",
+          "nullable": false
+        },
+        "identificador": {
+          "type": "string",
+          "description": "identificador",
+          "nullable": true
+        },
+        "descripcion": {
+          "type": "string",
+          "description": "descripcion",
+          "nullable": true
+        },
+        "descripcion2": {
+          "type": "string",
+          "description": "descripcion2",
+          "nullable": true
+        },
+        "fechaBorrar": {
+          "type": "integer",
+          "format": "int64",
+          "description": "Fecha (marca temporal; confirmar configuración de Jackson).",
+          "nullable": true
+        }
+      }
+    },
+    "TipoProcedimiento": {
+      "type": "object",
+      "description": "Objeto TipoProcedimiento devuelto por la API interna.",
+      "properties": {
+        "identificador": {
+          "type": "string",
+          "description": "Identificador del tipo de procedimiento",
+          "nullable": true
+        },
+        "descripcion": {
+          "type": "string",
+          "description": "Descripción del tipo de procedimiento",
+          "nullable": true
+        },
+        "codigo": {
+          "type": "integer",
+          "format": "int64",
+          "description": "Código numérico del tipo de procedimiento",
+          "nullable": true
+        },
+        "link_entidad": {
+          "allOf": [
+            {
+              "$ref": "#/components/schemas/Link"
+            }
+          ],
+          "description": "link_entidad",
+          "nullable": true
+        }
+      }
+    },
+    "DatosContacto": {
+      "type": "object",
+      "description": "Objeto DatosContacto devuelto por la API interna.",
+      "properties": {
+        "servicioResponsable": {
+          "type": "string",
+          "description": "Servicio o sección responsable",
+          "nullable": true
+        },
+        "personaResponsable": {
+          "type": "string",
+          "description": "Nombre de la persona responsable",
+          "nullable": true
+        },
+        "emailIncidencias": {
+          "type": "string",
+          "description": "Dirección de correo electrónico para gestionar incidencias",
+          "nullable": true
+        }
+      }
+    },
+    "Tema": {
+      "type": "object",
+      "description": "Objeto Tema devuelto por la API interna.",
+      "properties": {
+        "codigo": {
+          "type": "integer",
+          "format": "int64",
+          "description": "codigo",
+          "nullable": true
+        },
+        "identificador": {
+          "type": "string",
+          "description": "identificador",
+          "nullable": true
+        },
+        "descripcion": {
+          "type": "string",
+          "description": "descripcion",
+          "nullable": true
+        },
+        "mathPath": {
+          "type": "string",
+          "description": "mathPath",
+          "nullable": true
+        },
+        "link_temaPadre": {
+          "allOf": [
+            {
+              "$ref": "#/components/schemas/Link"
+            }
+          ],
+          "description": "link_temaPadre",
+          "nullable": true
+        },
+        "link_entidad": {
+          "allOf": [
+            {
+              "$ref": "#/components/schemas/Link"
+            }
+          ],
+          "description": "link_entidad",
+          "nullable": true
+        }
+      }
+    },
+    "TipoAfectacion": {
+      "type": "object",
+      "description": "Objeto TipoAfectacion devuelto por la API interna.",
+      "properties": {
+        "identificador": {
+          "type": "string",
+          "description": "Identificador textual del tipo de afectación",
+          "nullable": true
+        },
+        "descripcion": {
+          "type": "string",
+          "description": "Descripción del tipo de afectación",
+          "nullable": true
+        },
+        "codigo": {
+          "type": "integer",
+          "format": "int64",
+          "description": "Código numérico del tipo de afectación",
+          "nullable": true
+        }
+      }
+    },
+    "Tramite": {
+      "type": "object",
+      "description": "Objeto Tramite devuelto por la API interna.",
+      "properties": {
+        "codigoWF": {
+          "type": "integer",
+          "format": "int64",
+          "description": "codigoWF",
+          "nullable": true
+        },
+        "procedimientoWF": {
+          "type": "integer",
+          "format": "int64",
+          "description": "procedimientoWF",
+          "nullable": true
+        },
+        "fase": {
+          "type": "integer",
+          "format": "int32",
+          "description": "fase",
+          "nullable": true
+        },
+        "tasas": {
+          "type": "array",
+          "items": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Tasa"
+              }
+            ]
+          },
+          "description": "tasas",
+          "nullable": true
+        },
+        "requisitos": {
+          "type": "string",
+          "description": "requisitos",
+          "nullable": true
+        },
+        "nombre": {
+          "type": "string",
+          "description": "nombre",
+          "nullable": true
+        },
+        "documentacion": {
+          "type": "string",
+          "description": "documentacion",
+          "nullable": true
+        },
+        "observacion": {
+          "type": "string",
+          "description": "observacion",
+          "nullable": true
+        },
+        "terminoMaximo": {
+          "type": "string",
+          "description": "terminoMaximo",
+          "nullable": true
+        },
+        "fechaPublicacion": {
+          "type": "integer",
+          "format": "int64",
+          "description": "Fecha (marca temporal; confirmar configuración de Jackson).",
+          "nullable": true
+        },
+        "fechaInicio": {
+          "type": "integer",
+          "format": "int64",
+          "description": "Fecha (marca temporal; confirmar configuración de Jackson).",
+          "nullable": true
+        },
+        "fechaCierre": {
+          "type": "integer",
+          "format": "int64",
+          "description": "Fecha (marca temporal; confirmar configuración de Jackson).",
+          "nullable": true
+        },
+        "tramitPresencial": {
+          "type": "integer",
+          "format": "int32",
+          "description": "tramitPresencial",
+          "nullable": true
+        },
+        "tramitElectronica": {
+          "type": "integer",
+          "format": "int32",
+          "description": "tramitElectronica",
+          "nullable": true
+        },
+        "tramitTelefonica": {
+          "type": "integer",
+          "format": "int32",
+          "description": "tramitTelefonica",
+          "nullable": true
+        },
+        "codigo": {
+          "type": "integer",
+          "format": "int64",
+          "description": "codigo",
+          "nullable": true
+        },
+        "link_unidadAdministrativa": {
+          "allOf": [
+            {
+              "$ref": "#/components/schemas/Link"
+            }
+          ],
+          "description": "link_unidadAdministrativa",
+          "nullable": true
+        },
+        "link_procedimiento": {
+          "allOf": [
+            {
+              "$ref": "#/components/schemas/Link"
+            }
+          ],
+          "description": "link_procedimiento",
+          "nullable": true
+        },
+        "link_tipoTramitacion": {
+          "allOf": [
+            {
+              "$ref": "#/components/schemas/Link"
+            }
+          ],
+          "description": "link_tipoTramitacion",
+          "nullable": true
+        },
+        "link_plantillaSel": {
+          "allOf": [
+            {
+              "$ref": "#/components/schemas/Link"
+            }
+          ],
+          "description": "link_plantillaSel",
+          "nullable": true
+        }
+      }
+    },
+    "Tasa": {
+      "type": "object",
+      "description": "Objeto Tasa devuelto por la API interna.",
+      "properties": {
+        "codigo": {
+          "type": "string",
+          "description": "codigo",
+          "nullable": true
+        },
+        "descripcion": {
+          "type": "string",
+          "description": "descripcion",
+          "nullable": true
+        },
+        "formaPago": {
+          "type": "string",
+          "description": "formaPago",
+          "nullable": true
+        },
+        "url": {
+          "type": "string",
+          "description": "url",
+          "nullable": true
+        }
+      }
+    },
+    "TipoPublicoObjetivo": {
+      "type": "object",
+      "description": "Objeto TipoPublicoObjetivo devuelto por la API interna.",
+      "properties": {
+        "identificador": {
+          "type": "string",
+          "description": "Identificador del público objetivo",
+          "nullable": true
+        },
+        "descripcion": {
+          "type": "string",
+          "description": "Descripción del público objetivo",
+          "nullable": true
+        },
+        "empleadoPublico": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Indica si el público objetivo corresponde a empleados públicos",
+          "nullable": true
+        },
+        "codigo": {
+          "type": "integer",
+          "format": "int64",
+          "description": "Código numérico del público objetivo",
+          "nullable": true
+        }
+      }
+    },
+    "TipoUnidadAdministrativa": {
+      "type": "object",
+      "description": "Objeto TipoUnidadAdministrativa devuelto por la API interna.",
+      "properties": {
+        "identificador": {
+          "type": "string",
+          "description": "Identificador del tipo de unidad administrativa",
+          "nullable": true
+        },
+        "descripcion": {
+          "type": "string",
+          "description": "Descripción del tipo de unidad administrativa",
+          "nullable": true
+        },
+        "link_entidad": {
+          "allOf": [
+            {
+              "$ref": "#/components/schemas/Link"
+            }
+          ],
+          "description": "link_entidad",
+          "nullable": true
+        },
+        "cargoMasculino": {
+          "type": "string",
+          "description": "Denominación del cargo en masculino",
+          "nullable": true
+        },
+        "cargoFemenino": {
+          "type": "string",
+          "description": "Denominación del cargo en femenino",
+          "nullable": true
+        },
+        "tratamientoMasculino": {
+          "type": "string",
+          "description": "Tratamiento asociado en masculino",
+          "nullable": true
+        },
+        "tratamientoFemenino": {
+          "type": "string",
+          "description": "Tratamiento asociado en femenino",
+          "nullable": true
+        },
+        "codigo": {
+          "type": "integer",
+          "format": "int64",
+          "description": "Código numérico del tipo de unidad administrativa",
+          "nullable": true
+        }
+      }
+    },
+    "TipoNormativa": {
+      "type": "object",
+      "description": "Objeto TipoNormativa devuelto por la API interna.",
+      "properties": {
+        "identificador": {
+          "type": "string",
+          "description": "Identificador del tipo de normativa",
+          "nullable": true
+        },
+        "descripcion": {
+          "type": "string",
+          "description": "Descripción del tipo de normativa",
+          "nullable": true
+        },
+        "codigo": {
+          "type": "integer",
+          "format": "int64",
+          "description": "Código numérico del tipo de normativa",
+          "nullable": true
+        }
+      }
+    },
+    "TipoFormaInicio": {
+      "type": "object",
+      "description": "Objeto TipoFormaInicio devuelto por la API interna.",
+      "properties": {
+        "identificador": {
+          "type": "string",
+          "description": "Identificador de la forma de inicio",
+          "nullable": true
+        },
+        "descripcion": {
+          "type": "string",
+          "description": "Descripción de la forma de inicio",
+          "nullable": true
+        },
+        "codigo": {
+          "type": "integer",
+          "format": "int64",
+          "description": "Código numérico de la forma de inicio",
+          "nullable": true
+        }
+      }
+    },
+    "Entidad": {
+      "type": "object",
+      "description": "Objeto Entidad devuelto por la API interna.",
+      "properties": {
+        "codigo": {
+          "type": "integer",
+          "format": "int64",
+          "description": "codigo",
+          "nullable": true
+        },
+        "identificador": {
+          "type": "string",
+          "description": "identificador",
+          "nullable": true
+        },
+        "activa": {
+          "type": "integer",
+          "format": "int32",
+          "description": "activa",
+          "nullable": true
+        },
+        "rolAdmin": {
+          "type": "string",
+          "description": "rolAdmin",
+          "nullable": true
+        },
+        "rolAdminContenido": {
+          "type": "string",
+          "description": "rolAdminContenido",
+          "nullable": true
+        },
+        "rolGestor": {
+          "type": "string",
+          "description": "rolGestor",
+          "nullable": true
+        },
+        "rolInformador": {
+          "type": "string",
+          "description": "rolInformador",
+          "nullable": true
+        },
+        "link_logo": {
+          "allOf": [
+            {
+              "$ref": "#/components/schemas/Link"
+            }
+          ],
+          "description": "link_logo",
+          "nullable": true
+        },
+        "link_cssPersonalizado": {
+          "allOf": [
+            {
+              "$ref": "#/components/schemas/Link"
+            }
+          ],
+          "description": "link_cssPersonalizado",
+          "nullable": true
+        },
+        "descripcion": {
+          "type": "string",
+          "description": "descripcion",
+          "nullable": true
+        },
+        "idiomaDefectoRest": {
+          "type": "string",
+          "description": "idiomaDefectoRest",
+          "nullable": true
+        },
+        "idiomasPermitidos": {
+          "type": "string",
+          "description": "idiomasPermitidos",
+          "nullable": true
+        },
+        "idiomasObligatorios": {
+          "type": "string",
+          "description": "idiomasObligatorios",
+          "nullable": true
+        },
+        "lopdDestinatario": {
+          "type": "string",
+          "description": "lopdDestinatario",
+          "nullable": true
+        },
+        "lopdDerechos": {
+          "type": "string",
+          "description": "lopdDerechos",
+          "nullable": true
+        },
+        "lopdFinalidad": {
+          "type": "string",
+          "description": "lopdFinalidad",
+          "nullable": true
+        },
+        "lopdComun": {
+          "type": "string",
+          "description": "lopdComun",
+          "nullable": true
+        },
+        "uaComun": {
+          "type": "string",
+          "description": "uaComun",
+          "nullable": true
+        }
+      }
+    },
+    "Servicios": {
+      "type": "object",
+      "description": "Objeto Servicios devuelto por la API interna.",
+      "properties": {
+        "codigo": {
+          "type": "integer",
+          "format": "int64",
+          "description": "codigo",
+          "nullable": false
+        },
+        "codigoSIA": {
+          "type": "integer",
+          "format": "int32",
+          "description": "codigoSIA",
+          "nullable": true
+        },
+        "destinatarios": {
+          "type": "string",
+          "description": "destinatarios",
+          "nullable": true
+        },
+        "estadoSIA": {
+          "type": "string",
+          "description": "estadoSIA",
+          "nullable": true
+        },
+        "fechaActualizacion": {
+          "type": "integer",
+          "format": "int64",
+          "description": "Fecha (marca temporal; confirmar configuración de Jackson).",
+          "nullable": true
+        },
+        "fechaPublicacion": {
+          "type": "integer",
+          "format": "int64",
+          "description": "Fecha (marca temporal; confirmar configuración de Jackson).",
+          "nullable": true
+        },
+        "fechaSIA": {
+          "type": "integer",
+          "format": "int64",
+          "description": "Fecha (marca temporal; confirmar configuración de Jackson).",
+          "nullable": true
+        },
+        "nombre": {
+          "type": "string",
+          "description": "nombre",
+          "nullable": true
+        },
+        "objeto": {
+          "type": "string",
+          "description": "objeto",
+          "nullable": true
+        },
+        "observaciones": {
+          "type": "string",
+          "description": "observaciones",
+          "nullable": true
+        },
+        "requisitos": {
+          "type": "string",
+          "description": "requisitos",
+          "nullable": true
+        },
+        "comun": {
+          "type": "integer",
+          "format": "int32",
+          "description": "comun",
+          "nullable": true
+        },
+        "linkLopdInfoAdicional": {
+          "allOf": [
+            {
+              "$ref": "#/components/schemas/Link"
+            }
+          ],
+          "description": "linkLopdInfoAdicional",
+          "nullable": true
+        },
+        "lopdResponsable": {
+          "type": "string",
+          "description": "lopdResponsable",
+          "nullable": true
+        },
+        "lopdFinalidad": {
+          "type": "string",
+          "description": "lopdFinalidad",
+          "nullable": true
+        },
+        "lopdDestinatario": {
+          "type": "string",
+          "description": "lopdDestinatario",
+          "nullable": true
+        },
+        "lopdDerechos": {
+          "type": "string",
+          "description": "lopdDerechos",
+          "nullable": true
+        },
+        "lopdCabecera": {
+          "type": "string",
+          "description": "lopdCabecera",
+          "nullable": true
+        },
+        "lopdLegitimacion": {
+          "allOf": [
+            {
+              "$ref": "#/components/schemas/Legitimacion"
+            }
+          ],
+          "description": "lopdLegitimacion",
+          "nullable": true
+        },
+        "lopdComun": {
+          "type": "string",
+          "description": "lopdComun",
+          "nullable": true
+        },
+        "codigoWF": {
+          "type": "integer",
+          "format": "int64",
+          "description": "codigoWF",
+          "nullable": true
+        },
+        "tipo": {
+          "type": "string",
+          "description": "tipo",
+          "nullable": true
+        },
+        "workflow": {
+          "type": "string",
+          "description": "workflow",
+          "nullable": true
+        },
+        "estado": {
+          "type": "string",
+          "description": "estado",
+          "nullable": true
+        },
+        "interno": {
+          "type": "integer",
+          "format": "int32",
+          "description": "interno",
+          "nullable": true
+        },
+        "publicado": {
+          "type": "integer",
+          "format": "int32",
+          "description": "publicado",
+          "nullable": true
+        },
+        "fechaCaducidad": {
+          "type": "integer",
+          "format": "int64",
+          "description": "Fecha (marca temporal; confirmar configuración de Jackson).",
+          "nullable": true
+        },
+        "tasa": {
+          "allOf": [
+            {
+              "$ref": "#/components/schemas/Tasa"
+            }
+          ],
+          "description": "tasa",
+          "nullable": true
+        },
+        "linkUnidadAdministrativaInstructora": {
+          "allOf": [
+            {
+              "$ref": "#/components/schemas/Link"
+            }
+          ],
+          "description": "linkUnidadAdministrativaInstructora",
+          "nullable": true
+        },
+        "uaInstructor": {
+          "type": "integer",
+          "format": "int64",
+          "description": "uaInstructor",
+          "nullable": true
+        },
+        "habilitadoApoderado": {
+          "type": "integer",
+          "format": "int32",
+          "description": "habilitadoApoderado",
+          "nullable": true
+        },
+        "habilitadoFuncionario": {
+          "type": "string",
+          "description": "habilitadoFuncionario",
+          "nullable": true
+        },
+        "responsableEmail": {
+          "type": "string",
+          "description": "responsableEmail",
+          "nullable": true
+        },
+        "responsableTelefono": {
+          "type": "string",
+          "description": "responsableTelefono",
+          "nullable": true
+        },
+        "nombreProcedimientoWorkFlow": {
+          "type": "string",
+          "description": "nombreProcedimientoWorkFlow",
+          "nullable": true
+        },
+        "datosContacto": {
+          "allOf": [
+            {
+              "$ref": "#/components/schemas/DatosContacto"
+            }
+          ],
+          "description": "datosContacto",
+          "nullable": true
+        },
+        "terminoResolucion": {
+          "type": "string",
+          "description": "terminoResolucion",
+          "nullable": true
+        },
+        "tramitPresencial": {
+          "type": "integer",
+          "format": "int32",
+          "description": "tramitPresencial",
+          "nullable": true
+        },
+        "tramitElectronica": {
+          "type": "integer",
+          "format": "int32",
+          "description": "tramitElectronica",
+          "nullable": true
+        },
+        "tramitTelefonica": {
+          "type": "integer",
+          "format": "int32",
+          "description": "tramitTelefonica",
+          "nullable": true
+        },
+        "activoLOPD": {
+          "type": "integer",
+          "format": "int32",
+          "description": "activoLOPD",
+          "nullable": true
+        },
+        "link_tipoTramitacion": {
+          "allOf": [
+            {
+              "$ref": "#/components/schemas/Link"
+            }
+          ],
+          "description": "link_tipoTramitacion",
+          "nullable": true
+        },
+        "link_plantillaSel": {
+          "allOf": [
+            {
+              "$ref": "#/components/schemas/Link"
+            }
+          ],
+          "description": "link_plantillaSel",
+          "nullable": true
+        }
+      }
+    },
+    "UnidadAdministrativa": {
+      "type": "object",
+      "description": "Objeto UnidadAdministrativa devuelto por la API interna.",
+      "properties": {
+        "link_padre": {
+          "allOf": [
+            {
+              "$ref": "#/components/schemas/Link"
+            }
+          ],
+          "description": "link_padre",
+          "nullable": true
+        },
+        "codigo": {
+          "type": "integer",
+          "format": "int64",
+          "description": "codigo",
+          "nullable": true
+        },
+        "codigoDIR3": {
+          "type": "string",
+          "description": "codigoDIR3",
+          "nullable": true
+        },
+        "link_entidad": {
+          "allOf": [
+            {
+              "$ref": "#/components/schemas/Link"
+            }
+          ],
+          "description": "link_entidad",
+          "nullable": true
+        },
+        "dominio": {
+          "type": "string",
+          "description": "dominio",
+          "nullable": true
+        },
+        "email": {
+          "type": "string",
+          "description": "email",
+          "nullable": true
+        },
+        "fax": {
+          "type": "string",
+          "description": "fax",
+          "nullable": true
+        },
+        "nombre": {
+          "type": "string",
+          "description": "nombre",
+          "nullable": true
+        },
+        "estado": {
+          "type": "string",
+          "description": "estado",
+          "nullable": true
+        },
+        "orden": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Orden de presentación de la unidad administrativa dentro de su nivel",
+          "nullable": true
+        },
+        "presentacion": {
+          "type": "string",
+          "description": "presentacion",
+          "nullable": true
+        },
+        "responsableNombre": {
+          "type": "string",
+          "description": "responsable",
+          "nullable": true
+        },
+        "responsableEmail": {
+          "type": "string",
+          "description": "responsableEmail",
+          "nullable": true
+        },
+        "link_responsableSexo": {
+          "allOf": [
+            {
+              "$ref": "#/components/schemas/Link"
+            }
+          ],
+          "description": "link_responsableSexo",
+          "nullable": true
+        },
+        "link_tipo": {
+          "allOf": [
+            {
+              "$ref": "#/components/schemas/Link"
+            }
+          ],
+          "description": "link_tipo",
+          "nullable": true
+        },
+        "telefono": {
+          "type": "string",
+          "description": "telefono",
+          "nullable": true
+        },
+        "url": {
+          "type": "string",
+          "description": "url",
+          "nullable": true
+        },
+        "identificador": {
+          "type": "string",
+          "description": "identificador",
+          "nullable": true
+        },
+        "usuarioAuditoria": {
+          "type": "string",
+          "description": "identificador",
+          "nullable": true
+        },
+        "version": {
+          "type": "integer",
+          "format": "int32",
+          "description": "version",
+          "nullable": true
+        },
+        "responsable": {
+          "type": "string",
+          "description": "responsable",
+          "nullable": true
+        },
+        "abreviatura": {
+          "type": "string",
+          "description": "abreviatura",
+          "nullable": true
+        }
+      }
+    },
+    "TipoVia": {
+      "type": "object",
+      "description": "Objeto TipoVia devuelto por la API interna.",
+      "properties": {
+        "identificador": {
+          "type": "string",
+          "description": "Identificador del tipo de vía",
+          "nullable": true
+        },
+        "descripcion": {
+          "type": "string",
+          "description": "Descripción del tipo de vía",
+          "nullable": true
+        },
+        "codigo": {
+          "type": "integer",
+          "format": "int64",
+          "description": "Código numérico del tipo de vía",
+          "nullable": true
+        }
+      }
+    },
+    "TipoMateriaSia": {
+      "type": "object",
+      "description": "Objeto TipoMateriaSia devuelto por la API interna.",
+      "properties": {
+        "identificador": {
+          "type": "string",
+          "description": "Identificador de la materia en el catálogo SIA",
+          "nullable": true
+        },
+        "descripcion": {
+          "type": "string",
+          "description": "Descripción de la materia del catálogo SIA",
+          "nullable": true
+        },
+        "codigo": {
+          "type": "integer",
+          "format": "int64",
+          "description": "Código interno de la materia",
+          "nullable": true
+        },
+        "codigoSIA": {
+          "type": "integer",
+          "format": "int64",
+          "description": "Código de la materia en el catálogo SIA",
+          "nullable": true
+        }
+      }
+    },
+    "TipoSexo": {
+      "type": "object",
+      "description": "Objeto TipoSexo devuelto por la API interna.",
+      "properties": {
+        "identificador": {
+          "type": "string",
+          "description": "Identificador del tipo de sexo",
+          "nullable": true
+        },
+        "descripcion": {
+          "type": "string",
+          "description": "Descripción del tipo de sexo",
+          "nullable": true
+        },
+        "codigo": {
+          "type": "integer",
+          "format": "int64",
+          "description": "Código numérico del tipo de sexo",
+          "nullable": true
+        }
+      }
+    },
+    "TipoTramitacion": {
+      "type": "object",
+      "description": "Objeto TipoTramitacion devuelto por la API interna.",
+      "properties": {
+        "tramiteId": {
+          "type": "string",
+          "description": "Identificador del tipo de tramitación",
+          "nullable": true
+        },
+        "descripcion": {
+          "type": "string",
+          "description": "Descripción del tipo de tramitación",
+          "nullable": true
+        },
+        "codigo": {
+          "type": "integer",
+          "format": "int64",
+          "description": "Código numérico del tipo de tramitación",
+          "nullable": true
+        },
+        "tramitPresencial": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Indica si el tipo de tramitación admite presentación presencial",
+          "nullable": true
+        },
+        "tramitElectronica": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Indica si el tipo de tramitación admite presentación electrónica",
+          "nullable": true
+        },
+        "tramitTelefonica": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Indica si el tipo de tramitación admite presentación telefónica",
+          "nullable": true
+        },
+        "url": {
+          "type": "string",
+          "description": "URL asociada al tipo de tramitación",
+          "nullable": true
+        },
+        "faseProc": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Código de la fase del procedimiento a la que corresponde este tipo de tramitación",
+          "nullable": true
+        },
+        "urlTramitacion": {
+          "type": "string",
+          "description": "URL desde la que se inicia la tramitación",
+          "nullable": true
+        },
+        "link_codPlatTramitacion": {
+          "allOf": [
+            {
+              "$ref": "#/components/schemas/Link"
+            }
+          ],
+          "description": "Enlace a la plataforma en la que se realiza la tramitación",
+          "nullable": true
+        },
+        "tramiteVersion": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Versión del tipo de tramitación",
+          "nullable": true
+        },
+        "tramiteParametros": {
+          "type": "string",
+          "description": "Parámetros necesarios para ejecutar la tramitación",
+          "nullable": true
+        },
+        "plantilla": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Indica si el tipo de tramitación se utiliza como plantilla",
+          "nullable": true
+        },
+        "link_entidad": {
+          "allOf": [
+            {
+              "$ref": "#/components/schemas/Link"
+            }
+          ],
+          "description": "link_entidad",
+          "nullable": true
+        }
+      }
+    },
+    "EntidadIdioma": {
+      "type": "object",
+      "description": "Objeto EntidadIdioma devuelto por la API interna.",
+      "properties": {
+        "codigo": {
+          "type": "integer",
+          "format": "int64",
+          "description": "codigo",
+          "nullable": true
+        },
+        "identificador": {
+          "type": "string",
+          "description": "identificador",
+          "nullable": true
+        },
+        "idiomaDefectoRest": {
+          "type": "string",
+          "description": "idiomaDefectoRest",
+          "nullable": true
+        }
+      }
+    },
+    "Normativa": {
+      "type": "object",
+      "description": "Objeto Normativa devuelto por la API interna.",
+      "properties": {
+        "codigo": {
+          "type": "integer",
+          "format": "int64",
+          "description": "codigo",
+          "nullable": true
+        },
+        "fechaAprobacion": {
+          "type": "integer",
+          "format": "int64",
+          "description": "Fecha (marca temporal; confirmar configuración de Jackson).",
+          "nullable": true
+        },
+        "numero": {
+          "type": "string",
+          "description": "numero",
+          "nullable": true
+        },
+        "fechaBoletin": {
+          "type": "integer",
+          "format": "int64",
+          "description": "Fecha (marca temporal; confirmar configuración de Jackson).",
+          "nullable": true
+        },
+        "numeroBoletin": {
+          "type": "string",
+          "description": "numeroBoletin",
+          "nullable": true
+        },
+        "urlBoletin": {
+          "type": "string",
+          "description": "urlBoletin",
+          "nullable": true
+        },
+        "nombre": {
+          "type": "string",
+          "description": "nombre",
+          "nullable": true
+        },
+        "nombreResponsable": {
+          "type": "string",
+          "description": "nombreResponsable",
+          "nullable": true
+        },
+        "vigente": {
+          "type": "integer",
+          "format": "int32",
+          "description": "vigente",
+          "nullable": true
+        },
+        "link_boletinOficial": {
+          "allOf": [
+            {
+              "$ref": "#/components/schemas/Link"
+            }
+          ],
+          "description": "link_boletinOficial",
+          "nullable": true
+        },
+        "link_tipoNormativa": {
+          "allOf": [
+            {
+              "$ref": "#/components/schemas/Link"
+            }
+          ],
+          "description": "link_tipoNormativa",
+          "nullable": true
+        },
+        "link_entidad": {
+          "allOf": [
+            {
+              "$ref": "#/components/schemas/Link"
+            }
+          ],
+          "description": "link_entidad",
+          "nullable": true
+        }
+      }
+    },
+    "TipoSilencioAdministrativo": {
+      "type": "object",
+      "description": "Objeto TipoSilencioAdministrativo devuelto por la API interna.",
+      "properties": {
+        "identificador": {
+          "type": "string",
+          "description": "Identificador del tipo de silencio administrativo",
+          "nullable": true
+        },
+        "descripcion": {
+          "type": "string",
+          "description": "Descripción principal del tipo de silencio administrativo",
+          "nullable": true
+        },
+        "descripcion2": {
+          "type": "string",
+          "description": "Descripción adicional del tipo de silencio administrativo",
+          "nullable": true
+        },
+        "fechaBorrar": {
+          "type": "integer",
+          "format": "int64",
+          "description": "Fecha (marca temporal; confirmar configuración de Jackson).",
+          "nullable": true
+        },
+        "codigo": {
+          "type": "integer",
+          "format": "int64",
+          "description": "Código numérico del tipo de silencio administrativo",
+          "nullable": true
+        }
+      }
+    },
+    "ProcedimientoDocumento": {
+      "type": "object",
+      "description": "Objeto ProcedimientoDocumento devuelto por la API interna.",
+      "properties": {
+        "orden": {
+          "type": "integer",
+          "format": "int32",
+          "description": "Orden",
+          "nullable": true
+        },
+        "titulo": {
+          "type": "string",
+          "description": "titulo",
+          "nullable": true
+        },
+        "descripcion": {
+          "type": "string",
+          "description": "descripcion",
+          "nullable": true
+        },
+        "codigo": {
+          "type": "integer",
+          "format": "int64",
+          "description": "codigo",
+          "nullable": true
+        },
+        "link_fichero": {
+          "allOf": [
+            {
+              "$ref": "#/components/schemas/Link"
+            }
+          ],
+          "description": "link_fichero",
+          "nullable": true
+        }
+      }
+    },
+    "TipoPublicoObjetivoEntidad": {
+      "type": "object",
+      "description": "Objeto TipoPublicoObjetivoEntidad devuelto por la API interna.",
+      "properties": {
+        "codigo": {
+          "type": "integer",
+          "format": "int64",
+          "description": "Código numérico del público objetivo de la entidad",
+          "nullable": true
+        },
+        "identificador": {
+          "type": "string",
+          "description": "Identificador del público objetivo de la entidad",
+          "nullable": true
+        },
+        "descripcion": {
+          "type": "string",
+          "description": "Descripción del público objetivo de la entidad",
+          "nullable": true
+        },
+        "link_publico_objetivo_sia": {
+          "allOf": [
+            {
+              "$ref": "#/components/schemas/Link"
+            }
+          ],
+          "description": "link_publico_objetivo_sia",
+          "nullable": true
+        },
+        "link_entidad": {
+          "allOf": [
+            {
+              "$ref": "#/components/schemas/Link"
+            }
+          ],
+          "description": "link_entidad",
+          "nullable": true
+        }
+      }
+    },
+    "DocumentoNormativa": {
+      "type": "object",
+      "description": "Objeto DocumentoNormativa devuelto por la API interna.",
+      "properties": {
+        "codigo": {
+          "type": "integer",
+          "format": "int64",
+          "description": "codigo",
+          "nullable": true
+        },
+        "titulo": {
+          "type": "string",
+          "description": "titulo",
+          "nullable": true
+        },
+        "url": {
+          "type": "string",
+          "description": "url",
+          "nullable": true
+        },
+        "descripcion": {
+          "type": "string",
+          "description": "descripcion",
+          "nullable": true
+        },
+        "link_normativa": {
+          "allOf": [
+            {
+              "$ref": "#/components/schemas/Link"
+            }
+          ],
+          "description": "link_normativa",
+          "nullable": true
+        },
+        "link_fichero": {
+          "allOf": [
+            {
+              "$ref": "#/components/schemas/Link"
+            }
+          ],
+          "description": "link_fichero",
+          "nullable": true
+        }
+      }
+    },
+    "PlatTramitElectronica": {
+      "type": "object",
+      "description": "Objeto PlatTramitElectronica devuelto por la API interna.",
+      "properties": {
+        "identificador": {
+          "type": "string",
+          "description": "tramiteId",
+          "nullable": true
+        },
+        "descripcion": {
+          "type": "string",
+          "description": "descripcion",
+          "nullable": true
+        },
+        "codigo": {
+          "type": "integer",
+          "format": "int64",
+          "description": "codigo",
+          "nullable": true
+        },
+        "urlAcceso": {
+          "type": "string",
+          "description": "urlAcceso",
+          "nullable": true
+        },
+        "link_codEntidad": {
+          "allOf": [
+            {
+              "$ref": "#/components/schemas/Link"
+            }
+          ],
+          "description": "link_codEntidad",
+          "nullable": true
+        }
+      }
+    }
+  },
+  "operations": {
+    "POST /services/v1/boletines": {
+      "example": "listarBoletines.json",
+      "mode": "list",
+      "exampleDescription": "Respuesta real facilitada del entorno de desarrollo.",
+      "itemType": "TipoBoletin"
+    },
+    "POST /services/v1/boletines/{codigo}": {
+      "example": "getBoletin.json",
+      "mode": "list",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno.",
+      "itemType": "TipoBoletin"
+    },
+    "POST /services/v1/unidades_administrativas/{codigo}": {
+      "example": "unidades_administrativas__codigo.json",
+      "mode": "list",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno.",
+      "itemType": "UnidadAdministrativa"
+    },
+    "POST /services/v1/unidades_administrativas": {
+      "example": "unidades_administrativas.json",
+      "mode": "list",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno.",
+      "itemType": "UnidadAdministrativa"
+    },
+    "POST /services/v1/unidades_administrativas/codigosDir3/{codigos}": {
+      "example": "unidades_administrativas__codigosDir3__codigos.json",
+      "mode": "scalar",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno."
+    },
+    "POST /services/v1/unidades_administrativas/codigoDir3/{codigo}": {
+      "example": "unidades_administrativas__codigoDir3__codigo.json",
+      "mode": "scalar",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno."
+    },
+    "POST /services/v1/normativas": {
+      "example": "normativas.json",
+      "mode": "list",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno.",
+      "itemType": "Normativa"
+    },
+    "POST /services/v1/normativas/{codigo}": {
+      "example": "normativas__codigo.json",
+      "mode": "list",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno.",
+      "itemType": "Normativa"
+    },
+    "POST /services/v1/servicios/{codigo}": {
+      "example": "servicios__codigo.json",
+      "mode": "list",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno.",
+      "itemType": "Servicios"
+    },
+    "POST /services/v1/servicios/normativas/{codigo}": {
+      "example": "servicios__normativas__codigo.json",
+      "mode": "list",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno.",
+      "itemType": "Normativa"
+    },
+    "POST /services/v1/servicios/numTotal": {
+      "example": "servicios__numTotal.json",
+      "mode": "scalar",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno."
+    },
+    "POST /services/v1/servicios/tasas/{codigo}": {
+      "example": "servicios__tasas__codigo.json",
+      "mode": "list",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno.",
+      "itemType": "Tasa"
+    },
+    "POST /services/v1/servicios/temas/{codigo}": {
+      "example": "servicios__temas__codigo.json",
+      "mode": "list",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno.",
+      "itemType": "Tema"
+    },
+    "POST /services/v1/servicios/documentos/{codigo}": {
+      "example": "servicios__documentos__codigo.json",
+      "mode": "list",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno.",
+      "itemType": "ProcedimientoDocumento"
+    },
+    "POST /services/v1/servicios/documentosLopd/{codigo}": {
+      "example": "servicios__documentosLopd__codigo.json",
+      "mode": "list",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno.",
+      "itemType": "ProcedimientoDocumento"
+    },
+    "POST /services/v1/servicios/publicoObjetivoEntidad/{codigo}": {
+      "example": "servicios__publicoObjetivoEntidad__codigo.json",
+      "mode": "list",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno.",
+      "itemType": "TipoPublicoObjetivoEntidad"
+    },
+    "POST /services/v1/servicios/enlaceTelematico/{codigo}": {
+      "example": "servicios__enlaceTelematico__codigo.json",
+      "mode": "scalar",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno."
+    },
+    "GET /services/v1/servicios/test": {
+      "example": "servicios__test.json",
+      "mode": "scalar",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno."
+    },
+    "POST /services/v1/servicios": {
+      "example": "servicios.json",
+      "mode": "list",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno.",
+      "itemType": "Servicios"
+    },
+    "POST /services/v1/procedimientos/{codigo}": {
+      "example": "procedimientos__codigo.json",
+      "mode": "list",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno.",
+      "itemType": "Procedimientos"
+    },
+    "POST /services/v1/procedimientos/normativas/{codigo}": {
+      "example": "procedimientos__normativas__codigo.json",
+      "mode": "list",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno.",
+      "itemType": "Normativa"
+    },
+    "POST /services/v1/procedimientos/temas/{codigo}": {
+      "example": "procedimientos__temas__codigo.json",
+      "mode": "list",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno.",
+      "itemType": "Tema"
+    },
+    "POST /services/v1/procedimientos/documentos/{codigo}": {
+      "example": "procedimientos__documentos__codigo.json",
+      "mode": "list",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno.",
+      "itemType": "ProcedimientoDocumento"
+    },
+    "POST /services/v1/procedimientos/documentosLopd/{codigo}": {
+      "example": "procedimientos__documentosLopd__codigo.json",
+      "mode": "list",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno.",
+      "itemType": "ProcedimientoDocumento"
+    },
+    "POST /services/v1/procedimientos/publicoObjetivoEntidad/{codigo}": {
+      "example": "procedimientos__publicoObjetivoEntidad__codigo.json",
+      "mode": "list",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno.",
+      "itemType": "TipoPublicoObjetivoEntidad"
+    },
+    "POST /services/v1/procedimientos": {
+      "example": "procedimientos.json",
+      "mode": "list",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno.",
+      "itemType": "Procedimientos"
+    },
+    "POST /services/v1/tipos_afectacion": {
+      "example": "tipos_afectacion.json",
+      "mode": "list",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno.",
+      "itemType": "TipoAfectacion"
+    },
+    "POST /services/v1/tipos_afectacion/{codigo}": {
+      "example": "tipos_afectacion__codigo.json",
+      "mode": "list",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno.",
+      "itemType": "TipoAfectacion"
+    },
+    "POST /services/v1/tipos_silencio/{codigo}": {
+      "example": "tipos_silencio__codigo.json",
+      "mode": "list",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno.",
+      "itemType": "TipoSilencioAdministrativo"
+    },
+    "POST /services/v1/tipos_silencio": {
+      "example": "tipos_silencio.json",
+      "mode": "list",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno.",
+      "itemType": "TipoSilencioAdministrativo"
+    },
+    "POST /services/v1/tipos_unidad": {
+      "example": "tipos_unidad.json",
+      "mode": "list",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno.",
+      "itemType": "TipoUnidadAdministrativa"
+    },
+    "POST /services/v1/tipos_unidad/{codigo}": {
+      "example": "tipos_unidad__codigo.json",
+      "mode": "list",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno.",
+      "itemType": "TipoUnidadAdministrativa"
+    },
+    "POST /services/v1/tipos_normativa/{codigo}": {
+      "example": "tipos_normativa__codigo.json",
+      "mode": "list",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno.",
+      "itemType": "TipoNormativa"
+    },
+    "POST /services/v1/tipos_normativa": {
+      "example": "tipos_normativa.json",
+      "mode": "list",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno.",
+      "itemType": "TipoNormativa"
+    },
+    "POST /services/v1/tipos_forma": {
+      "example": "tipos_forma.json",
+      "mode": "list",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno.",
+      "itemType": "TipoFormaInicio"
+    },
+    "POST /services/v1/tipos_forma/{codigo}": {
+      "example": "tipos_forma__codigo.json",
+      "mode": "list",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno.",
+      "itemType": "TipoFormaInicio"
+    },
+    "POST /services/v1/tipos_legitimacion/{codigo}": {
+      "example": "tipos_legitimacion__codigo.json",
+      "mode": "list",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno.",
+      "itemType": "TipoLegitimacion"
+    },
+    "POST /services/v1/tipos_legitimacion": {
+      "example": "tipos_legitimacion.json",
+      "mode": "list",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno.",
+      "itemType": "TipoLegitimacion"
+    },
+    "POST /services/v1/tipos_materia/{codigo}": {
+      "example": "tipos_materia__codigo.json",
+      "mode": "list",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno.",
+      "itemType": "TipoMateriaSia"
+    },
+    "POST /services/v1/tipos_materia": {
+      "example": "tipos_materia.json",
+      "mode": "list",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno.",
+      "itemType": "TipoMateriaSia"
+    },
+    "POST /services/v1/publicos_objetivo": {
+      "example": "publicos_objetivo.json",
+      "mode": "list",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno.",
+      "itemType": "TipoPublicoObjetivo"
+    },
+    "POST /services/v1/publicos_objetivo/{codigo}": {
+      "example": "publicos_objetivo__codigo.json",
+      "mode": "list",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno.",
+      "itemType": "TipoPublicoObjetivo"
+    },
+    "POST /services/v1/tipos_sexo": {
+      "example": "tipos_sexo.json",
+      "mode": "list",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno.",
+      "itemType": "TipoSexo"
+    },
+    "POST /services/v1/tipos_sexo/{codigo}": {
+      "example": "tipos_sexo__codigo.json",
+      "mode": "list",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno.",
+      "itemType": "TipoSexo"
+    },
+    "POST /services/v1/tipos_via": {
+      "example": "tipos_via.json",
+      "mode": "list",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno.",
+      "itemType": "TipoVia"
+    },
+    "POST /services/v1/tipos_via/{codigo}": {
+      "example": "tipos_via__codigo.json",
+      "mode": "list",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno.",
+      "itemType": "TipoVia"
+    },
+    "POST /services/v1/tipos_procedimiento": {
+      "example": "tipos_procedimiento.json",
+      "mode": "list",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno.",
+      "itemType": "TipoProcedimiento"
+    },
+    "POST /services/v1/tipos_procedimiento/{codigo}": {
+      "example": "tipos_procedimiento__codigo.json",
+      "mode": "list",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno.",
+      "itemType": "TipoProcedimiento"
+    },
+    "POST /services/v1/tipos_tramitacion": {
+      "example": "tipos_tramitacion.json",
+      "mode": "list",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno.",
+      "itemType": "TipoTramitacion"
+    },
+    "POST /services/v1/tipos_tramitacion/{codigo}": {
+      "example": "tipos_tramitacion__codigo.json",
+      "mode": "list",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno.",
+      "itemType": "TipoTramitacion"
+    },
+    "POST /services/v1/entidades/idioma": {
+      "example": "entidades__idioma.json",
+      "mode": "list",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno.",
+      "itemType": "EntidadIdioma"
+    },
+    "POST /services/v1/entidades": {
+      "example": "entidades.json",
+      "mode": "list",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno.",
+      "itemType": "Entidad"
+    },
+    "POST /services/v1/entidades/{codigo}": {
+      "example": "entidades__codigo.json",
+      "mode": "list",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno.",
+      "itemType": "Entidad"
+    },
+    "POST /services/v1/plataformas/{codigo}": {
+      "example": "plataformas__codigo.json",
+      "mode": "list",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno.",
+      "itemType": "PlatTramitElectronica"
+    },
+    "POST /services/v1/plataformas": {
+      "example": "plataformas.json",
+      "mode": "list",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno.",
+      "itemType": "PlatTramitElectronica"
+    },
+    "POST /services/v1/fichero/metadatos/{codigo}": {
+      "example": "fichero__metadatos__codigo.json",
+      "mode": "file",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno.",
+      "itemType": "Fichero"
+    },
+    "POST /services/v1/fichero/{codigo}": {
+      "example": "fichero__codigo.json",
+      "mode": "file",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno.",
+      "itemType": "Fichero"
+    },
+    "POST /services/v1/temas": {
+      "example": "temas.json",
+      "mode": "list",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno.",
+      "itemType": "Tema"
+    },
+    "POST /services/v1/temas/{codigo}": {
+      "example": "temas__codigo.json",
+      "mode": "list",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno.",
+      "itemType": "Tema"
+    },
+    "POST /services/v1/publicos_objetivo_entidad": {
+      "example": "publicos_objetivo_entidad.json",
+      "mode": "list",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno.",
+      "itemType": "TipoPublicoObjetivoEntidad"
+    },
+    "POST /services/v1/publicos_objetivo_entidad/{codigo}": {
+      "example": "publicos_objetivo_entidad__codigo.json",
+      "mode": "list",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno.",
+      "itemType": "TipoPublicoObjetivoEntidad"
+    },
+    "POST /services/v1/documento_normativa": {
+      "example": "documento_normativa.json",
+      "mode": "list",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno.",
+      "itemType": "DocumentoNormativa"
+    },
+    "POST /services/v1/documento_normativa/{codigo}": {
+      "example": "documento_normativa__codigo.json",
+      "mode": "list",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno.",
+      "itemType": "DocumentoNormativa"
+    },
+    "POST /services/v1/tramites/{codigo}": {
+      "example": "tramites__codigo.json",
+      "mode": "list",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno.",
+      "itemType": "Tramite"
+    },
+    "POST /services/v1/tramites/documentos/{codigo}": {
+      "example": "tramites__documentos__codigo.json",
+      "mode": "list",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno.",
+      "itemType": "ProcedimientoDocumento"
+    },
+    "POST /services/v1/tramites/enlaceTelematico/{codigo}": {
+      "example": "tramites__enlaceTelematico__codigo.json",
+      "mode": "scalar",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno."
+    },
+    "POST /services/v1/tramites/tasas/{codigo}": {
+      "example": "tramites__tasas__codigo.json",
+      "mode": "list",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno.",
+      "itemType": "Tasa"
+    },
+    "POST /services/v1/tramites/modelos/{codigo}": {
+      "example": "tramites__modelos__codigo.json",
+      "mode": "list",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno.",
+      "itemType": "ProcedimientoDocumento"
+    },
+    "POST /services/v1/tramites": {
+      "example": "tramites.json",
+      "mode": "list",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno.",
+      "itemType": "Tramite"
+    },
+    "POST /services/v1/estadisticas/grabar_acceso/{codigo}": {
+      "example": "estadisticas__grabar_acceso__codigo.json",
+      "mode": "scalar",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno."
+    },
+    "GET /services/v1/testget/{codigo}": {
+      "example": "testget__codigo.json",
+      "mode": "scalar",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno."
+    },
+    "GET /services/v1/testget": {
+      "example": "testget.json",
+      "mode": "scalar",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno."
+    },
+    "POST /services/v1/testpost/{codigo}": {
+      "example": "testpost__codigo.json",
+      "mode": "scalar",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno."
+    },
+    "POST /services/v1/testpost": {
+      "example": "testpost.json",
+      "mode": "scalar",
+      "exampleDescription": "Ejemplo ilustrativo basado en el contrato de la API; no es una captura del entorno."
+    }
+  },
+  "responseOrder": [
+    "dateDownload",
+    "totalCount",
+    "itemsReturned",
+    "pageSize",
+    "totalPages",
+    "page",
+    "items",
+    "tiempo",
+    "status",
+    "mensaje",
+    "resultadoURL",
+    "resultadoLong"
+  ],
+  "responseDescriptions": {
+    "dateDownload": "Fecha y hora de generación de la respuesta en formato ISO 8601.",
+    "totalCount": "Número total de elementos de la consulta, sujeto a los límites aplicables.",
+    "itemsReturned": "Número de elementos devueltos en la respuesta actual.",
+    "pageSize": "Tamaño de página de la consulta, expresado como cadena numérica.",
+    "totalPages": "Número total de páginas de resultados.",
+    "page": "Número de página actual, comenzando por 0.",
+    "items": "Lista de objetos devueltos por la operación. El tipo de sus elementos depende del recurso consultado.",
+    "tiempo": "Tiempo de ejecución de la consulta en milisegundos.",
+    "status": "Código de estado de la operación, expresado como cadena de texto.",
+    "mensaje": "Mensaje informativo o descripción de un error, cuando corresponda.",
+    "resultadoURL": "Resultado textual adicional: URL, código identificador u otro texto, según la operación.",
+    "resultadoLong": "Resultado numérico adicional, cuyo significado depende de la operación."
+  }
+}

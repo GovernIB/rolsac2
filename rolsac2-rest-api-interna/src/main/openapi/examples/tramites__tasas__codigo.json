@@ -1,0 +1,21 @@
+{
+  "dateDownload": "2026-12-01T13:22:35.717112+01:00",
+  "totalCount": 1,
+  "itemsReturned": 1,
+  "pageSize": "0",
+  "totalPages": 0,
+  "page": 0,
+  "items": [
+    {
+      "codigo": "1",
+      "descripcion": "Tasa de ejemplo",
+      "formaPago": null,
+      "url": "https://www.caib.es/"
+    }
+  ],
+  "tiempo": 44,
+  "status": "200",
+  "mensaje": null,
+  "resultadoURL": null,
+  "resultadoLong": null
+}

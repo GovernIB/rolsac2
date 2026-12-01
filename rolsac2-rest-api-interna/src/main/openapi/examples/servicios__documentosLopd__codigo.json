@@ -1,0 +1,22 @@
+{
+  "dateDownload": "2026-12-01T13:22:35.717112+01:00",
+  "totalCount": 1,
+  "itemsReturned": 1,
+  "pageSize": "0",
+  "totalPages": 0,
+  "page": 0,
+  "items": [
+    {
+      "orden": null,
+      "titulo": "Formulario de solicitud",
+      "descripcion": "Formulario de solicitud",
+      "codigo": 1,
+      "link_fichero": null
+    }
+  ],
+  "tiempo": 44,
+  "status": "200",
+  "mensaje": null,
+  "resultadoURL": null,
+  "resultadoLong": null
+}
