@@ -1,6 +1,7 @@
 package es.caib.rolsac2.api.interna.v1.model.respuestas;
 
 
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import org.eclipse.microprofile.openapi.annotations.media.Schema;
 
 import javax.ws.rs.core.Response;
@@ -16,74 +17,75 @@ import java.util.List;
  * @author Indra
  */
 @XmlRootElement
+@JsonPropertyOrder({"dateDownload", "totalCount", "itemsReturned", "pageSize", "totalPages", "page", "items", "tiempo", "status", "mensaje", "resultadoURL", "resultadoLong"})
 @Schema(name = "RespuestaBase", description = "Respuesta Base")
 public class RespuestaBase {
 
     /**
      * fecha de descarga (en formato ISO8601, por ejemplo: 2022-07-26T12:58:55+02:00).
      **/
-    @Schema(description = "fecha de descarga (en formato ISO8601, por ejemplo: 2022-07-26T12:58:55+02:00).")
+    @Schema(description = "Fecha y hora de generación de la respuesta en formato ISO 8601.")
     private String dateDownload;
 
     /**
      * Numero total de elementos.
      **/
-    @Schema(description = "Numero total de elementos")
+    @Schema(description = "Número total de elementos de la consulta, sujeto a los límites aplicables.")
     private Integer totalCount;
     /**
      * Numero total de elementos retornados
      */
-    @Schema(description = "Numero total de elementos retornados")
+    @Schema(description = "Número de elementos devueltos en la respuesta actual.")
     private Integer itemsReturned;
     /**
      * tamanyo de la pagina
      **/
-    @Schema(description = "tamanyo de la pagina")
+    @Schema(description = "Tamaño de página de la consulta, expresado como cadena numérica.")
     private String pageSize;
     /**
      * Numero total de paginas.
      **/
-    @Schema(description = "Numero total de paginas")
+    @Schema(description = "Número total de páginas de resultados.")
     private Integer totalPages;
     /**
      * Numero de la pagina actual.
      **/
-    @Schema(description = "Numero de la pagina actual")
+    @Schema(description = "Número de página actual, comenzando por 0.")
     private Integer page;
 
     /**
      * listas de elementos de retorn
      **/
-    @Schema(description = "listas de elementos de retorn")
+    @Schema(nullable = true, description = "Lista de objetos devueltos por la operación. El tipo de sus elementos depende del recurso consultado.")
     private List<?> items;
     /**
      * Tiempo en milisegundos de realizacion de la consulta
      **/
-    @Schema(description = "Temps en mil-lisegons de realitzacio de la consulta")
+    @Schema(description = "Tiempo de ejecución de la consulta en milisegundos.")
     private Long tiempo;
 
     /**
      * Status a retornar.
      **/
-    @Schema(required = true, description = "Status")
+    @Schema(required = true, description = "Código de estado de la operación, expresado como cadena de texto.")
     private String status;
 
     /**
      * Mensaje de  error.
      **/
-    @Schema(description = "Mensaje")
+    @Schema(nullable = true, description = "Mensaje informativo o descripción de un error, cuando corresponda.")
     private String mensaje;
 
     /**
      * Resultado.
      **/
-    @Schema(description = "Texto resultado", required = false)
+    @Schema(nullable = true, description = "Resultado textual adicional: URL, código identificador u otro texto, según la operación.")
     private String resultadoURL;
 
     /**
      * Resultado.
      **/
-    @Schema(description = "Long resultado", required = false)
+    @Schema(nullable = true, description = "Resultado numérico adicional, cuyo significado depende de la operación.")
     private Long resultadoLong;
 
 

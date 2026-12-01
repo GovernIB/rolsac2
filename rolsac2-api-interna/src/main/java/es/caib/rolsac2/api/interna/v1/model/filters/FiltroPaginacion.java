@@ -15,7 +15,7 @@ import javax.xml.bind.annotation.XmlRootElement;
  * @author indra
  */
 @XmlRootElement
-@Schema(name = "FiltroPaginacion", type = SchemaType.STRING, description = "Filtro que permite paginar los resultados")
+@Schema(name = "FiltroPaginacion", type = SchemaType.OBJECT, description = "Objeto de paginación con dos campos: page (número de página desde 0) y size (número máximo de elementos por página). Ejemplo: page=0, size=10 devuelve los primeros 10 resultados.")
 public class FiltroPaginacion extends EntidadJson<FiltroPaginacion> {
 
     private static final Logger LOG = LoggerFactory.getLogger(FiltroPaginacion.class);
@@ -71,6 +71,7 @@ public class FiltroPaginacion extends EntidadJson<FiltroPaginacion> {
      *
      * @return the offset
      */
+    @Schema(hidden = true)
     public Integer getOffset() {
         if (page == null || size == null) {
             return 0;

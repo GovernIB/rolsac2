@@ -147,6 +147,7 @@
                 <executions>
                     <execution>
                         <id>generate-openapi.json</id>
+                        <phase>process-classes</phase>
                         <goals>
                             <goal>openapi.json</goal>
                         </goals>
@@ -192,6 +193,27 @@
                                 <title>${project.name}</title>
                                 <description>${project.description}</description>
                             </info>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <!-- Normalización de la documentación antes de empaquetar el WAR. -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.1.0</version>
+                <executions>
+                    <execution>
+                        <id>normalize-openapi</id>
+                        <phase>prepare-package</phase>
+                        <goals><goal>java</goal></goals>
+                        <configuration>
+                            <mainClass>es.caib.rolsac2.rest.api.interna.openapi.OpenApiPostProcessor</mainClass>
+                            <classpathScope>compile</classpathScope>
+                            <arguments>
+                                <argument>${project.build.directory}/openapi/openapi.json</argument>
+                                <argument>${project.basedir}/src/main/openapi</argument>
+                            </arguments>
                         </configuration>
                     </execution>
                 </executions>

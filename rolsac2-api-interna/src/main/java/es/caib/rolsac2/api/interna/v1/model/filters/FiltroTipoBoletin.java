@@ -11,7 +11,7 @@ import org.slf4j.LoggerFactory;
 import javax.xml.bind.annotation.XmlRootElement;
 
 @XmlRootElement
-@Schema(name = "FiltroTipoBoletin", type = SchemaType.STRING, description = "Criterios para localizar tipos de boletín")
+@Schema(name = "FiltroTipoBoletin", type = SchemaType.OBJECT, description = "Criterios para localizar tipos de boletín")
 public class FiltroTipoBoletin extends EntidadJson<FiltroTipoBoletin> {
 
     private static final Logger LOG = LoggerFactory.getLogger(FiltroTipoBoletin.class);
@@ -37,7 +37,7 @@ public class FiltroTipoBoletin extends EntidadJson<FiltroTipoBoletin> {
     /**
      * FiltroPaginacion.
      **/
-    @Schema(name = "filtroPaginacion", description = "Página y número máximo de tipos de boletín que se devolverán", required = false)
+    @Schema(name = "filtroPaginacion", implementation = FiltroPaginacion.class, description = "Objeto opcional con page (número de página desde 0) y size (máximo de elementos por página). Ejemplo: page=0 y size=10.", required = false)
     private FiltroPaginacion filtroPaginacion;
 
 //	public static FiltroNormativas valueOf(final String json) {

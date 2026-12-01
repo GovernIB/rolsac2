@@ -95,7 +95,7 @@ public class FiltroUA extends EntidadJson<FiltroUA> {
     /**
      * FiltroPaginacion.
      **/
-    @Schema(name = "filtroPaginacion", description = "Filtro de paginación", required = false)
+    @Schema(name = "filtroPaginacion", description = "Permite configurar la paginación de los resultados de la consulta. Contiene dos campos:  'page', que indica el número de página que se desea consultar y 'size', que indica el número máximo de elementos que se devolverán por página.", required = false)
     private FiltroPaginacion filtroPaginacion;
 
     /**
