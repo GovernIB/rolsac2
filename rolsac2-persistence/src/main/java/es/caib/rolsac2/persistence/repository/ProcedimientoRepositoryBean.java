@@ -3964,13 +3964,6 @@ public class ProcedimientoRepositoryBean extends AbstractCrudRepository<JProcedi
             }
         }
 
-        if (filtro.isRellenoCodigoTramite()) {
-            sql.append(" AND EXISTS (SELECT j FROM JProcedimientoTramite j where j.procedimiento.codigo = WF.codigo AND j.codigoTramite = :codigoTramite) ");
-        }
-        if (filtro.isRellenoCodigoTramiteWf()) {
-            sql.append(" AND EXISTS (SELECT j FROM JProcedimientoTramite j where j.procedimiento.codigo = WF.codigo AND j.codigo = :codigoTramiteWf) ");
-        }
-
         if (filtro.isRellenoVersion()) {
             if (filtro.getEsProcedimiento()) {
                 if (ambosWf) {
