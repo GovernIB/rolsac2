@@ -52,6 +52,7 @@
         <class>es.caib.rolsac2.persistence.model.JProcesoControl</class>
         <class>es.caib.rolsac2.persistence.model.JProcesoLog</class>
         <class>es.caib.rolsac2.persistence.model.JSeccion</class>
+        <class>es.caib.rolsac2.persistence.model.JSeccionResponsable</class>
         <class>es.caib.rolsac2.persistence.model.JSesion</class>
         <class>es.caib.rolsac2.persistence.model.JTema</class>
         <class>es.caib.rolsac2.persistence.model.JTipoAfectacion</class>
@@ -96,6 +97,7 @@
         <class>es.caib.rolsac2.persistence.model.traduccion.JProcedimientoTramiteTraduccion</class>
         <class>es.caib.rolsac2.persistence.model.traduccion.JProcedimientoWorkflowTraduccion</class>
         <class>es.caib.rolsac2.persistence.model.traduccion.JSeccionTraduccion</class>
+        <class>es.caib.rolsac2.persistence.model.traduccion.JSeccionResponsableTraduccion</class>
         <class>es.caib.rolsac2.persistence.model.traduccion.JTemaTraduccion</class>
         <class>es.caib.rolsac2.persistence.model.traduccion.JTipoAfectacionTraduccion</class>
         <class>es.caib.rolsac2.persistence.model.traduccion.JTipoFormaInicioTraduccion</class>

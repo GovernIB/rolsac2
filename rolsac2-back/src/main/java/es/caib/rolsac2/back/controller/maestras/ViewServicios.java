@@ -1,6 +1,5 @@
 package es.caib.rolsac2.back.controller.maestras;
 
-//import es.caib.rolsac2.api.externa.v1.model.Servicios;
 
 import es.caib.rolsac2.back.controller.AbstractController;
 import es.caib.rolsac2.back.controller.comun.UtilsArbolTemas;
@@ -14,6 +13,7 @@ import es.caib.rolsac2.service.model.*;
 import es.caib.rolsac2.service.model.exportar.ExportarCampos;
 import es.caib.rolsac2.service.model.exportar.ExportarDatos;
 import es.caib.rolsac2.service.model.filtro.ProcedimientoFiltro;
+import es.caib.rolsac2.service.model.filtro.SeccionResponsableFiltro;
 import es.caib.rolsac2.service.model.types.*;
 import es.caib.rolsac2.service.utils.UtilJSON;
 import org.apache.commons.collections4.CollectionUtils;
@@ -59,6 +59,10 @@ public class ViewServicios extends AbstractController implements Serializable {
     @EJB
     private TemaServiceFacade temaServiceFacade;
 
+    @EJB
+    private SeccionResponsableServiceFacade seccionResponsableService;
+
+    private List<SeccionResponsableGridDTO> seccionesResponsables;
     private ServicioGridDTO datoSeleccionado;
     private ServicioDTO servicioSeleccionado;
     private String uaRaiz;
@@ -127,6 +131,7 @@ public class ViewServicios extends AbstractController implements Serializable {
         this.limpiarFiltro();
         this.serviciosExpandidos.clear();
         cargarFiltros();
+        cargarSeccionesResponsables();
         buscar();
         idioma = sessionBean.getLang();
         roots = new ArrayList<>();//construirArbol();
@@ -1569,5 +1574,22 @@ public class ViewServicios extends AbstractController implements Serializable {
 
     public boolean isClonarBorrarDisabled() {
         return this.isGestor() && this.datoSeleccionado.getComun() == true;
+    }
+
+    private void cargarSeccionesResponsables() {
+        SeccionResponsableFiltro filtroSecciones = new SeccionResponsableFiltro();
+        filtroSecciones.setIdioma(sessionBean.getLang());
+        filtroSecciones.setEstado(TypeEstadoSeccionResp.ACEPTADA);
+        filtroSecciones.setSoloVigentes(true);
+        filtroSecciones.setPaginacionActiva(false);
+        filtroSecciones.setOrderBy("descripcion");
+        filtroSecciones.setAscendente(true);
+
+        seccionesResponsables =
+                seccionResponsableService.findByFiltro(filtroSecciones).getItems();
+    }
+
+    public List<SeccionResponsableGridDTO> getSeccionesResponsables() {
+        return seccionesResponsables;
     }
 }

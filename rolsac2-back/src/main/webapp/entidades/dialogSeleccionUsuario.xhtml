@@ -6,7 +6,7 @@
       xmlns:c="http://xmlns.jcp.org/jsp/jstl/core"
       xmlns:pt="http://xmlns.jcp.org/jsf/passthrough"
 >
-<ui:composition template="/WEB-INF/templates/layoutDialogSeleccion.xhtml">
+<ui:composition template="/WEB-INF/templates/layoutDialog.xhtml">
     <ui:define name="metadata">
         <f:metadata>
             <f:viewAction action="#{dialogSeleccionUsuario.load}"/>
@@ -26,11 +26,12 @@
             <p:commandButton value="#{labels['dict.actualizar']}" id="actualizarBusqueda"
                              style="display:none" ajax="false" action="#{dialogSeleccionUsuario.buscar}"
                              update="dataTable" pt:aria-label="#{labels['dict.actualizar']}"/>
-            <p:toolbar id="toolbar mb-2">
-                <f:facet name="left">
+            <p:toolbar id="toolbar" styleClass="mb-2">
+
+            <f:facet name="left">
                     <p:outputLabel for="filtroBusqueda" value="#{labels['dict.filtro']}"/>: <p:inputText id="filtroBusqueda"
                                                                                      value="#{dialogSeleccionUsuario.filtroTexto}"/>
-                    <p:commandButton value="#{labels['dict.busqueda']}" icon="pi pi-search" update="messages dataTable"
+                    <p:commandButton value="#{labels['dict.busqueda']}" icon="pi pi-search"  update="messagesDialog dataTable"
                                      actionListener="#{dialogSeleccionUsuario.buscar()}" process="@form" pt:aria-label="#{labels['dict.busqueda']}"/>
                 </f:facet>
             </p:toolbar>
@@ -74,7 +75,7 @@
                          process="@this" pt:aria-label="#{labels['dict.cerrar']}"/>
         <p:commandButton action="#{dialogSeleccionUsuario.guardar}"
                          value="#{labels['dict.guardar']}" update="messagesDialog"
-                         rendered="#{!dialogUsuario.isModoConsulta()}"
+                         rendered="#{!dialogSeleccionUsuario.isModoConsulta()}"
                          process="@all" pt:aria-label="#{labels['dict.guardar']}"/>
     </ui:define>
 </ui:composition>

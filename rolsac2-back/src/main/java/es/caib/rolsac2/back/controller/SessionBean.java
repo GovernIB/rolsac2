@@ -1133,6 +1133,7 @@ public class SessionBean implements Serializable {
             tiposViewIds.add("/entidades/viewTema.xhtml");
             tiposViewIds.add("/maestras/viewPublicoObjetivoEntidad.xhtml");
             tiposViewIds.add("/entidades/viewLOPD.xhtml");
+            tiposViewIds.add("/superadministrador/viewSeccionResponsable.xhtml");
             String viewId = FacesContext.getCurrentInstance().getViewRoot().getViewId();
             return tiposViewIds.contains(viewId);
         } else {

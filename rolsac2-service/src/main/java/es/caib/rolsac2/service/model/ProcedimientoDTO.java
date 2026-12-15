@@ -346,6 +346,7 @@ public class ProcedimientoDTO extends ProcedimientoBaseDTO implements Cloneable 
         procClonado.setUrlPdu(this.getUrlPdu());
 
         procClonado.setIntegrarPdu(this.isIntegrarPdu());
+        procClonado.setSeccionResponsable(this.getSeccionResponsable());
 
         return procClonado;
     }

@@ -114,7 +114,7 @@ public class JProcedimientoWorkflow {
     private JTipoSilencioAdministrativo silencioAdministrativo;
 
     /**
-     * PARA SERVICIO: TASAS ASOCIADAS 
+     * PARA SERVICIO: TASAS ASOCIADAS
      **/
     @OneToMany(mappedBy = "servicio", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
     private List<JProcedimientoTasa> listaTasas;
@@ -201,6 +201,11 @@ public class JProcedimientoWorkflow {
     @Column(name = "PRWF_INTGPDU", nullable = false, precision = 1, scale = 0)
     private boolean integrarPdu;
 
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "PRWF_CODSECR")
+    private JSeccionResponsable seccionResponsable;
+
     public static JProcedimientoWorkflow clonar(JProcedimientoWorkflow wf, JProcedimiento jprocClonado, String usuario) {
         JProcedimientoWorkflow retorno = null;
         if (wf != null) {
@@ -239,6 +244,7 @@ public class JProcedimientoWorkflow {
             retorno.setTraducciones(JProcedimientoWorkflowTraduccion.clonar(wf.getTraducciones(), retorno));
             retorno.setTemas(JTema.clonar(wf.getTemas()));
             retorno.setIntegrarPdu(wf.isIntegrarPdu());
+            retorno.setSeccionResponsable(wf.getSeccionResponsable());
         }
         return retorno;
     }
@@ -569,6 +575,24 @@ public class JProcedimientoWorkflow {
 
     public void setTramites(List<JProcedimientoTramite> tramites) {
         this.tramites = tramites;
+    }
+
+    /**
+     * Obtiene seccion responsable.
+     *
+     * @return seccion responsable
+     */
+    public JSeccionResponsable getSeccionResponsable() {
+        return seccionResponsable;
+    }
+
+    /**
+     * Establece seccion responsable.
+     *
+     * @param seccionResponsable seccion responsable
+     */
+    public void setSeccionResponsable(JSeccionResponsable seccionResponsable) {
+        this.seccionResponsable = seccionResponsable;
     }
 
     @Override

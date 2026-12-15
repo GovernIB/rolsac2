@@ -70,6 +70,12 @@ public class ProcedimientoBaseDTO extends ModelApi {
      */
     private Literal uaResponsableLiteral;
 
+    /**
+     * Seccion responsable
+     */
+    private SeccionResponsableDTO seccionResponsable;
+
+    private SeccionResponsableDTO propuestaSeccionResponsable;
 
     /**
      * Nombre
@@ -761,6 +767,27 @@ public class ProcedimientoBaseDTO extends ModelApi {
     public void setUaResponsableLiteral(Literal uaResponsableLiteral) {
         this.uaResponsableLiteral = uaResponsableLiteral;
     }
+
+    /**
+     * Seccion responsable
+     */
+    public SeccionResponsableDTO getSeccionResponsable() {
+        return seccionResponsable;
+    }
+
+    public void setSeccionResponsable(SeccionResponsableDTO seccionResponsable) {
+        this.seccionResponsable = seccionResponsable;
+    }
+
+    public SeccionResponsableDTO getPropuestaSeccionResponsable() {
+        return propuestaSeccionResponsable;
+    }
+
+    public void setPropuestaSeccionResponsable(
+            SeccionResponsableDTO propuestaSeccionResponsable) {
+        this.propuestaSeccionResponsable = propuestaSeccionResponsable;
+    }
+
 
     @Override
     public String toString() {

@@ -64,6 +64,12 @@ public class AlertaDTO extends ModelApi {
     private String perfil;
 
     /**
+     * Usuario cuando ambito es de tipo usuario
+     */
+
+    private Long idUsuario;
+
+    /**
      * Instancia un nuevo Alerta dto.
      */
     public AlertaDTO() {
@@ -96,6 +102,7 @@ public class AlertaDTO extends ModelApi {
             this.fechaFin = otro.fechaFin;
             this.descendientes = otro.descendientes;
             this.perfil = otro.perfil;
+            this.idUsuario = otro.idUsuario;
         }
     }
 
@@ -224,6 +231,24 @@ public class AlertaDTO extends ModelApi {
 
     public void setPerfil(String perfil) {
         this.perfil = perfil;
+    }
+
+    /**
+     * Obtiene idUsuario.
+     *
+     * @return idUsuario
+     */
+    public Long getIdUsuario() {
+        return idUsuario;
+    }
+
+    /**
+     * Establece idUsuario.
+     *
+     * @param idUsuario idUsuario
+     */
+    public void setIdUsuario(Long idUsuario) {
+        this.idUsuario = idUsuario;
     }
 
     @Override

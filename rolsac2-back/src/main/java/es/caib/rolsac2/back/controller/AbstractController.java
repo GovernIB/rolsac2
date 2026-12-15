@@ -76,7 +76,7 @@ public abstract class AbstractController {
                 || clase.equals(ViewCategoriasPDU.class) || clase.equals(ViewPlatTramitElectronica.class) || clase.equals(ViewTipoTramitacion.class) || clase.equals(ViewTipoProcedimiento.class) || clase.equals(ViewTema.class) ||
                 clase.equals(ViewPublicoObjetivoEntidad.class) || clase.equals(ViewConfiguracionesAlertas.class) || clase.equals(ViewEventosPlat.class) || clase.equals(ViewProcesos.class) ||
                 clase.equals(ViewProcesosSolr.class) || clase.equals(ViewProcesosSIA.class) || clase.equals(ViewProcesosMigracion.class) || clase.equals(ViewProcesosLog.class) || clase.equals(ViewEvolucion.class) || clase.equals(ViewContenidos.class) ||
-                clase.equals(ViewUnidadAdministrativa.class)) || clase.equals(ViewLOPD.class) || clase.equals(ViewOrganigramaDir3.class) || clase.equals(ViewSesiones.class) || (isAdministradorContenidos() && (clase.equals(ViewUnidadAdministrativa.class) || clase.equals(ViewNormativa.class)) ||
+                clase.equals(ViewUnidadAdministrativa.class)) || clase.equals(ViewLOPD.class) || clase.equals(ViewOrganigramaDir3.class) || clase.equals(ViewSesiones.class) || clase.equals(ViewSeccionResponsable.class) || (isAdministradorContenidos() && (clase.equals(ViewUnidadAdministrativa.class) || clase.equals(ViewNormativa.class)) ||
                 (isAdministradorContenidos() || isGestor() || isInformador()) && clase.equals(ViewProcedimientos.class) || clase.equals(ViewServicios.class)
                 || clase.equals(ViewProcesosPDU.class)
         )))) {

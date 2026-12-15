@@ -23,7 +23,9 @@ import es.caib.rolsac2.persistence.repository.*;
 import es.caib.rolsac2.service.exception.AuditoriaException;
 import es.caib.rolsac2.service.exception.DatoDuplicadoException;
 import es.caib.rolsac2.service.exception.RecursoNoEncontradoException;
+import es.caib.rolsac2.service.exception.SeccionResponsablePendienteException;
 import es.caib.rolsac2.service.facade.ProcedimientoServiceFacade;
+import es.caib.rolsac2.service.facade.SeccionResponsableServiceFacade;
 import es.caib.rolsac2.service.model.*;
 import es.caib.rolsac2.service.model.auditoria.AuditoriaCambio;
 import es.caib.rolsac2.service.model.auditoria.AuditoriaGridDTO;
@@ -137,6 +139,11 @@ public class ProcedimientoServiceFacadeBean implements ProcedimientoServiceFacad
     @Inject
     ProcedimientoAuditoriaRepository auditoriaRepository;
 
+    @Inject
+    SeccionResponsableRepository seccionResponsableRepository;
+
+    @Inject
+    SeccionResponsableServiceFacade seccionResponsableService;
 
     @Override
     @RolesAllowed({TypePerfiles.ADMINISTRADOR_CONTENIDOS_VALOR, TypePerfiles.ADMINISTRADOR_ENTIDAD_VALOR, TypePerfiles.SUPER_ADMINISTRADOR_VALOR, TypePerfiles.GESTOR_VALOR, TypePerfiles.INFORMADOR_VALOR})
@@ -262,6 +269,40 @@ public class ProcedimientoServiceFacadeBean implements ProcedimientoServiceFacad
         jProcWF.getTemas().addAll(temas);
 
         jProcWF.setIntegrarPdu(dto.isIntegrarPdu());
+
+        SeccionResponsableDTO propuesta = dto.getPropuestaSeccionResponsable();
+
+        if (propuesta != null) {
+            Long codigoPropuesta =
+                    seccionResponsableService.crearPropuestaEnTransaccion(propuesta);
+
+            JSeccionResponsable seccion =
+                    seccionResponsableRepository.findById(codigoPropuesta);
+
+            if (seccion == null) {
+                throw new RecursoNoEncontradoException();
+            }
+
+            jProcWF.setSeccionResponsable(seccion);
+        } else {
+            SeccionResponsableDTO seccionDTO = dto.getSeccionResponsable();
+            if (seccionDTO == null) {
+                jProcWF.setSeccionResponsable(null);
+            } else {
+                if (seccionDTO.getCodigo() == null) {
+                    throw new IllegalArgumentException("La sección responsable seleccionada no tiene código");
+                }
+
+                JSeccionResponsable seccion = seccionResponsableRepository.findById(seccionDTO.getCodigo());
+
+                if (seccion == null) {
+                    throw new RecursoNoEncontradoException();
+                }
+
+                jProcWF.setSeccionResponsable(seccion);
+            }
+        }
+
 
         if (dto instanceof ProcedimientoDTO) {
             jProcWF.setHabilitadoApoderado(dto.isHabilitadoApoderado());
@@ -1198,7 +1239,9 @@ public class ProcedimientoServiceFacadeBean implements ProcedimientoServiceFacad
 
     @Override
     @RolesAllowed({TypePerfiles.ADMINISTRADOR_CONTENIDOS_VALOR, TypePerfiles.ADMINISTRADOR_ENTIDAD_VALOR, TypePerfiles.SUPER_ADMINISTRADOR_VALOR, TypePerfiles.GESTOR_VALOR, TypePerfiles.INFORMADOR_VALOR})
-    public void guardarFlujo(ProcedimientoBaseDTO data, ProcedimientoBaseDTO dataDefinitivo, TypeProcedimientoEstado estadoDestino, String mensajes, TypePerfiles perfil, boolean pendienteMensajeSupervisor, boolean pendienteMensajesGestor, Long idEntidad, String ruta) {
+    public void guardarFlujo(ProcedimientoBaseDTO data, ProcedimientoBaseDTO dataDefinitivo, TypeProcedimientoEstado estadoDestino, String mensajes, TypePerfiles perfil, boolean pendienteMensajeSupervisor, boolean pendienteMensajesGestor, Long idEntidad, String ruta) throws SeccionResponsablePendienteException {
+
+        validarSeccionResponsableParaFlujo(data);
 
         // Paso 0. Marcamos para indexar en solr/elastic y SIA.
         TypeIndexacion tipo = (data instanceof ProcedimientoDTO) ? TypeIndexacion.PROCEDIMIENTO : TypeIndexacion.SERVICIO;
@@ -1845,4 +1888,33 @@ public class ProcedimientoServiceFacadeBean implements ProcedimientoServiceFacad
         return procedimientoRepository.getWorkflowEstados(codigo);
     }
 
+    private void validarSeccionResponsableParaFlujo(ProcedimientoBaseDTO data) {
+        if (data == null) {
+            throw new IllegalArgumentException(
+                    "Los datos del procedimiento son obligatorios");
+        }
+
+        // Una propuesta sin guardar todavía no ha podido ser validada.
+        if (data.getPropuestaSeccionResponsable() != null) {
+            throw new SeccionResponsablePendienteException();
+        }
+
+        SeccionResponsableDTO seccionDTO = data.getSeccionResponsable();
+
+        if (seccionDTO == null || seccionDTO.getCodigo() == null) {
+            throw new SeccionResponsablePendienteException();
+        }
+
+        JSeccionResponsable seccion =
+                seccionResponsableRepository.findByIdParaActualizar(
+                        seccionDTO.getCodigo());
+
+        if (seccion == null) {
+            throw new RecursoNoEncontradoException();
+        }
+
+        if (!TypeEstadoSeccionResp.ACEPTADA.getCode().equals(seccion.getEstado())) {
+            throw new SeccionResponsablePendienteException();
+        }
+    }
 }

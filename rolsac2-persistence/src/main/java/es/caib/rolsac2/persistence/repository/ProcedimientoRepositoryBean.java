@@ -97,6 +97,9 @@ public class ProcedimientoRepositoryBean extends AbstractCrudRepository<JProcedi
     @Inject
     ProcedimientoTramiteConverter procedimientoTramiteConverter;
 
+    @Inject
+    SeccionResponsableConverter seccionResponsableConverter;
+
     protected ProcedimientoRepositoryBean() {
         super(JProcedimiento.class);
     }
@@ -321,8 +324,8 @@ public class ProcedimientoRepositoryBean extends AbstractCrudRepository<JProcedi
         for (int inicio = 0; inicio < codigos.size(); inicio += 500) {
             int fin = Math.min(inicio + 500, codigos.size());
             List<JProcedimientoWorkflow> workflows = entityManager.createQuery(
-                    "SELECT wf FROM JProcedimientoWorkflow wf WHERE wf.procedimiento.codigo IN :codigos",
-                    JProcedimientoWorkflow.class)
+                            "SELECT wf FROM JProcedimientoWorkflow wf WHERE wf.procedimiento.codigo IN :codigos",
+                            JProcedimientoWorkflow.class)
                     .setParameter("codigos", codigos.subList(inicio, fin))
                     .getResultList();
             for (JProcedimientoWorkflow wf : workflows) {
@@ -363,7 +366,7 @@ public class ProcedimientoRepositoryBean extends AbstractCrudRepository<JProcedi
      * Devuelve el usuario del ultimo evento de auditoria de cada procedimiento
      * o servicio. RS2_PRAUDIT esta vinculada al procedimiento, no al workflow.
      * No se ejecuta una consulta por registro: se agrupan los codigos en lotes.
-     *
+     * <p>
      * Si hay dos auditorias con la misma fecha, se toma la de codigo mayor.
      * Los registros sin auditoria no se incluyen en el mapa.
      */
@@ -378,14 +381,14 @@ public class ProcedimientoRepositoryBean extends AbstractCrudRepository<JProcedi
         for (int inicio = 0; inicio < listaCodigos.size(); inicio += 500) {
             int fin = Math.min(inicio + 500, listaCodigos.size());
             List<Object[]> resultados = entityManager.createQuery(
-                    "SELECT a.procedimiento.codigo, a.usuarioModificacion " +
-                    "FROM JProcedimientoAuditoria a " +
-                    "WHERE a.procedimiento.codigo IN :codigos " +
-                    "AND a.fechaModificacion = (" +
-                    "SELECT MAX(otra.fechaModificacion) FROM JProcedimientoAuditoria otra " +
-                    "WHERE otra.procedimiento.codigo = a.procedimiento.codigo) " +
-                    "ORDER BY a.procedimiento.codigo, a.codigo DESC",
-                    Object[].class)
+                            "SELECT a.procedimiento.codigo, a.usuarioModificacion " +
+                                    "FROM JProcedimientoAuditoria a " +
+                                    "WHERE a.procedimiento.codigo IN :codigos " +
+                                    "AND a.fechaModificacion = (" +
+                                    "SELECT MAX(otra.fechaModificacion) FROM JProcedimientoAuditoria otra " +
+                                    "WHERE otra.procedimiento.codigo = a.procedimiento.codigo) " +
+                                    "ORDER BY a.procedimiento.codigo, a.codigo DESC",
+                            Object[].class)
                     .setParameter("codigos", listaCodigos.subList(inicio, fin))
                     .getResultList();
             for (Object[] fila : resultados) {
@@ -1509,9 +1512,7 @@ public class ProcedimientoRepositoryBean extends AbstractCrudRepository<JProcedi
 
     @Override
     public void actualizarFechaActualizacion(Long codigo) {
-        //JProcedimiento jproc = entityManager.find(JProcedimiento.class, codigo);
-        //jproc.setFechaActualizacion(new Date());
-        //entityManager.merge(jproc);
+
         entityManager.flush();
         Query query = entityManager.createQuery("update JProcedimiento set fechaActualizacion = :fecha where codigo = :codigo");
         query.setParameter("codigo", codigo);
@@ -3433,6 +3434,22 @@ public class ProcedimientoRepositoryBean extends AbstractCrudRepository<JProcedi
             sql.append(" AND (LOWER(TRIM(t.uaResponsable)) LIKE :servicioResponsable) ");
         }
 
+        if (filtro.isRellenoCodigoSeccionResponsable() && ambosWf) {
+            sql.append(" AND (")
+                    .append(" EXISTS (SELECT 1 FROM JProcedimientoWorkflow wfResp1 ")
+                    .append(" WHERE wfResp1.codigo = WF.codigo ")
+                    .append(" AND wfResp1.seccionResponsable.codigo = :codigoSeccionResponsable) ")
+                    .append(" OR EXISTS (SELECT 1 FROM JProcedimientoWorkflow wfResp2 ")
+                    .append(" WHERE wfResp2.codigo = WF2.codigo ")
+                    .append(" AND wfResp2.seccionResponsable.codigo = :codigoSeccionResponsable)")
+                    .append(" ) ");
+        } else if (filtro.isRellenoCodigoSeccionResponsable()) {
+            sql.append(" AND EXISTS (SELECT 1 FROM JProcedimientoWorkflow wfResp ")
+                    .append(" WHERE wfResp.codigo = WF.codigo ")
+                    .append(" AND wfResp.seccionResponsable.codigo = :codigoSeccionResponsable) ");
+        }
+
+
         if ((filtro.isRellenoUaInstructorCodigo() || filtro.isRellenoCodigoUAInstructora()) && ambosWf) {
             sql.append(" AND (WF.uaInstructor.codigo = :uaInstructorCodigo OR WF2.uaInstructor.codigo = :uaInstructorCodigo) ");
         } else if (filtro.isRellenoUaInstructorCodigo() || filtro.isRellenoCodigoUAInstructora()) {
@@ -3463,14 +3480,6 @@ public class ProcedimientoRepositoryBean extends AbstractCrudRepository<JProcedi
             sql.append(" AND (WF.silencioAdministrativo.codigo = :tipoSilencio) ");
         }
 
-        // Servicios
-        /*if (filtro.isRellenoUaResponsable()) {
-            sql.append(" AND (WF.uaResponsable.codigo = :idUAResponsable OR WF2.uaResponsable.codigo = :idUAResponsable) ");
-        }
-
-        if (filtro.isRellenoUasResponsable()) {
-            sql.append(" AND (WF.uaResponsable.codigo IN (:idUAsResponsable) OR WF2.uaResponsable.codigo IN (:idUAsResponsable)) ");
-        }*/
 
         // Procedimientos
         if (filtro.isRellenoUasInstructor()) {
@@ -4278,6 +4287,12 @@ public class ProcedimientoRepositoryBean extends AbstractCrudRepository<JProcedi
             String servicioResponsable = filtro.getServicioResponsable().trim().toLowerCase().replaceAll("\\s+", "%");
             query.setParameter("servicioResponsable", "%" + servicioResponsable + "%");
         }
+        if (filtro.isRellenoCodigoSeccionResponsable()) {
+            query.setParameter(
+                    "codigoSeccionResponsable",
+                    filtro.getCodigoSeccionResponsable());
+        }
+
         if (filtro.isRellenoUaInstructorCodigo() || filtro.isRellenoCodigoUAInstructora()) {
             Long uaInstructorCodigo = filtro.isRellenoUaInstructorCodigo() ? filtro.getUaInstructorCodigo() : filtro.getCodigoUAInstructora();
             query.setParameter("uaInstructorCodigo", uaInstructorCodigo);
@@ -4340,14 +4355,6 @@ public class ProcedimientoRepositoryBean extends AbstractCrudRepository<JProcedi
         if (filtro.isRellenoIdUAs()) {
             query.setParameter("idUAs", filtro.getIdUAs());
         }
-
-
-        /*if (filtro.isRellenoUaResponsable()) {
-            query.setParameter("idUAResponsable", filtro.getIdUAResponsable());
-        }
-        if (filtro.isRellenoUasResponsable()) {
-            query.setParameter("idUAsResponsable", filtro.getIdUAsResponsable());
-        }*/
 
         if (filtro.isRellenoUasInstructor()) {
             query.setParameter("idUAsInstructor", filtro.getIdUAsInstructor());
@@ -5082,13 +5089,12 @@ public class ProcedimientoRepositoryBean extends AbstractCrudRepository<JProcedi
         proc.setResponsable(jprocWF.getResponsableNombre());
         proc.setLopdResponsable(jprocWF.getLopdResponsable());
         proc.setComun(jprocWF.getComun());
-        /*if (jprocWF.getUaResponsable() != null) {
-            if (simplificado) {
-                proc.setUaResponsable(jprocWF.getUaResponsable().toDTOSimple());
-            } else {
-                proc.setUaResponsable(jprocWF.getUaResponsable().toDTO());
-            }
-        }*/
+
+        if (jprocWF.getSeccionResponsable() != null) {
+            proc.setSeccionResponsable(
+                    seccionResponsableConverter.createDTO(jprocWF.getSeccionResponsable()));
+        }
+
         if (jprocWF.getTramitElectronica() != null) {
             proc.setTramitElectronica(jprocWF.getTramitElectronica());
         }
@@ -5194,9 +5200,17 @@ public class ProcedimientoRepositoryBean extends AbstractCrudRepository<JProcedi
                 lopdFinalidad.add(new Traduccion(trad.getIdioma(), trad.getLopdFinalidad()));
                 lopdDestinatario.add(new Traduccion(trad.getIdioma(), trad.getLopdDestinatario()));
                 urlPdu.add(new Traduccion(trad.getIdioma(), trad.getUrlPdu()));
-                uaResponsableLiteral.add(new Traduccion(trad.getIdioma(), trad.getUaResponsable()));
+
+                //uaResponsableLiteral.add(new Traduccion(trad.getIdioma(), trad.getUaResponsable()));
             }
         }
+        if (jprocWF.getSeccionResponsable() != null) {
+            for (JSeccionResponsableTraduccion traduccionSeccion : jprocWF.getSeccionResponsable().getTraducciones()) {
+                uaResponsableLiteral.add(new Traduccion(traduccionSeccion.getIdioma(), traduccionSeccion.getDescripcion()));
+
+            }
+        }
+
         proc.setNombreProcedimientoWorkFlow(nombreProcedimientoWorkFlow);
         proc.setRequisitos(requisitos);
         proc.setObjeto(objeto);
@@ -5369,13 +5383,11 @@ public class ProcedimientoRepositoryBean extends AbstractCrudRepository<JProcedi
         proc.setResponsable(jprocWF.getResponsableNombre());
         proc.setLopdResponsable(jprocWF.getLopdResponsable());
         proc.setComun(jprocWF.getComun());
-        /*if (jprocWF.getUaResponsable() != null) {
-            if (simplificado) {
-                proc.setUaResponsable(jprocWF.getUaResponsable().toDTOSimple());
-            } else {
-                proc.setUaResponsable(jprocWF.getUaResponsable().toDTO());
-            }
-        }*/
+
+        if (jprocWF.getSeccionResponsable() != null) {
+            proc.setSeccionResponsable(
+                    seccionResponsableConverter.createDTO(jprocWF.getSeccionResponsable()));
+        }
         if (jprocWF.getTramitElectronica() != null) {
             proc.setTramitElectronica(jprocWF.getTramitElectronica());
         }
@@ -5675,10 +5687,3 @@ public class ProcedimientoRepositoryBean extends AbstractCrudRepository<JProcedi
     }
 
 }
-
-
-
-
-
-
-

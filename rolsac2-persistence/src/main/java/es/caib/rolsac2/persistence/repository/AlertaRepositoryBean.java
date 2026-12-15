@@ -230,7 +230,7 @@ public class AlertaRepositoryBean extends AbstractCrudRepository<JAlerta, Long> 
     }
 
     @Override
-    public List<AlertaDTO> getAlertas(String usuario, List<String> perfiles, List<Long> uas) {
+    public List<AlertaDTO> getAlertas(String usuario, List<String> perfiles, List<Long> uas, Long idUsuario) {
         List<AlertaDTO> alertas = new ArrayList<>();
         StringBuilder sql = null;
         //AMBITO TODOS
@@ -276,6 +276,24 @@ public class AlertaRepositoryBean extends AbstractCrudRepository<JAlerta, Long> 
             for (JAlerta jalerta : jalertas) {
                 AlertaDTO alerta = converter.createDTO(jalerta);
                 alertas.add(alerta);
+            }
+        }
+
+        //Ambito USUARIO
+        sql = new StringBuilder(
+                "select distinct j from JAlerta j join j.usuario d where j.ambito = 'USU' and d.codigo = :idUsuario and j.fechaIni < sysdate() and (j.fechaFin is null or j.fechaFin > sysdate()) " +
+                        "and j.codigo not in (select jau.alerta.codigo from JAlertaUsuario jau where jau.usuario like :usuario)");
+
+        sql.append(" order by j.fechaIni desc ");
+
+        query = entityManager.createQuery(sql.toString(), JAlerta.class);
+        query.setParameter("idUsuario", idUsuario);
+        query.setParameter("usuario", usuario);
+
+        jalertas = query.getResultList();
+        if (jalertas != null) {
+            for (JAlerta jalerta : jalertas) {
+                alertas.add(converter.createDTO(jalerta));
             }
         }
 

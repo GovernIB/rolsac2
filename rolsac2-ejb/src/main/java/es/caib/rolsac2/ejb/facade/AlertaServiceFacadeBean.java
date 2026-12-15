@@ -129,7 +129,7 @@ public class AlertaServiceFacadeBean implements AlertaServiceFacade {
             }
         }
 
-        return alertaRepository.getAlertas(usuario, perfiles, uas);
+        return alertaRepository.getAlertas(usuario, perfiles, uas, usuarioDTO.getCodigo());
     }
 
     @Override

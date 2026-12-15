@@ -175,7 +175,7 @@ public class AuditoriaFiltro extends AbstractFiltro {
     @Override
     protected String getDefaultOrder() {
         this.setAscendente(false);
-        return "J.codigo";
+        return "j.fechaModificacion";
     }
 
 

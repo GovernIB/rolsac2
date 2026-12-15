@@ -370,10 +370,11 @@ PÃ gina amb el llistat de procedimiento d'una unitat administrativa.
                                 <div class="ui-g-12 ui-sm-6 ui-md-4 ui-lg-3 bloque">
                                     <p:outputLabel value="#{labels['viewProcedimientos.visibleASede']}:"
                                                    for="txtVisibleSede"
-                                                   aria-label="#{labels['viewProcedimientos.visibleASede']}"/>
+                                                   pt:aria-label="#{labels['viewProcedimientos.visibleASede']}"/>
                                     <p:selectOneMenu id="txtVisibleSede"
                                                      value="#{viewProcedimientos.filtro.visibleSEDE}"
-                                                     styleClass="w95 checkBoxMenu">
+                                                     style="flex: 0 0 155px; width: 155px; min-width: 0;"
+                                                     styleClass="checkBoxMenu">
                                         <f:selectItem itemLabel="#{labels['dict.seleccionaUnaOpcion']}"
                                                       itemValue="#{null}"/>
                                         <f:selectItem itemLabel="#{labels['dict.si']}" itemValue="S"/>
@@ -397,11 +398,27 @@ PÃ gina amb el llistat de procedimiento d'una unitat administrativa.
                                 <div class="ui-g-12 ui-sm-6 ui-md-4 ui-lg-3 bloque">
                                     <p:outputLabel value="#{labels['viewProcedimientos.servicioResponsable']}:"
                                                    for="txtServicioResponsable"
-                                                   aria-label="#{labels['viewProcedimientos.servicioResponsable']}"/>
-                                    <p:inputText id="txtServicioResponsable"
-                                                 value="#{viewProcedimientos.filtro.servicioResponsable}"
-                                                 aria-label="#{labels['viewProcedimientos.servicioResponsable']}"
-                                                 styleClass="w95"/>
+                                                   pt:aria-label="#{labels['viewProcedimientos.servicioResponsable']}"/>
+
+                                    <p:selectOneMenu id="txtServicioResponsable"
+                                                     value="#{viewProcedimientos.filtro.codigoSeccionResponsable}"
+                                                     converter="javax.faces.Long"
+                                                     filter="true"
+                                                     filterMatchMode="contains"
+                                                     autoWidth="false"
+                                                     styleClass="w95 checkBoxMenu"
+                                                     aria-label="#{labels['viewProcedimientos.servicioResponsable']}">
+
+                                        <f:selectItem itemLabel="#{labels['dict.seleccionaUnaOpcion']}"
+                                                      itemValue="#{null}"
+                                                      noSelectionOption="true"/>
+
+                                        <f:selectItems value="#{viewProcedimientos.seccionesResponsables}"
+                                                       var="seccion"
+                                                       itemLabel="#{seccion.descripcion.getTraduccion(sessionBean.lang)}"
+                                                       itemValue="#{seccion.codigo}"/>
+                                    </p:selectOneMenu>
+
                                 </div>
                                 <div class="ui-g-12 ui-sm-6 ui-md-4 ui-lg-3 bloque">
                                     <p:outputLabel value="#{labels['viewProcedimientos.tipoProcedimiento']}:"

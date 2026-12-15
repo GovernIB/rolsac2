@@ -5,8 +5,10 @@ import es.caib.rolsac2.back.controller.comun.UtilsArbolTemas;
 import es.caib.rolsac2.back.model.DialogResult;
 import es.caib.rolsac2.back.model.RespuestaFlujo;
 import es.caib.rolsac2.back.utils.UtilJSF;
+import es.caib.rolsac2.service.exception.SeccionResponsablePendienteException;
 import es.caib.rolsac2.service.facade.*;
 import es.caib.rolsac2.service.model.*;
+import es.caib.rolsac2.service.model.filtro.SeccionResponsableFiltro;
 import es.caib.rolsac2.service.model.types.*;
 import es.caib.rolsac2.service.model.util.SiaCumpleEnviable;
 import org.primefaces.PrimeFaces;
@@ -82,6 +84,9 @@ public class DialogServicio extends AbstractController implements Serializable {
     private List<TemaGridDTO> temasPadreAnyadidos;
 
     private List<Long> uasInstructor = new ArrayList<>();
+
+    @EJB
+    private SeccionResponsableServiceFacade seccionResponsableService;
 
     @EJB
     private SystemServiceFacade systemServiceFacade;
@@ -489,6 +494,12 @@ public class DialogServicio extends AbstractController implements Serializable {
 
 
     public void guardarFlujo() {
+
+        if (isPropuestaSeccionSinGuardar()) {
+            UtilJSF.addMessageContext(TypeNivelGravedad.WARNING, getLiteral("seccionResponsable.validacionNecesaria"));
+            return;
+        }
+
         checkValores = true;
         validarDocumentosLopdFlujo = true;
         esSoloGuardar = false;
@@ -627,7 +638,23 @@ public class DialogServicio extends AbstractController implements Serializable {
                     dataDefinitivo = procedimientoServiceFacade.findServicioById(codigoWF);
                 }
             }
-            procedimientoServiceFacade.guardarFlujo(data, dataDefinitivo, respuestaFlujo.getEstadoDestino(), respuestaFlujo.getMensajes(), sessionBean.getPerfil(), respuestaFlujo.isPendienteMensajesSupervisor(), respuestaFlujo.isPendienteMensajesGestor(), UtilJSF.getSessionBean().getEntidad().getCodigo(), ruta);
+            try {
+                procedimientoServiceFacade.guardarFlujo(
+                        data,
+                        dataDefinitivo,
+                        respuestaFlujo.getEstadoDestino(),
+                        respuestaFlujo.getMensajes(),
+                        sessionBean.getPerfil(),
+                        respuestaFlujo.isPendienteMensajesSupervisor(),
+                        respuestaFlujo.isPendienteMensajesGestor(),
+                        UtilJSF.getSessionBean().getEntidad().getCodigo(),
+                        ruta);
+            } catch (SeccionResponsablePendienteException e) {
+                UtilJSF.addMessageContext(
+                        TypeNivelGravedad.WARNING,
+                        getLiteral("seccionResponsable.validacionNecesaria"));
+                return;
+            }
             final DialogResult result = new DialogResult();
             if (this.getModoAcceso() != null) {
                 result.setModoAcceso(TypeModoAcceso.valueOf(this.getModoAcceso()));
@@ -731,6 +758,14 @@ public class DialogServicio extends AbstractController implements Serializable {
             procedimientoServiceFacade.create(this.data, sessionBean.getPerfil(), ruta);
         } else {
             procedimientoServiceFacade.update(this.data, this.dataOriginal, UtilJSF.getSessionBean().getPerfil(), UtilJSF.getSessionBean().getEntidad().getCodigo(), ruta);
+        }
+
+        if (data.getPropuestaSeccionResponsable() != null) {
+            ServicioDTO guardado =
+                    procedimientoServiceFacade.findServicioById(data.getCodigoWF());
+
+            data.setSeccionResponsable(guardado.getSeccionResponsable());
+            data.setPropuestaSeccionResponsable(null);
         }
 
         if (cerrar) {
@@ -845,7 +880,7 @@ public class DialogServicio extends AbstractController implements Serializable {
         this.data.setTramitElectronica(canalesSeleccionados.contains("TEL"));
         this.data.setTramitTelefonica(canalesSeleccionados.contains("TFN"));
 
-        if (this.getModoAcceso() != null && !this.getModoAcceso().equals(TypeModoAcceso.CONSULTA.toString()) && this.data.compareTo(this.dataOriginal) != 0) {
+        if (this.getModoAcceso() != null && !this.getModoAcceso().equals(TypeModoAcceso.CONSULTA.toString()) && (this.data.compareTo(this.dataOriginal) != 0 || isPropuestaSeccionSinGuardar())) {
             PrimeFaces.current().executeScript("PF('cdSalirSinGuardar').show();");
             return;
         }
@@ -1674,7 +1709,7 @@ public class DialogServicio extends AbstractController implements Serializable {
     public void setComunLOPD(Literal comunLOPD) {
         this.comunLOPD = comunLOPD;
     }
- 
+
     public boolean mostrarBtnSIA() {
         return puedeEnviarSIA() && !mostrarRefreshSIA && !isInformador();
     }
@@ -1692,5 +1727,92 @@ public class DialogServicio extends AbstractController implements Serializable {
     public void setTasaServicioSeleccionada(TasaServicioDTO tasaServicioSeleccionada) {
         this.tasaServicioSeleccionada = tasaServicioSeleccionada;
     }
+
+    public List<SeccionResponsableDTO> completeSeccionResponsable(String texto) {
+        SeccionResponsableFiltro filtro = new SeccionResponsableFiltro();
+        filtro.setIdioma(getIdioma());
+        filtro.setTexto(texto);
+        filtro.setEstado(TypeEstadoSeccionResp.ACEPTADA);
+        filtro.setSoloVigentes(true);
+        filtro.setPaginaFirst(0);
+        filtro.setPaginaTamanyo(20);
+        filtro.setOrderBy("descripcion");
+        filtro.setAscendente(true);
+
+        List<SeccionResponsableDTO> resultados = new ArrayList<>();
+
+        for (SeccionResponsableGridDTO fila :
+                seccionResponsableService.findByFiltroSinError(filtro).getItems()) {
+            SeccionResponsableDTO seccion = new SeccionResponsableDTO();
+            seccion.setCodigo(fila.getCodigo());
+            seccion.setDescripcion(fila.getDescripcion());
+            seccion.setEstado(fila.getEstado());
+            seccion.setFechaCreacion(fila.getFechaCreacion());
+            seccion.setFechaCaducidad(fila.getFechaCaducidad());
+            resultados.add(seccion);
+        }
+
+        return resultados;
+    }
+
+    public void abrirPropuestaSeccionResponsable() {
+        Map<String, String> params = new HashMap<>();
+
+        UtilJSF.openDialog(
+                "/maestras/dialogPropuestaSeccionResponsable",
+                TypeModoAcceso.ALTA,
+                params,
+                true,
+                950,
+                650);
+    }
+
+    public void returnPropuestaSeccionResponsable(SelectEvent event) {
+        if (event == null || event.getObject() == null) {
+            return;
+        }
+
+        DialogResult resultado = (DialogResult) event.getObject();
+
+        if (resultado.isCanceled()) {
+            return;
+        }
+
+        if (!(resultado.getResult() instanceof SeccionResponsableDTO)) {
+            LOG.error("El diálogo de propuesta no devolvió una sección responsable");
+            UtilJSF.addMessageContext(
+                    TypeNivelGravedad.ERROR,
+                    getLiteral("error.intern"));
+            return;
+        }
+
+        SeccionResponsableDTO propuesta =
+                (SeccionResponsableDTO) resultado.getResult();
+
+        if (propuesta.getCodigo() != null || propuesta.getEstado() != TypeEstadoSeccionResp.PENDIENTE) {
+            LOG.error("La propuesta devuelta ya existe");
+            UtilJSF.addMessageContext(TypeNivelGravedad.ERROR, getLiteral("error.intern"));
+            return;
+        }
+
+        data.setPropuestaSeccionResponsable(propuesta);
+    }
+
+    public boolean isPropuestaSeccionSinGuardar() {
+        return data != null && data.getPropuestaSeccionResponsable() != null;
+    }
+
+    public void quitarPropuestaSeccionResponsable() {
+        data.setPropuestaSeccionResponsable(null);
+    }
+
+
+    public boolean isSeccionResponsablePendiente() {
+        return data != null
+                && data.getSeccionResponsable() != null
+                && data.getSeccionResponsable().getEstado()
+                == TypeEstadoSeccionResp.PENDIENTE;
+    }
+
 }
 

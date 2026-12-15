@@ -1,6 +1,7 @@
 package es.caib.rolsac2.persistence.converter;
 
 import es.caib.rolsac2.persistence.model.JAlerta;
+import es.caib.rolsac2.persistence.model.JUsuario;
 import es.caib.rolsac2.persistence.model.traduccion.JAlertaTraduccion;
 import es.caib.rolsac2.service.model.AlertaDTO;
 import es.caib.rolsac2.service.model.AlertaGridDTO;
@@ -21,6 +22,7 @@ public interface AlertaConverter extends Converter<JAlerta, AlertaDTO> {
     @Override
     @Mapping(target = "descripcion", expression = "java(convierteTraduccionToLiteral(entity.getTraducciones(), \"traducciones\"))")
     @Mapping(target = "unidadAdministrativa", ignore = true)
+    @Mapping(target = "idUsuario", source = "usuario.codigo")
     AlertaDTO createDTO(JAlerta entity);
 
     @Mapping(target = "descripcion", expression = "java(convierteTraduccionToLiteral(entity.getTraducciones(), \"traducciones\"))")
@@ -28,14 +30,27 @@ public interface AlertaConverter extends Converter<JAlerta, AlertaDTO> {
 
     @Override
     @Mapping(target = "traducciones", expression = "java(convierteLiteralToTraduccion(jAlerta,dto.getDescripcion()))")
+    @Mapping(target = "usuario", expression = "java(convertUsuario(jAlerta,dto))")
     @Mapping(target = "unidadAdministrativa", ignore = true)
     JAlerta createEntity(AlertaDTO dto);
 
     @Override
     @Mapping(target = "traducciones", expression = "java(convierteLiteralToTraduccion(entity,dto.getDescripcion()))")
     @Mapping(target = "unidadAdministrativa", ignore = true)
+    @Mapping(target = "usuario", expression = "java(convertUsuario(entity,dto))")
     void mergeEntity(@MappingTarget JAlerta entity, AlertaDTO dto);
 
+
+    default JUsuario convertUsuario(JAlerta jAlerta, AlertaDTO dto) {
+        JUsuario jUsuario = new JUsuario();
+
+        if (dto.getIdUsuario() == null) {
+            jUsuario = null;
+        } else {
+            jUsuario.setCodigo(dto.getIdUsuario());
+        }
+        return jUsuario;
+    }
 
     default List<AlertaGridDTO> createGridDTOs(List<JAlerta> entities) {
         List<AlertaGridDTO> resultado = new ArrayList<>();

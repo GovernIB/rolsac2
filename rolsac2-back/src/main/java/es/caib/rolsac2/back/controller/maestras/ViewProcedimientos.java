@@ -14,6 +14,7 @@ import es.caib.rolsac2.service.model.*;
 import es.caib.rolsac2.service.model.exportar.ExportarCampos;
 import es.caib.rolsac2.service.model.exportar.ExportarDatos;
 import es.caib.rolsac2.service.model.filtro.ProcedimientoFiltro;
+import es.caib.rolsac2.service.model.filtro.SeccionResponsableFiltro;
 import es.caib.rolsac2.service.model.types.*;
 import es.caib.rolsac2.service.utils.UtilJSON;
 import org.apache.commons.collections4.CollectionUtils;
@@ -56,6 +57,12 @@ public class ViewProcedimientos extends AbstractController implements Serializab
 
     @EJB
     private PlatTramitElectronicaServiceFacade platTramitElectronicaServiceFacade;
+
+    @EJB
+    private SeccionResponsableServiceFacade seccionResponsableService;
+
+    private List<SeccionResponsableGridDTO> seccionesResponsables;
+
     private ProcedimientoGridDTO datoSeleccionado;
     private ProcedimientoDTO procedimientoSeleccionado;
     private String uaRaiz;
@@ -125,6 +132,7 @@ public class ViewProcedimientos extends AbstractController implements Serializab
         this.limpiarFiltro();
         this.procedimientosExpandidos.clear();
         cargarFiltros();
+        cargarSeccionesResponsables();
         buscar();
         idioma = sessionBean.getLang();
         roots = new ArrayList<>();//construirArbol();
@@ -1514,4 +1522,22 @@ public class ViewProcedimientos extends AbstractController implements Serializab
     public boolean isClonarBorrarDisabled() {
         return this.isGestor() && this.datoSeleccionado.getComun() == true;
     }
+
+    private void cargarSeccionesResponsables() {
+        SeccionResponsableFiltro filtroSecciones = new SeccionResponsableFiltro();
+        filtroSecciones.setIdioma(sessionBean.getLang());
+        filtroSecciones.setEstado(TypeEstadoSeccionResp.ACEPTADA);
+        filtroSecciones.setSoloVigentes(true);
+        filtroSecciones.setPaginacionActiva(false);
+        filtroSecciones.setOrderBy("descripcion");
+        filtroSecciones.setAscendente(true);
+
+        seccionesResponsables =
+                seccionResponsableService.findByFiltro(filtroSecciones).getItems();
+    }
+
+    public List<SeccionResponsableGridDTO> getSeccionesResponsables() {
+        return seccionesResponsables;
+    }
+
 }

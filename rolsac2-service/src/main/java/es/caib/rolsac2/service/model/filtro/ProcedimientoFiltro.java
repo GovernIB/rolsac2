@@ -210,6 +210,11 @@ public class ProcedimientoFiltro extends AbstractFiltro {
     private Boolean uAInterna;
 
     /**
+     * Seccion responsable
+     **/
+    private Long codigoSeccionResponsable;
+
+    /**
      * Constructor vacio
      */
     public ProcedimientoFiltro() {
@@ -376,6 +381,7 @@ public class ProcedimientoFiltro extends AbstractFiltro {
         this.documentoTitulo = otro.documentoTitulo;
         this.buscarEnDescendientesUA = otro.buscarEnDescendientesUA;
         this.uAInterna = otro.uAInterna;
+        this.codigoSeccionResponsable = otro.codigoSeccionResponsable;
 
     }
 
@@ -1648,7 +1654,7 @@ public class ProcedimientoFiltro extends AbstractFiltro {
         return tipoProcedimiento != null && tipoProcedimiento.getCodigo() != null;
     }
 
-    public boolean isRellenoServicioResponsable(){
+    public boolean isRellenoServicioResponsable() {
         return servicioResponsable != null && !servicioResponsable.isEmpty();
     }
 
@@ -1857,6 +1863,13 @@ public class ProcedimientoFiltro extends AbstractFiltro {
         return disponibleFuncionarioHabilitado;
     }
 
+    public Long getCodigoSeccionResponsable() {
+        return codigoSeccionResponsable;
+    }
+
+    public void setCodigoSeccionResponsable(Long codigoSeccionResponsable) {
+        this.codigoSeccionResponsable = codigoSeccionResponsable;
+    }
 
     public boolean isRellenoCanales() {
         return canales != null && !canales.isEmpty();
@@ -2243,6 +2256,10 @@ public class ProcedimientoFiltro extends AbstractFiltro {
         return buscarEnDescendientesUA != null && buscarEnDescendientesUA;
     }
 
+    public boolean isRellenoCodigoSeccionResponsable() {
+        return codigoSeccionResponsable != null;
+    }
+
     /**
      * Se hace a este nivel manualmente el clonar.
      *
@@ -2344,36 +2361,47 @@ public class ProcedimientoFiltro extends AbstractFiltro {
     public boolean isRellenoUAInterna() {
         return uAInterna != null;
     }
+
     public boolean isRellenoInicioFechaActualitzacion() {
         return inicioFechaActualitzacion != null && !inicioFechaActualitzacion.isEmpty();
     }
+
     public boolean isRellenoFinFechaActualitzacion() {
         return finFechaActualitzacion != null && !finFechaActualitzacion.isEmpty();
     }
+
     public boolean isRellenoUaResponsableCodigo() {
         return uaResponsableCodigo != null;
     }
+
     public boolean isRellenoUaResponsableNombre() {
         return uaResponsableNombre != null && !uaResponsableNombre.isEmpty();
     }
+
     public boolean isRellenoLopdResponsableCodigo() {
         return lopdResponsableCodigo != null;
     }
+
     public boolean isRellenoLopdResponsableNombre() {
         return lopdResponsableNombre != null && !lopdResponsableNombre.isEmpty();
     }
+
     public boolean isRellenoLopdFinalidad() {
         return lopdFinalidad != null && !lopdFinalidad.isEmpty();
     }
+
     public boolean isRellenoLopdDestinatarioCodigo() {
         return lopdDestinatarioCodigo != null;
     }
+
     public boolean isRellenoLopdDestinatarioNombre() {
         return lopdDestinatarioNombre != null && !lopdDestinatarioNombre.isEmpty();
     }
+
     public boolean isRellenoLopdCabecera() {
         return lopdCabecera != null && !lopdCabecera.isEmpty();
     }
+
     public boolean isRellenoLopdDerechos() {
         return lopdDerechos != null && !lopdDerechos.isEmpty();
     }

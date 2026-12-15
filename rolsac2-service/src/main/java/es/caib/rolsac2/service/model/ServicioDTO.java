@@ -167,7 +167,7 @@ public class ServicioDTO extends ProcedimientoBaseDTO {
         srvClonado.setIncidenciasEmail(this.getIncidenciasEmail());
         srvClonado.setResponsableEmail(this.getResponsableEmail());
         srvClonado.setResponsableTelefono(this.getResponsableTelefono());
-        
+
         //Tipos
         if (this.getSilencio() != null) {
             srvClonado.setSilencio((TipoSilencioAdministrativoDTO) this.getSilencio().clone());
@@ -283,6 +283,7 @@ public class ServicioDTO extends ProcedimientoBaseDTO {
         if (this.tasaServicio != null) {
             srvClonado.setTasaServicio(this.tasaServicio.clone());
         }
+        srvClonado.setSeccionResponsable(this.getSeccionResponsable());
 
         return srvClonado;
     }

@@ -91,6 +91,13 @@ public class JAlerta extends BaseEntity {
     @Column(name = "ALER_PERFIL")
     private String perfil;
 
+    /**
+     * Usuario cuando el ambito es de tipo usuario
+     */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "ALER_USUARIO")
+    private JUsuario usuario;
+
     @OneToMany(mappedBy = "alerta", fetch = FetchType.EAGER, cascade = CascadeType.ALL, orphanRemoval = true)
     private List<JAlertaTraduccion> traducciones;
 
@@ -197,6 +204,24 @@ public class JAlerta extends BaseEntity {
         } else {
             this.traducciones.addAll(descripcion);
         }
+    }
+
+    /**
+     * Obtiene usuario
+     *
+     * @return usuario
+     */
+    public JUsuario getUsuario() {
+        return usuario;
+    }
+
+    /**
+     * Establece usuario
+     *
+     * @param usuario usuario
+     */
+    public void setUsuario(JUsuario usuario) {
+        this.usuario = usuario;
     }
 
     @Override

@@ -557,29 +557,112 @@
                 <p:panel header="#{labels['dialogProcedimiento.datos.contacto']}" styleClass="panel" id="formDatosContacto">
                     <div class="form-row">
                         <div class="form-group col-md-12">
+
                             <h:panelGroup id="bloqueTxtOrgResp" layout="block" styleClass="#{dialogProcedimiento.checkValores ? 'bloque-validacion-literal' : ''}">
                             <p:outputLabel styleClass="mr-2 pt-0 negrita" value="#{labels['dialogProcedimiento.servicio']}:"
                                            for="txtOrgResp" pt:aria-label="#{labels['dialogProcedimiento.servicio']}:"/>
-                            <p>
+                            <div class="d-flex align-items-center">
+                                <div class="mr-2">
 
-                                <my:literalComponent id="txtOrgResp"
-                                                     literal="#{dialogProcedimiento.data.uaResponsableLiteral}"
-                                                     soloLecture="#{dialogProcedimiento.isModoConsulta() }"
-                                                     idioma="#{dialogProcedimiento.idioma}"
-                                                     idiomasObligatorios="#{sessionBean.getIdiomasObligatorios()}"
-                                                     idiomasPermitidos="#{sessionBean.getIdiomasPermitidos()}"
-                                                     nombreLiteral="#{labels['dialogProcedimiento.servicio']}"
-                                                     required="#{empty param['formDialog:closeButton']}"
-                                                     maxlength="1000"
-                                
-                                                     checkValores="#{dialogProcedimiento.checkValores}"
-                                                     updateOnBlur=":formDialog:bloqueTxtOrgResp">
-                                    <f:validator validatorId="es.caib.rolsac2.back.validators.ValidadorLiteral"/>
-                                </my:literalComponent>
+                                <p:autoComplete id="txtOrgResp"
+                                                value="#{dialogProcedimiento.data.seccionResponsable}"
+                                                completeMethod="#{dialogProcedimiento.completeSeccionResponsable}"
+                                                var="seccion"
+                                                itemLabel="#{seccion.descripcion.getTraduccion(dialogProcedimiento.idioma)}"
+                                                itemValue="#{seccion}"
+                                                converter="#{seccionResponsableDTOConverter}"
+                                                forceSelection="true"
+                                                minQueryLength="2"
+                                                queryDelay="300"
+                                                scrollHeight="200"
+                                                readonly="#{dialogProcedimiento.modoConsulta}"
+                                                required="#{empty param['formDialog:closeButton']}"
+                                                requiredMessage="#{labels['seccionResponsable.obligatoria']}"
+                                                appendTo="@(body)"
+                                                rendered="#{!dialogProcedimiento.propuestaSeccionSinGuardar}">
 
-                            </p>
-                            </h:panelGroup>
+                                    <p:ajax event="itemSelect"
+                                            process="@this"
+                                            update=":formDialog:bloqueTxtOrgResp :formDialog:messagesDialog"/>
+                                </p:autoComplete>
+
+                                <h:panelGroup rendered="#{dialogProcedimiento.propuestaSeccionSinGuardar}">
+                                    <h:outputText
+                                            value="#{dialogProcedimiento.data.propuestaSeccionResponsable.descripcion.getTraduccion(dialogProcedimiento.idioma)}"/>
+
+                                    <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
+
+                                    <h:outputText
+                                            value="#{labels['seccionResponsable.pendienteValidacion']}"/>
+
+                                    <p:commandButton icon="pi pi-times"
+                                                     title="#{labels['seccionResponsable.quitarPropuesta']}"
+                                                     pt:aria-label="#{labels['seccionResponsable.quitarPropuesta']}"
+                                                     action="#{dialogProcedimiento.quitarPropuestaSeccionResponsable}"
+                                                     process="@this"
+                                                     update=":formDialog:bloqueTxtOrgResp :formDialog:messagesDialog"
+                                                     rendered="#{!dialogProcedimiento.modoConsulta}"/>
+                                </h:panelGroup>
+
+                                </div>
+                                <h:panelGroup rendered="#{!dialogProcedimiento.modoConsulta}"
+                                              styleClass="d-flex align-items-center">
+
+                                    <h:outputText styleClass="mr-2"
+                                                  value="#{labels['seccionResponsable.ayudaPropuesta']}"/>
+
+                                <p:commandButton id="btnProponerSeccion"
+                                                 icon="pi pi-plus iconoVerde"
+                                                 title="#{labels['seccionResponsable.proponer']}"
+                                                 pt:aria-label="#{labels['seccionResponsable.proponer']}"
+                                                 action="#{dialogProcedimiento.abrirPropuestaSeccionResponsable}"
+                                                 process="@this"
+                                                 rendered="#{!dialogProcedimiento.modoConsulta}">
+
+                                    <p:ajax event="dialogReturn"
+                                            listener="#{dialogProcedimiento.returnPropuestaSeccionResponsable}"
+                                            process="@this"
+                                            update=":formDialog:bloqueTxtOrgResp :formDialog:messagesDialog"/>
+                                </p:commandButton>
+                                </h:panelGroup>
+                            </div>
+
+                                <h:panelGroup rendered="#{dialogProcedimiento.seccionResponsablePendiente}"
+                                              layout="block">
+                                    <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
+                                    <h:outputText value="#{labels['seccionResponsable.pendienteValidacion']}"/>
+                                </h:panelGroup>
+
+<!--                                <p:autoComplete id="txtOrgResp"-->
+<!--                                                value="#{dialogProcedimiento.data.seccionResponsable}"-->
+<!--                                                completeMethod="#{dialogProcedimiento.completeSeccionResponsable}"-->
+<!--                                                var="seccion"-->
+<!--                                                itemLabel="#{seccion.descripcion.getTraduccion(dialogProcedimiento.idioma)}"-->
+<!--                                                itemValue="#{seccion}"-->
+<!--                                                converter="#{seccionResponsableDTOConverter}"-->
+<!--                                                forceSelection="true"-->
+<!--                                                readonly="#{dialogProcedimiento.modoConsulta}"-->
+<!--                                                styleClass="w95"/>-->
+<!--                                <my:literalComponent id="txtOrgResp"-->
+<!--                                                     literal="#{dialogProcedimiento.data.uaResponsableLiteral}"-->
+<!--                                                     soloLecture="#{dialogProcedimiento.isModoConsulta() }"-->
+<!--                                                     idioma="#{dialogProcedimiento.idioma}"-->
+<!--                                                     idiomasObligatorios="#{sessionBean.getIdiomasObligatorios()}"-->
+<!--                                                     idiomasPermitidos="#{sessionBean.getIdiomasPermitidos()}"-->
+<!--                                                     nombreLiteral="#{labels['dialogProcedimiento.servicio']}"-->
+<!--                                                     required="#{empty param['formDialog:closeButton']}"-->
+<!--                                                     maxlength="1000"-->
+<!--                                -->
+<!--                                                     checkValores="#{dialogProcedimiento.checkValores}"-->
+<!--                                                     updateOnBlur=":formDialog:bloqueTxtOrgResp">-->
+<!--                                    <f:validator validatorId="es.caib.rolsac2.back.validators.ValidadorLiteral"/>-->
+<!--                                </my:literalComponent>-->
+
+
+
+                           </h:panelGroup>
                         </div>
+
                         <div class="form-group col-md-7">
                             <h:panelGroup id="bloqueTxtNombreResp" layout="block">
                                 <p:outputLabel styleClass="mr-2 pt-0 negrita"

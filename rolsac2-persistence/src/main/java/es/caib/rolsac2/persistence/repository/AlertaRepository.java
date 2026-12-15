@@ -39,7 +39,7 @@ public interface AlertaRepository extends CrudRepository<JAlerta, Long> {
      * @param uas
      * @return
      */
-    List<AlertaDTO> getAlertas(String usuario, List<String> perfiles, List<Long> uas);
+    List<AlertaDTO> getAlertas(String usuario, List<String> perfiles, List<Long> uas, Long idUsuario);
 
     /**
      * Obtener total alerta segun filtro

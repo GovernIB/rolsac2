@@ -3,8 +3,11 @@ package es.caib.rolsac2.back.controller.maestras;
 import es.caib.rolsac2.back.controller.AbstractController;
 import es.caib.rolsac2.back.model.DialogResult;
 import es.caib.rolsac2.back.utils.UtilJSF;
+import es.caib.rolsac2.service.facade.AdministracionEntServiceFacade;
 import es.caib.rolsac2.service.facade.AlertaServiceFacade;
 import es.caib.rolsac2.service.model.AlertaDTO;
+import es.caib.rolsac2.service.model.UsuarioDTO;
+import es.caib.rolsac2.service.model.UsuarioGridDTO;
 import es.caib.rolsac2.service.model.types.TypeModoAcceso;
 import es.caib.rolsac2.service.model.types.TypeNivelGravedad;
 import es.caib.rolsac2.service.utils.UtilComparador;
@@ -32,10 +35,13 @@ public class DialogConfiguracionAlerta extends AbstractController implements Ser
 
     private AlertaDTO data;
     private AlertaDTO dataOriginal;
+    private String identificadorUsuario;
 
     @EJB
     private AlertaServiceFacade alertaSupServiceFacade;
 
+    @EJB
+    private AdministracionEntServiceFacade administracionEntService;
 
     public void load() {
         LOG.debug("init");
@@ -52,8 +58,15 @@ public class DialogConfiguracionAlerta extends AbstractController implements Ser
             data = alertaSupServiceFacade.findById(Long.valueOf(id), this.getIdioma());
             dataOriginal = data.clone();
         }
-    }
+        if (data.getIdUsuario() != null) {
+            UsuarioDTO usuario = administracionEntService.findUsuarioById(data.getIdUsuario());
+            if (usuario == null) {
+                throw new IllegalStateException("No se ha encontrado el usuario de la alerta");
+            }
+            identificadorUsuario = usuario.getIdentificador();
+        }
 
+    }
 
     public void guardar() {
 
@@ -63,6 +76,10 @@ public class DialogConfiguracionAlerta extends AbstractController implements Ser
 
         if (!"UNA".equals(data.getAmbito())) {
             data.setUnidadAdministrativa(null);
+        }
+
+        if (!"USU".equals(data.getAmbito())) {
+            data.setIdUsuario(null);
         }
 
         if ("UNA".equals(data.getAmbito())) {
@@ -76,6 +93,11 @@ public class DialogConfiguracionAlerta extends AbstractController implements Ser
 
         if ("PER".equals(data.getAmbito()) && data.getPerfil() == null) {
             UtilJSF.addMessageContext(TypeNivelGravedad.WARNING, getLiteral("dialogConfiguracionAlerta.obligatorio.perfil"));
+            return;
+        }
+
+        if ("USU".equals(data.getAmbito()) && data.getIdUsuario() == null) {
+            UtilJSF.addMessageContext(TypeNivelGravedad.WARNING, getLiteral("dialogConfiguracionAlerta.obligatorio.usuario"));
             return;
         }
 
@@ -158,6 +180,34 @@ public class DialogConfiguracionAlerta extends AbstractController implements Ser
 
     public void setData(AlertaDTO data) {
         this.data = data;
+    }
+
+    public void abrirSeleccionUsuario() {
+        Map<String, String> params = new HashMap<>();
+
+        UtilJSF.openDialog(
+                "/entidades/dialogSeleccionUsuario",
+                TypeModoAcceso.ALTA,
+                params,
+                true,
+                850,
+                500);
+    }
+
+    public void returnSeleccionUsuario(SelectEvent event) {
+        DialogResult resultado = (DialogResult) event.getObject();
+
+        if (resultado == null || resultado.isCanceled() || resultado.getResult() == null) {
+            return;
+        }
+
+        UsuarioGridDTO usuario = (UsuarioGridDTO) resultado.getResult();
+        data.setIdUsuario(usuario.getCodigo());
+        identificadorUsuario = usuario.getIdentificador();
+    }
+
+    public String getIdentificadorUsuario() {
+        return identificadorUsuario;
     }
 
 

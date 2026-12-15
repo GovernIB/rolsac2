@@ -153,6 +153,7 @@
                         <f:selectItem itemValue="TOD" itemLabel="#{labels['dict.alerta.ambito.TOD']}"/>
                         <f:selectItem itemValue="PER" itemLabel="#{labels['dict.alerta.ambito.PER']}"/>
                         <f:selectItem itemValue="UNA" itemLabel="#{labels['dict.alerta.ambito.UNA']}"/>
+                        <f:selectItem itemValue="USU" itemLabel="#{labels['dict.alerta.ambito.USU']}"/>
 
                         <p:ajax event="change" oncomplete="checkDivs();" update="txtUnaDescendiente txtUA"/>
                     </p:selectOneMenu>
@@ -191,6 +192,31 @@
                                              value="#{dialogConfiguracionAlerta.data.descendientes}" />
 
                 </div>
+
+                <div id="divUsu" class="ui-g-12 ui-md-2 ui-lg-1">
+                    <p:outputLabel for="usuarioSeleccionado"
+                                   value="#{labels['dict.usuario']}: *"/>
+                </div>
+
+                <div id="divUsu2" class="ui-g-12 ui-md-10 ui-lg-5">
+                    <h:panelGroup id="seleccionUsuario">
+                        <p:inputText id="usuarioSeleccionado"
+                                     value="#{dialogConfiguracionAlerta.identificadorUsuario}"
+                                     readonly="true"
+                                     styleClass="w36"/>
+
+                        <p:commandButton icon="pi pi-search"
+                                         action="#{dialogConfiguracionAlerta.abrirSeleccionUsuario}"
+                                         process="@this"
+                                         rendered="#{!dialogConfiguracionAlerta.modoConsulta}"
+                                         pt:aria-label="#{labels['dict.usuario']}">
+                            <p:ajax event="dialogReturn"
+                                    listener="#{dialogConfiguracionAlerta.returnSeleccionUsuario}"
+                                    update="seleccionUsuario messagesDialog"/>
+                        </p:commandButton>
+                    </h:panelGroup>
+                </div>
+
             </div>
             <h:outputStylesheet>
                 .ui-datepicker {
@@ -206,18 +232,32 @@
                         $("#divPerfil2").hide();
                         $("#divUna").hide();
                         $("#divUna2").hide();
+                        $("#divUsu").hide();
+                        $("#divUsu2").hide();
                     }
                     if (valor == 'Perfil') {
                         $("#divPerfil").show();
                         $("#divPerfil2").show();
                         $("#divUna").hide();
                         $("#divUna2").hide();
+                        $("#divUsu").hide();
+                        $("#divUsu2").hide();
                     }
                     if (valor.startsWith("Uni")) {
                         $("#divPerfil").hide();
                         $("#divPerfil2").hide();
                         $("#divUna").show();
                         $("#divUna2").show();
+                        $("#divUsu").hide();
+                        $("#divUsu2").hide();
+                    }
+                    if (valor.startsWith("Usu")) {
+                        $("#divPerfil").hide();
+                        $("#divPerfil2").hide();
+                        $("#divUna").hide();
+                        $("#divUna2").hide();
+                        $("#divUsu").show();
+                        $("#divUsu2").show();
                     }
                 }
 
