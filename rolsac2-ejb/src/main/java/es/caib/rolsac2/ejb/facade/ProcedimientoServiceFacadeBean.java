@@ -1007,7 +1007,14 @@ public class ProcedimientoServiceFacadeBean implements ProcedimientoServiceFacad
      * @param procedimientoAntiguo Procedimiento antiguo
      * @param procedimientoNuevo   Procedimiento nuevo
      */
-    private void crearAuditoria(final ProcedimientoBaseDTO procedimientoAntiguo, final ProcedimientoBaseDTO procedimientoNuevo, TypePerfiles perfil, String literalFlujo, String accion, String ruta) {
+    private void crearAuditoria(final ProcedimientoBaseDTO procedimientoAntiguo, final ProcedimientoBaseDTO procedimientoNuevo,
+                                TypePerfiles perfil, String literalFlujo, String accion, String ruta) {
+
+        crearAuditoria(procedimientoAntiguo, procedimientoNuevo, perfil, literalFlujo, accion, ruta, false);
+    }
+
+    private void crearAuditoria(final ProcedimientoBaseDTO procedimientoAntiguo, final ProcedimientoBaseDTO procedimientoNuevo,
+                                TypePerfiles perfil, String literalFlujo, String accion, String ruta, boolean registrarSinCambios) {
 
         completarNombresFicherosDocumentos(procedimientoAntiguo.getDocumentos(), ruta);
         completarNombresFicherosDocumentos(procedimientoNuevo.getDocumentos(), ruta);
@@ -1022,7 +1029,7 @@ public class ProcedimientoServiceFacadeBean implements ProcedimientoServiceFacad
         cambios = ProcedimientoDTO.auditar(procedimientoAntiguo, procedimientoNuevo);
 //        }
 
-        if (!cambios.isEmpty()) {
+        if (registrarSinCambios || !cambios.isEmpty()) {
             try {
                 String auditoriaJson = JSONUtil.toJSON(cambios);
                 JProcedimientoAuditoria jprocAudit = new JProcedimientoAuditoria();
@@ -1043,6 +1050,44 @@ public class ProcedimientoServiceFacadeBean implements ProcedimientoServiceFacad
         }
     }
 
+
+//    private void crearAuditoria(final ProcedimientoBaseDTO procedimientoAntiguo, final ProcedimientoBaseDTO procedimientoNuevo,
+//                                TypePerfiles perfil, String literalFlujo, String accion, String ruta) {
+//
+//        completarNombresFicherosDocumentos(procedimientoAntiguo.getDocumentos(), ruta);
+//        completarNombresFicherosDocumentos(procedimientoNuevo.getDocumentos(), ruta);
+//        completarNombresFicherosDocumentos(procedimientoAntiguo.getDocumentosLOPD(), ruta);
+//        completarNombresFicherosDocumentos(procedimientoNuevo.getDocumentosLOPD(), ruta);
+//
+//        List<AuditoriaCambio> cambios;
+//
+////        if(TypeAccionAuditoria.ALTA.toString().equals(accion)){
+////            cambios = ProcedimientoDTO.auditar(procedimientoNuevo);
+////        }else {
+//        cambios = ProcedimientoDTO.auditar(procedimientoAntiguo, procedimientoNuevo);
+
+    /// /        }
+//
+//        if (!cambios.isEmpty()) {
+//            try {
+//                String auditoriaJson = JSONUtil.toJSON(cambios);
+//                JProcedimientoAuditoria jprocAudit = new JProcedimientoAuditoria();
+//                JProcedimiento jproc = this.procedimientoRepository.findById(procedimientoNuevo.getCodigo());
+//                jprocAudit.setProcedimiento(jproc);
+//                Calendar calendar = Calendar.getInstance();
+//                jprocAudit.setFechaModificacion(calendar.getTime());
+//                jprocAudit.setListaModificaciones(auditoriaJson);
+//                jprocAudit.setUsuarioModificacion(procedimientoNuevo.getUsuarioAuditoria());
+//                jprocAudit.setUsuarioPerfil(perfil.toString());
+//                jprocAudit.setLiteralFlujo(literalFlujo);
+//                jprocAudit.setAccion(accion);
+//                this.auditoriaRepository.guardar(jprocAudit);
+//
+//            } catch (final JSONUtilException e) {
+//                throw new AuditoriaException(e);
+//            }
+//        }
+//    }
     private void crearAuditoriaAlta(final ProcedimientoBaseDTO procedimientoNuevo, TypePerfiles perfil, String literalFlujo) {
 
 //        String accion = TypeAccionAuditoria.ALTA.toString();
@@ -1263,6 +1308,14 @@ public class ProcedimientoServiceFacadeBean implements ProcedimientoServiceFacad
             }
         }
 
+        if (data instanceof ProcedimientoDTO) {
+            ProcedimientoBaseDTO procedimientoGuardado =
+                    getProcedimientoDTOByCodigoWF(data.getCodigoWF());
+
+            crearAuditoria(procedimientoGuardado, data, perfil, "auditoria.flujo.modificar", TypeAccionAuditoria.MODIFICACION.toString(), ruta);
+
+        }
+
         // Primero borramos el wf destino (si es de destinto wf)
         String literalFlujo = "auditoria.flujo." + (data.getEstado() == null ? "" : data.getEstado().toString()) + "." + (estadoDestino == null ? "" : estadoDestino.toString());
         if (TypeProcedimientoEstado.distintoWorkflow(data.getEstado(), estadoDestino)) {
@@ -1285,9 +1338,9 @@ public class ProcedimientoServiceFacadeBean implements ProcedimientoServiceFacad
 
             } else {
                 if (estadoDestino != null && estadoDestino.equals(TypeProcedimientoEstado.CERRADO)) {
-                    crearAuditoria(procDestino, data, perfil, literalFlujo, TypeAccionAuditoria.BAJA.toString(), ruta);
+                    crearAuditoria(procDestino, data, perfil, literalFlujo, TypeAccionAuditoria.BAJA.toString(), ruta, true);
                 } else {
-                    crearAuditoria(procDestino, data, perfil, literalFlujo, TypeAccionAuditoria.MODIFICACION.toString(), ruta);
+                    crearAuditoria(procDestino, data, perfil, literalFlujo, TypeAccionAuditoria.MODIFICACION.toString(), ruta, true);
                 }
             }
 
