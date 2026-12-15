@@ -27,6 +27,7 @@ A continuación se muestra un resumen de los scripts:
 13. migracion/13_DESACTIVAR_RESTRICCION_DOCS.sql - Desactiva restricciones específicas relacionadas con documentos.
 14. migracion/14_DESACTIVAR_RESTRICCIONES.sql - Desactiva restricciones.
 15. migracion/15_MIGRAR_BORRARDATOS.sql - Procedimiento que borra los datos migrados de ROLSAC2.
+15.B. migracion/15_B_FUNCION_SECCION_RESPONSABLE.sql - Función que obtiene o crea la sección responsable de una UA.
 16. migracion/16_MIGRAR_NORMATIVA.sql - Procedimiento que migra normativas desde ROLSAC1 a ROLSAC2.
 17. migracion/17_MIGRAR_NORMATIVA_AFE.sql - Procedimiento que migra las afectaciones entre normativas.
 18. migracion/18_MIGRAR_PROC.sql - Procedimiento que migra procedimientos desde ROLSAC1 a ROLSAC2.
@@ -39,3 +40,5 @@ A continuación se muestra un resumen de los scripts:
 25. migracion/25_SYNONYM.sql - Crea sinónimos de los procedimientos de migración para WWW_ROLSAC2.
 26. migracion/26_GRANT.sql - Otorga permisos de lectura sobre tablas de ROLSAC1 a WWW_ROLSAC2.
 27. migracion/27_SINONIMOS.sql - Crea sinónimos de las tablas de ROLSAC1 para facilitar el acceso desde WWW_ROLSAC2.
+28. 28_GRANT_RS2_CONSULTA_BD.sql - Permisos de acceso a RS2_CONSULTA_BD.
+29. 29_indices.sql - Creación de índices.
