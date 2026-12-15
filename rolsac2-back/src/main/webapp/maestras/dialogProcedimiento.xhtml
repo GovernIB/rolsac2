@@ -48,7 +48,7 @@
             <f:selectItems value="#{sessionBean.getIdiomasPermitidosList()}" var="idioma"
                            itemValue="#{idioma}" itemLabel="#{labels['idiomas.' += idioma]}"/>
             <p:ajax process="@this" update="formDialog:txtNombre formDialog:txtObjeto formDialog:txtDestinatarios formDialog:txtTerminios formDialog:txtObservaciones form:txtKeywords
-            formDialog:txtLopdFinalidad formDialog:txtLopdDestinatario formDialog:txtLopdDerechos formDialog:txtFormaIni formDialog:txtTipoVia formDialog:txtSilAdmin formDialog:panelModulosLaterales formDialog:txtRespTrat formDialog:txtRespTratComun formDialog:panelComun formDialog:panelComunInstr formDialog:txtOrgResp formDialog:txtLegitimacion"/>
+            formDialog:txtLopdFinalidad formDialog:txtLopdDestinatario formDialog:txtLopdDerechos formDialog:txtFormaIni formDialog:txtTipoVia formDialog:txtSilAdmin formDialog:panelModulosLaterales formDialog:txtRespTrat formDialog:txtRespTratComun formDialog:panelComun formDialog:panelComunInstr formDialog:bloqueTxtOrgResp formDialog:txtLegitimacion"/>
         </p:selectOneButton>
         <p:commandButton action="#{dialogProcedimiento.traducir}"
                          icon="pi pi-compass" iconPos="top"
@@ -58,7 +58,7 @@
                          process="@this"
                          rendered="#{!dialogProcedimiento.isModoConsulta() and dialogProcedimiento.tradExiste()}" pt:aria-label="#{labels['dict.traducir']}">
             <p:ajax event="dialogReturn" listener="#{dialogProcedimiento.returnDialogTraducir}" process="@this"
-                    update="formDialog:txtNombre formDialog:txtObjeto formDialog:txtDestinatarios formDialog:txtTerminios formDialog:txtObservaciones formDialog:txtKeywords formDialog:txtOrgResp formDialog:txtLopdFinalidad formDialog:txtLopdDestinatario formDialog:txtLopdDerechos"/>
+                    update="formDialog:txtNombre formDialog:txtObjeto formDialog:txtDestinatarios formDialog:txtTerminios formDialog:txtObservaciones formDialog:txtKeywords formDialog:bloqueTxtOrgResp formDialog:txtLopdFinalidad formDialog:txtLopdDestinatario formDialog:txtLopdDerechos"/>
         </p:commandButton>
     </ui:define>
     <ui:define name="contentDialog">
@@ -562,76 +562,72 @@
                             <p:outputLabel styleClass="mr-2 pt-0 negrita" value="#{labels['dialogProcedimiento.servicio']}:"
                                            for="txtOrgResp" pt:aria-label="#{labels['dialogProcedimiento.servicio']}:"/>
                             <div class="d-flex align-items-center">
-                                <div class="mr-2">
+                                <div class="d-flex align-items-center mr-2">
+                                    <p:autoComplete id="txtOrgResp"
+                                                    value="#{dialogProcedimiento.data.seccionResponsable}"
+                                                    completeMethod="#{dialogProcedimiento.completeSeccionResponsable}"
+                                                    var="seccion"
+                                                    itemLabel="#{seccion.descripcion.getTraduccion(dialogProcedimiento.idioma)}"
+                                                    itemValue="#{seccion}"
+                                                    converter="#{seccionResponsableDTOConverter}"
+                                                    forceSelection="true"
+                                                    minQueryLength="2"
+                                                    queryDelay="300"
+                                                    scrollHeight="200"
+                                                    readonly="#{dialogProcedimiento.modoConsulta}"
+                                                    disabled="#{dialogProcedimiento.seccionResponsablePendiente}"
+                                                    required="#{empty param['formDialog:closeButton']}"
+                                                    requiredMessage="#{labels['seccionResponsable.obligatoria']}"
+                                                    appendTo="@(body)"
+                                                    rendered="#{!dialogProcedimiento.propuestaSeccionSinGuardar}">
+                                        <p:ajax event="itemSelect" process="@this"
+                                                update=":formDialog:bloqueTxtOrgResp :formDialog:messagesDialog"/>
+                                    </p:autoComplete>
 
-                                <p:autoComplete id="txtOrgResp"
-                                                value="#{dialogProcedimiento.data.seccionResponsable}"
-                                                completeMethod="#{dialogProcedimiento.completeSeccionResponsable}"
-                                                var="seccion"
-                                                itemLabel="#{seccion.descripcion.getTraduccion(dialogProcedimiento.idioma)}"
-                                                itemValue="#{seccion}"
-                                                converter="#{seccionResponsableDTOConverter}"
-                                                forceSelection="true"
-                                                minQueryLength="2"
-                                                queryDelay="300"
-                                                scrollHeight="200"
-                                                readonly="#{dialogProcedimiento.modoConsulta}"
-                                                required="#{empty param['formDialog:closeButton']}"
-                                                requiredMessage="#{labels['seccionResponsable.obligatoria']}"
-                                                appendTo="@(body)"
-                                                rendered="#{!dialogProcedimiento.propuestaSeccionSinGuardar}">
+                                    <p:inputText id="txtPropuestaSeccion"
+                                                 value="#{dialogProcedimiento.data.propuestaSeccionResponsable.descripcion.getTraduccion(dialogProcedimiento.idioma)}"
+                                                 disabled="true"
+                                                 rendered="#{dialogProcedimiento.propuestaSeccionSinGuardar}"
+                                                 pt:aria-label="#{labels['seccionResponsable.pendienteValidacion']}"/>
 
-                                    <p:ajax event="itemSelect"
-                                            process="@this"
-                                            update=":formDialog:bloqueTxtOrgResp :formDialog:messagesDialog"/>
-                                </p:autoComplete>
+                                    <h:panelGroup rendered="#{dialogProcedimiento.seccionResponsableBloqueada}">
+                                        <h:outputText id="iconoSeccionPendiente" value=" "
+                                                      styleClass="pi pi-exclamation-triangle ml-2"
+                                                      pt:tabindex="0"
+                                                      pt:aria-label="#{labels['seccionResponsable.pendienteValidacion']}"/>
+                                        <p:tooltip for="iconoSeccionPendiente"
+                                                   value="#{labels['seccionResponsable.pendienteValidacion']}"
+                                                   position="right"/>
+                                    </h:panelGroup>
 
-                                <h:panelGroup rendered="#{dialogProcedimiento.propuestaSeccionSinGuardar}">
-                                    <h:outputText
-                                            value="#{dialogProcedimiento.data.propuestaSeccionResponsable.descripcion.getTraduccion(dialogProcedimiento.idioma)}"/>
-
-                                    <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
-
-                                    <h:outputText
-                                            value="#{labels['seccionResponsable.pendienteValidacion']}"/>
-
-                                    <p:commandButton icon="pi pi-times"
+                                    <p:commandButton icon="pi pi-times" styleClass="ml-2"
                                                      title="#{labels['seccionResponsable.quitarPropuesta']}"
                                                      pt:aria-label="#{labels['seccionResponsable.quitarPropuesta']}"
                                                      action="#{dialogProcedimiento.quitarPropuestaSeccionResponsable}"
                                                      process="@this"
                                                      update=":formDialog:bloqueTxtOrgResp :formDialog:messagesDialog"
-                                                     rendered="#{!dialogProcedimiento.modoConsulta}"/>
-                                </h:panelGroup>
-
+                                                     rendered="#{dialogProcedimiento.propuestaSeccionSinGuardar and !dialogProcedimiento.modoConsulta}"/>
                                 </div>
+
                                 <h:panelGroup rendered="#{!dialogProcedimiento.modoConsulta}"
                                               styleClass="d-flex align-items-center">
-
                                     <h:outputText styleClass="mr-2"
+                                                  rendered="#{!dialogProcedimiento.seccionResponsableBloqueada}"
                                                   value="#{labels['seccionResponsable.ayudaPropuesta']}"/>
-
-                                <p:commandButton id="btnProponerSeccion"
-                                                 icon="pi pi-plus iconoVerde"
-                                                 title="#{labels['seccionResponsable.proponer']}"
-                                                 pt:aria-label="#{labels['seccionResponsable.proponer']}"
-                                                 action="#{dialogProcedimiento.abrirPropuestaSeccionResponsable}"
-                                                 process="@this"
-                                                 rendered="#{!dialogProcedimiento.modoConsulta}">
-
-                                    <p:ajax event="dialogReturn"
-                                            listener="#{dialogProcedimiento.returnPropuestaSeccionResponsable}"
-                                            process="@this"
-                                            update=":formDialog:bloqueTxtOrgResp :formDialog:messagesDialog"/>
-                                </p:commandButton>
+                                    <p:commandButton id="btnProponerSeccion"
+                                                     icon="pi pi-plus iconoVerde"
+                                                     title="#{labels['seccionResponsable.proponer']}"
+                                                     pt:aria-label="#{labels['seccionResponsable.proponer']}"
+                                                     disabled="#{dialogProcedimiento.seccionResponsableBloqueada}"
+                                                     action="#{dialogProcedimiento.abrirPropuestaSeccionResponsable}"
+                                                     process="@this">
+                                        <p:ajax event="dialogReturn"
+                                                listener="#{dialogProcedimiento.returnPropuestaSeccionResponsable}"
+                                                process="@this"
+                                                update=":formDialog:bloqueTxtOrgResp :formDialog:messagesDialog"/>
+                                    </p:commandButton>
                                 </h:panelGroup>
                             </div>
-
-                                <h:panelGroup rendered="#{dialogProcedimiento.seccionResponsablePendiente}"
-                                              layout="block">
-                                    <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
-                                    <h:outputText value="#{labels['seccionResponsable.pendienteValidacion']}"/>
-                                </h:panelGroup>
 
 <!--                                <p:autoComplete id="txtOrgResp"-->
 <!--                                                value="#{dialogProcedimiento.data.seccionResponsable}"-->

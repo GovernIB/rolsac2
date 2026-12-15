@@ -64,7 +64,7 @@ public class SeccionResponsableServiceFacadeBean implements SeccionResponsableSe
     @Override
     @RolesAllowed({TypePerfiles.ADMINISTRADOR_ENTIDAD_VALOR, TypePerfiles.SUPER_ADMINISTRADOR_VALOR})
     public Long create(SeccionResponsableDTO dto) {
-        if (dto.getCodigo() != null) {
+        if (dto != null && dto.getCodigo() != null) {
             throw new DatoDuplicadoException(dto.getCodigo());
         }
         validar(dto, true);
@@ -185,6 +185,9 @@ public class SeccionResponsableServiceFacadeBean implements SeccionResponsableSe
         if (dto.getEstado() == null) {
             throw new IllegalArgumentException("El estado es obligatorio");
         }
+        if (dto.getDescripcion() == null || dto.getDescripcion().estaVacio()) {
+            throw new IllegalArgumentException("La descripción de la sección responsable es obligatoria");
+        }
         if (crear && dto.getFechaCreacion() == null) {
             dto.setFechaCreacion(new Date());
         }
@@ -254,21 +257,32 @@ public class SeccionResponsableServiceFacadeBean implements SeccionResponsableSe
                     "La sección responsable no está pendiente de validación");
         }
 
-        //comparar la descripcion de la sección responsable con la descripción del DTO y si no coinciden guardar la del DTO
-        // los idiomas que se han rellenado en el DTO se comparan con los idiomas que se han rellenado en la sección responsable y si no coinciden se actualiza la descripción de la sección responsable con la del DTO
-
-        for (String lang : data.getDescripcion().getIdiomas()) {
-            if (!seccion.getTraducciones().isEmpty()) {
-                for (JSeccionResponsableTraduccion trad : seccion.getTraducciones()) {
-                    if (trad.getIdioma().equals(lang) && !trad.getDescripcion().equals(data.getDescripcion().getTraduccion(lang))) {
-                        trad.setDescripcion(data.getDescripcion().getTraduccion(lang));
-                    }
-                }
-            }
-
+        if (data.getDescripcion() == null
+                || data.getDescripcion().getTraduccion(idioma) == null
+                || data.getDescripcion().getTraduccion(idioma).isBlank()) {
+            throw new IllegalArgumentException("La descripción de la sección responsable es obligatoria");
         }
 
-        // Actualizar el estado de la sección responsable a ACEPTADA
+        // Incorporar también los idiomas que no existían al crear la propuesta.
+        for (String lang : data.getDescripcion().getIdiomas()) {
+            String descripcion = data.getDescripcion().getTraduccion(lang);
+            if (descripcion == null || descripcion.isBlank()) {
+                continue;
+            }
+            JSeccionResponsableTraduccion traduccion = seccion.getTraducciones().stream()
+                    .filter(t -> lang.equals(t.getIdioma()))
+                    .findFirst().orElse(null);
+            if (traduccion == null) {
+                traduccion = new JSeccionResponsableTraduccion();
+                traduccion.setIdioma(lang);
+                traduccion.setSeccionResponsable(seccion);
+                seccion.getTraducciones().add(traduccion);
+            }
+            traduccion.setDescripcion(descripcion);
+        }
+
+        // Conservar la caducidad editada durante la validación.
+        seccion.setFechaCaducidad(data.getFechaCaducidad());
         seccion.setEstado(TypeEstadoSeccionResp.ACEPTADA.getCode());
 
         String textoAlerta = introduccion + "\n" + data.getDescripcion().getTraduccion(idioma).trim();
@@ -333,7 +347,8 @@ public class SeccionResponsableServiceFacadeBean implements SeccionResponsableSe
         }
 
         dto.setUsuarios(usuarios);
-
+        // La fecha de caducidad se establece desde la administración, no en la propuesta.
+        dto.setFechaCaducidad(null);
 
         return create(dto);
     }

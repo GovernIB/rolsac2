@@ -184,7 +184,7 @@
                              onclick="PF('confirmarAceptar').hide()"/>
             <p:commandButton value="#{labels['dict.si']}"
                              action="#{dialogSeccionResponsable.aceptarPropuesta}"
-                             process="@this"
+                             process="@form"
                              update=":formDialog:messagesDialog"
                              oncomplete="PF('confirmarAceptar').hide()"/>
         </p:confirmDialog>

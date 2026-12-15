@@ -2081,6 +2081,10 @@ public class DialogProcedimiento extends AbstractController implements Serializa
     }
 
     public List<SeccionResponsableDTO> completeSeccionResponsable(String texto) {
+        if (isSeccionResponsableBloqueada()) {
+            return new ArrayList<>();
+        }
+
         SeccionResponsableFiltro filtro = new SeccionResponsableFiltro();
         filtro.setIdioma(getIdioma());
         filtro.setTexto(texto);
@@ -2108,6 +2112,10 @@ public class DialogProcedimiento extends AbstractController implements Serializa
     }
 
     public void abrirPropuestaSeccionResponsable() {
+        if (isModoConsulta() || isSeccionResponsableBloqueada()) {
+            return;
+        }
+
         Map<String, String> params = new HashMap<>();
 
         UtilJSF.openDialog(
@@ -2120,6 +2128,10 @@ public class DialogProcedimiento extends AbstractController implements Serializa
     }
 
     public void returnPropuestaSeccionResponsable(SelectEvent event) {
+        if (isModoConsulta() || isSeccionResponsableBloqueada()) {
+            return;
+        }
+
         if (event == null || event.getObject() == null) {
             return;
         }
@@ -2155,7 +2167,13 @@ public class DialogProcedimiento extends AbstractController implements Serializa
     }
 
     public void quitarPropuestaSeccionResponsable() {
-        data.setPropuestaSeccionResponsable(null);
+        if (!isModoConsulta() && isPropuestaSeccionSinGuardar()) {
+            data.setPropuestaSeccionResponsable(null);
+        }
+    }
+
+    public boolean isSeccionResponsableBloqueada() {
+        return isPropuestaSeccionSinGuardar() || isSeccionResponsablePendiente();
     }
 
     public boolean isSeccionResponsablePendiente() {

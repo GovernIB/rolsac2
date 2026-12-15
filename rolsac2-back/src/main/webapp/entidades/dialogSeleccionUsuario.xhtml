@@ -9,6 +9,7 @@
 <ui:composition template="/WEB-INF/templates/layoutDialog.xhtml">
     <ui:define name="metadata">
         <f:metadata>
+            <f:viewParam id="MODO_ACCESO" name="MODO_ACCESO" value="#{dialogSeleccionUsuario.modoAcceso}"/>
             <f:viewAction action="#{dialogSeleccionUsuario.load}"/>
         </f:metadata>
     </ui:define>
@@ -22,52 +23,53 @@
                  life="5000"
                  process="@all"
                  escape="false"/>
-        <h:form>
-            <p:commandButton value="#{labels['dict.actualizar']}" id="actualizarBusqueda"
-                             style="display:none" ajax="false" action="#{dialogSeleccionUsuario.buscar}"
-                             update="dataTable" pt:aria-label="#{labels['dict.actualizar']}"/>
-            <p:toolbar id="toolbar" styleClass="mb-2">
+        <p:commandButton value="#{labels['dict.actualizar']}" id="actualizarBusqueda"
+                         style="display:none" ajax="false" action="#{dialogSeleccionUsuario.buscar}"
+                         update="dataTable" pt:aria-label="#{labels['dict.actualizar']}"/>
+        <p:toolbar id="toolbar" styleClass="mb-2">
 
             <f:facet name="left">
-                    <p:outputLabel for="filtroBusqueda" value="#{labels['dict.filtro']}"/>: <p:inputText id="filtroBusqueda"
-                                                                                     value="#{dialogSeleccionUsuario.filtroTexto}"/>
-                    <p:commandButton value="#{labels['dict.busqueda']}" icon="pi pi-search"  update="messagesDialog dataTable"
-                                     actionListener="#{dialogSeleccionUsuario.buscar()}" process="@form" pt:aria-label="#{labels['dict.busqueda']}"/>
-                </f:facet>
-            </p:toolbar>
-            <p:dataTable id="dataTable" value="#{dialogSeleccionUsuario.lazyModel}" var="usuario"
-                         paginator="true" lazy="true" filterDelay="300" widgetVar="usuarioTable"
-                         rows="5" rowsPerPageTemplate="5,10,20,50,100"
-                         first="#{dialogSeleccionUsuario.filtro.paginaFirst}"
-                         paginatorPosition="bottom" paginatorAlwaysVisible="true"
-                         paginatorTemplate="{RowsPerPageLabel} {RowsPerPageDropdown} {FirstPageLink} {PreviousPageLink} {CurrentPageReport}
-                         {NextPageLink} {LastPageLink}"
-                         currentPageReportTemplate="#{labels.dataTable_currentPageReport} - #{labels.dataTable_elementsFound}: {totalRecords}"
-                         emptyMessage="#{labels['dict.noHayDatos']}"
-                         selectionMode="single" selection="#{dialogSeleccionUsuario.datoSeleccionado}"
-                         reflow="true"
-                         style="min-height: 300px;"
-            >
-                <p:ajax
-                        event="rowDblselect"
-                        oncomplete="triggerDblClick();"
-                        global="false" />
-                <f:facet name="{RowsPerPageLabel}">
-                    #{labels.dataTable_rowsPerPage}
-                </f:facet>
-                <p:column sortBy="#{usuario.codigo}" headerText="#{labels['dict.codigo']}">
-                    <f:facet name="header"/>
-                    <p:outputLabel value="#{usuario.codigo}" pt:aria-label="#{usuario.codigo}"/>
-                </p:column>
-                <p:column sortBy="#{usuario.identificador}" headerText="#{labels['dict.identificador']}">
-                    <f:facet name="header"/>
-                    <p:outputLabel value="#{usuario.identificador}" pt:aria-label="#{usuario.identificador}"/>
-                </p:column>
-                <p:column sortBy="#{usuario.entidad}" headerText="#{labels['viewUsuario.entidad']}">
-                    <f:facet name="header"/>
-                    <p:outputLabel value="#{usuario.entidad}" pt:aria-label="#{usuario.entidad}"/>
-                </p:column>
-            </p:dataTable>        </h:form>
+                <p:outputLabel for="filtroBusqueda" value="#{labels['dict.filtro']}"/>: <p:inputText id="filtroBusqueda"
+                                                                                 value="#{dialogSeleccionUsuario.filtroTexto}"/>
+                <p:commandButton value="#{labels['dict.busqueda']}" icon="pi pi-search"  update="messagesDialog dataTable"
+                                 actionListener="#{dialogSeleccionUsuario.buscar()}" process="@form" pt:aria-label="#{labels['dict.busqueda']}"/>
+            </f:facet>
+        </p:toolbar>
+        <p:dataTable id="dataTable" value="#{dialogSeleccionUsuario.lazyModel}" var="usuario"
+                     paginator="true" lazy="true" filterDelay="300" widgetVar="usuarioTable"
+                     rows="5" rowsPerPageTemplate="5,10,20,50,100"
+                     first="#{dialogSeleccionUsuario.filtro.paginaFirst}"
+                     paginatorPosition="bottom" paginatorAlwaysVisible="true"
+                     paginatorTemplate="{RowsPerPageLabel} {RowsPerPageDropdown} {FirstPageLink} {PreviousPageLink} {CurrentPageReport}
+                     {NextPageLink} {LastPageLink}"
+                     currentPageReportTemplate="#{labels.dataTable_currentPageReport} - #{labels.dataTable_elementsFound}: {totalRecords}"
+                     emptyMessage="#{labels['dict.noHayDatos']}"
+                     selectionMode="single" selection="#{dialogSeleccionUsuario.datoSeleccionado}"
+                     reflow="true"
+                     style="min-height: 300px;"
+        >
+            <p:ajax
+                    event="rowDblselect"
+                    listener="#{dialogSeleccionUsuario.seleccionarUsuario}"
+                    process="@this"
+                    disabled="#{dialogSeleccionUsuario.isModoConsulta()}"
+                    global="false"/>
+            <f:facet name="{RowsPerPageLabel}">
+                #{labels.dataTable_rowsPerPage}
+            </f:facet>
+            <p:column sortBy="#{usuario.codigo}" headerText="#{labels['dict.codigo']}">
+                <f:facet name="header"/>
+                <p:outputLabel value="#{usuario.codigo}" pt:aria-label="#{usuario.codigo}"/>
+            </p:column>
+            <p:column sortBy="#{usuario.identificador}" headerText="#{labels['dict.identificador']}">
+                <f:facet name="header"/>
+                <p:outputLabel value="#{usuario.identificador}" pt:aria-label="#{usuario.identificador}"/>
+            </p:column>
+            <p:column sortBy="#{usuario.entidad}" headerText="#{labels['viewUsuario.entidad']}">
+                <f:facet name="header"/>
+                <p:outputLabel value="#{usuario.entidad}" pt:aria-label="#{usuario.entidad}"/>
+            </p:column>
+        </p:dataTable>
     </ui:define>
     <ui:define name="contentFooterDialogRight">
         <p:commandButton action="#{dialogSeleccionUsuario.cerrar}"

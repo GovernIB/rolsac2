@@ -1729,6 +1729,10 @@ public class DialogServicio extends AbstractController implements Serializable {
     }
 
     public List<SeccionResponsableDTO> completeSeccionResponsable(String texto) {
+        if (isSeccionResponsableBloqueada()) {
+            return new ArrayList<>();
+        }
+
         SeccionResponsableFiltro filtro = new SeccionResponsableFiltro();
         filtro.setIdioma(getIdioma());
         filtro.setTexto(texto);
@@ -1756,6 +1760,10 @@ public class DialogServicio extends AbstractController implements Serializable {
     }
 
     public void abrirPropuestaSeccionResponsable() {
+        if (isModoConsulta() || isSeccionResponsableBloqueada()) {
+            return;
+        }
+
         Map<String, String> params = new HashMap<>();
 
         UtilJSF.openDialog(
@@ -1768,6 +1776,10 @@ public class DialogServicio extends AbstractController implements Serializable {
     }
 
     public void returnPropuestaSeccionResponsable(SelectEvent event) {
+        if (isModoConsulta() || isSeccionResponsableBloqueada()) {
+            return;
+        }
+
         if (event == null || event.getObject() == null) {
             return;
         }
@@ -1803,7 +1815,13 @@ public class DialogServicio extends AbstractController implements Serializable {
     }
 
     public void quitarPropuestaSeccionResponsable() {
-        data.setPropuestaSeccionResponsable(null);
+        if (!isModoConsulta() && isPropuestaSeccionSinGuardar()) {
+            data.setPropuestaSeccionResponsable(null);
+        }
+    }
+
+    public boolean isSeccionResponsableBloqueada() {
+        return isPropuestaSeccionSinGuardar() || isSeccionResponsablePendiente();
     }
 
 

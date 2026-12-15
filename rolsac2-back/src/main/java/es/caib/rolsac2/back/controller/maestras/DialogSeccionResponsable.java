@@ -5,7 +5,9 @@ import es.caib.rolsac2.back.model.DialogResult;
 import es.caib.rolsac2.back.utils.UtilJSF;
 import es.caib.rolsac2.service.facade.AdministracionEntServiceFacade;
 import es.caib.rolsac2.service.facade.SeccionResponsableServiceFacade;
+import es.caib.rolsac2.service.model.Literal;
 import es.caib.rolsac2.service.model.SeccionResponsableDTO;
+import es.caib.rolsac2.service.model.Traduccion;
 import es.caib.rolsac2.service.model.UsuarioDTO;
 import es.caib.rolsac2.service.model.UsuarioGridDTO;
 import es.caib.rolsac2.service.model.types.TypeEstadoSeccionResp;
@@ -16,6 +18,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import javax.ejb.EJB;
+import javax.faces.component.UIComponent;
 import javax.faces.view.ViewScoped;
 import javax.inject.Named;
 import java.io.Serializable;
@@ -58,6 +61,9 @@ public class DialogSeccionResponsable extends AbstractController implements Seri
 
         if (isModoEdicion() || isModoConsulta()) {
             data = service.findById(Long.valueOf(id));
+            if (data.getDescripcion() == null) {
+                data.setDescripcion(Literal.createInstance());
+            }
             cargarUsuariosSeleccionados();
             return;
         }
@@ -135,27 +141,28 @@ public class DialogSeccionResponsable extends AbstractController implements Seri
     }
 
     public void aceptarPropuesta() {
-        // data.setEstado(TypeEstadoSeccionResp.ACEPTADA);
+        if (!isPropuestaPendiente()) {
+            return;
+        }
+        if (!validarDescripcion()) {
+            return;
+        }
+
         try {
-            Long codEnt1 = UtilJSF.getSessionBean().getEntidad().getCodigo();
-            Long codEnt2 = sessionBean.getEntidad().getCodigo();
-
-            service.aceptarPropuesta(data, sessionBean.getEntidad().getCodigo(), getIdioma(), getLiteral("seccionResponsable.aceptacion.introduccion", new Object[]{data.getDescripcion().getTraduccion(getIdioma()), sessionBean.getUsuario().getIdentificador()}));
-
-            //service.update(data);
+            service.aceptarPropuesta(data, sessionBean.getEntidad().getCodigo(), getIdioma(),
+                    getLiteral("seccionResponsable.aceptacion.introduccion", new Object[]{
+                            data.getDescripcion().getTraduccion(getIdioma()),
+                            sessionBean.getUsuario().getIdentificador()}));
+            data.setEstado(TypeEstadoSeccionResp.ACEPTADA);
 
             DialogResult resultado = new DialogResult();
             resultado.setModoAcceso(TypeModoAcceso.valueOf(getModoAcceso()));
             resultado.setResult(data);
             UtilJSF.closeDialog(resultado);
-            // mandar alerta usuario
         } catch (RuntimeException e) {
             LOG.error("Error guardando sección responsable", e);
-            UtilJSF.addMessageContext(
-                    TypeNivelGravedad.ERROR,
-                    getLiteral("error.intern"));
+            UtilJSF.addMessageContext(TypeNivelGravedad.ERROR, getLiteral("error.intern"));
         }
-
     }
 
     public void denegarPropuesta() {
@@ -205,9 +212,46 @@ public class DialogSeccionResponsable extends AbstractController implements Seri
                 && data.getEstado() == TypeEstadoSeccionResp.PENDIENTE;
     }
 
+    /**
+     * El literal compuesto actualiza el modelo al cambiar el texto por AJAX.
+     * En un guardado con @form también puede llegar el último texto editado,
+     * antes de que se haya ejecutado ese evento. Usar únicamente el valor
+     * realmente enviado, sin sustituir el resto de traducciones.
+     */
+    private void sincronizarDescripcionEnviada() {
+        if (data.getDescripcion() == null) {
+            data.setDescripcion(Literal.createInstance());
+        }
+        UIComponent texto = getContext().getViewRoot()
+                .findComponent("formDialog:descripcion:texto");
+        if (texto != null) {
+            Map<String, String> parametros = getContext().getExternalContext().getRequestParameterMap();
+            String clientId = texto.getClientId(getContext());
+            if (parametros.containsKey(clientId)) {
+                data.getDescripcion().add(new Traduccion(getIdioma(), parametros.get(clientId)));
+            }
+        }
+    }
+
+    private boolean validarDescripcion() {
+        sincronizarDescripcionEnviada();
+        String descripcion = data.getDescripcion().getTraduccion(getIdioma());
+        if (descripcion == null || descripcion.isBlank()) {
+            UtilJSF.addMessageContext(TypeNivelGravedad.WARNING,
+                    getLiteral("dict.obligatorio.descripcion"));
+            getContext().validationFailed();
+            return false;
+        }
+        return true;
+    }
+
     public void guardar() {
         if (isModoConsulta()) {
             cerrar();
+            return;
+        }
+
+        if (!validarDescripcion()) {
             return;
         }
 

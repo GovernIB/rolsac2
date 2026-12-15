@@ -8,6 +8,7 @@ import es.caib.rolsac2.service.model.Pagina;
 import es.caib.rolsac2.service.model.UsuarioGridDTO;
 import es.caib.rolsac2.service.model.filtro.UsuarioFiltro;
 import es.caib.rolsac2.service.model.types.TypeModoAcceso;
+import org.primefaces.event.SelectEvent;
 import org.primefaces.model.FilterMeta;
 import org.primefaces.model.LazyDataModel;
 import org.primefaces.model.SortMeta;
@@ -105,7 +106,18 @@ public class DialogSeleccionUsuario extends AbstractController implements Serial
         };
     }
 
+    public void seleccionarUsuario(SelectEvent<UsuarioGridDTO> event) {
+        if (isModoConsulta() || event == null || event.getObject() == null) {
+            return;
+        }
+        datoSeleccionado = event.getObject();
+        guardar();
+    }
+
     public void guardar() {
+        if (isModoConsulta() || datoSeleccionado == null) {
+            return;
+        }
 
         //Retornamos resultado
         final DialogResult result = new DialogResult();

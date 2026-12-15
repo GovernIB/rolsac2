@@ -4,13 +4,16 @@ import es.caib.rolsac2.back.controller.AbstractController;
 import es.caib.rolsac2.back.exception.NoAutorizadoException;
 import es.caib.rolsac2.back.model.DialogResult;
 import es.caib.rolsac2.back.utils.UtilJSF;
+import es.caib.rolsac2.service.model.Literal;
 import es.caib.rolsac2.service.model.SeccionResponsableDTO;
+import es.caib.rolsac2.service.model.Traduccion;
 import es.caib.rolsac2.service.model.UsuarioGridDTO;
 import es.caib.rolsac2.service.model.types.TypeEstadoSeccionResp;
 import es.caib.rolsac2.service.model.types.TypeModoAcceso;
 import es.caib.rolsac2.service.model.types.TypeNivelGravedad;
 import org.primefaces.event.SelectEvent;
 
+import javax.faces.component.UIComponent;
 import javax.faces.view.ViewScoped;
 import javax.inject.Named;
 import java.io.Serializable;
@@ -115,6 +118,39 @@ public class DialogPropuestaSeccionResponsable
         usuarioSeleccionado = null;
     }
 
+    /**
+     * El literal compuesto actualiza el modelo al cambiar el texto por AJAX.
+     * En un guardado con @form también puede llegar el último texto editado,
+     * antes de que se haya ejecutado ese evento. Usar únicamente el valor
+     * realmente enviado, sin sustituir el resto de traducciones.
+     */
+    private void sincronizarDescripcionEnviada() {
+        if (data.getDescripcion() == null) {
+            data.setDescripcion(Literal.createInstance());
+        }
+        UIComponent texto = getContext().getViewRoot()
+                .findComponent("formDialog:descripcion:texto");
+        if (texto != null) {
+            Map<String, String> parametros = getContext().getExternalContext().getRequestParameterMap();
+            String clientId = texto.getClientId(getContext());
+            if (parametros.containsKey(clientId)) {
+                data.getDescripcion().add(new Traduccion(getIdioma(), parametros.get(clientId)));
+            }
+        }
+    }
+
+    private boolean validarDescripcion() {
+        sincronizarDescripcionEnviada();
+        String descripcion = data.getDescripcion().getTraduccion(getIdioma());
+        if (descripcion == null || descripcion.isBlank()) {
+            UtilJSF.addMessageContext(TypeNivelGravedad.WARNING,
+                    getLiteral("dict.obligatorio.descripcion"));
+            getContext().validationFailed();
+            return false;
+        }
+        return true;
+    }
+
     public void guardar() {
         comprobarPermisoPropuesta();
 
@@ -122,6 +158,13 @@ public class DialogPropuestaSeccionResponsable
             throw new IllegalStateException(
                     "La propuesta debe ser nueva y no tener código");
         }
+
+        if (!validarDescripcion()) {
+            return;
+        }
+
+        // Las propuestas de servicios y procedimientos no tienen caducidad.
+        data.setFechaCaducidad(null);
 
         List<Long> idsUsuarios = new ArrayList<>();
         for (UsuarioGridDTO usuario : usuariosSeleccionados) {

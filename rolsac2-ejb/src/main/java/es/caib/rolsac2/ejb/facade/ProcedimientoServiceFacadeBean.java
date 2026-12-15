@@ -271,6 +271,13 @@ public class ProcedimientoServiceFacadeBean implements ProcedimientoServiceFacad
         jProcWF.setIntegrarPdu(dto.isIntegrarPdu());
 
         SeccionResponsableDTO propuesta = dto.getPropuestaSeccionResponsable();
+        JSeccionResponsable seccionActual = jProcWF.getSeccionResponsable();
+        if (seccionActual != null
+                && TypeEstadoSeccionResp.PENDIENTE.getCode().equals(seccionActual.getEstado())
+                && (propuesta != null || dto.getSeccionResponsable() == null
+                    || !Objects.equals(seccionActual.getCodigo(), dto.getSeccionResponsable().getCodigo()))) {
+            throw new SeccionResponsablePendienteException();
+        }
 
         if (propuesta != null) {
             Long codigoPropuesta =

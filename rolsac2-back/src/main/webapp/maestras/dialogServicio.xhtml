@@ -29,7 +29,7 @@
         <p:outputLabel for="opcionIdioma" value="#{labels['dict.idioma']}:" style="margin-right:4px;margin-top:5px;" pt:aria-label="#{labels['dict.idioma']}:"/>
         <p:selectOneButton id="opcionIdioma" value="#{dialogServicio.idioma}" styleClass="botoneraRed" unselectable="false">
             <f:selectItems value="#{sessionBean.getIdiomasPermitidosList()}" var="idioma" itemValue="#{idioma}" itemLabel="#{labels['idiomas.' += idioma]}"/>
-            <p:ajax process="@this" update="formDialog:txtNombre formDialog:txtObjeto formDialog:txtDestinatarios formDialog:txtrequisitos  formDialog:txtObservaciones             formDialog:txtLopdFinalidad formDialog:txtLopdDestinatario formDialog:txtLopdDerechos formDialog:txtTraUrl "/>
+            <p:ajax process="@this" update="formDialog:txtNombre formDialog:txtObjeto formDialog:txtDestinatarios formDialog:txtrequisitos  formDialog:txtObservaciones             formDialog:txtLopdFinalidad formDialog:txtLopdDestinatario formDialog:txtLopdDerechos formDialog:txtTraUrl formDialog:bloqueValTxtServResp "/>
         </p:selectOneButton>
         <p:commandButton action="#{dialogServicio.traducir}" icon="pi pi-compass" iconPos="top" value="#{labels['dict.traducir']}" style="margin-left:10px;font-size:1.2em; height: 35px;margin-top:1px;" update="messagesDialog" process="@this" rendered="#{!dialogServicio.isModoConsulta() and dialogServicio.tradExiste()}" pt:aria-label="#{labels['dict.traducir']}">
             <p:ajax event="dialogReturn" listener="#{dialogServicio.returnDialogTraducir}" process="@this" update=":formDialog:bloqueValTxtNombre :formDialog:bloqueValTxtObjeto :formDialog:bloqueValTxtDestinatarios :formDialog:bloqueValTxtrequisitos :formDialog:bloqueValTxtObservaciones :formDialog:bloqueValTxtKeywords :formDialog:bloqueValTxtServResp :formDialog:bloqueValTxtLopdFinalidad :formDialog:bloqueValTxtLopdDestinatario :formDialog:bloqueValTxtLopdDerechos :formDialog:bloqueValTxtRespTrat formDialog:txtRespTratComun"/>
@@ -232,7 +232,7 @@
                                            pt:aria-label="#{labels['dialogServicio.servicio']}:"/>
 
                             <div class="d-flex align-items-center">
-                                <div class="mr-2">
+                                <div class="d-flex align-items-center mr-2">
                                     <p:autoComplete id="txtServResp"
                                                     value="#{dialogServicio.data.seccionResponsable}"
                                                     completeMethod="#{dialogServicio.completeSeccionResponsable}"
@@ -245,48 +245,52 @@
                                                     queryDelay="300"
                                                     scrollHeight="200"
                                                     readonly="#{dialogServicio.modoConsulta}"
+                                                    disabled="#{dialogServicio.seccionResponsablePendiente}"
                                                     required="#{empty param['formDialog:closeButton']}"
                                                     requiredMessage="#{labels['seccionResponsable.obligatoria']}"
                                                     appendTo="@(body)"
                                                     rendered="#{!dialogServicio.propuestaSeccionSinGuardar}">
-
-                                        <p:ajax event="itemSelect"
-                                                process="@this"
+                                        <p:ajax event="itemSelect" process="@this"
                                                 update=":formDialog:bloqueValTxtServResp :formDialog:messagesDialog"/>
                                     </p:autoComplete>
 
-                                    <h:panelGroup rendered="#{dialogServicio.propuestaSeccionSinGuardar}">
-                                        <h:outputText
-                                                value="#{dialogServicio.data.propuestaSeccionResponsable.descripcion.getTraduccion(dialogServicio.idioma)}"/>
+                                    <p:inputText id="txtPropuestaSeccion"
+                                                 value="#{dialogServicio.data.propuestaSeccionResponsable.descripcion.getTraduccion(dialogServicio.idioma)}"
+                                                 disabled="true"
+                                                 rendered="#{dialogServicio.propuestaSeccionSinGuardar}"
+                                                 pt:aria-label="#{labels['seccionResponsable.pendienteValidacion']}"/>
 
-                                        <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
-
-                                        <h:outputText
-                                                value="#{labels['seccionResponsable.pendienteValidacion']}"/>
-
-                                        <p:commandButton icon="pi pi-times"
-                                                         title="#{labels['seccionResponsable.quitarPropuesta']}"
-                                                         pt:aria-label="#{labels['seccionResponsable.quitarPropuesta']}"
-                                                         action="#{dialogServicio.quitarPropuestaSeccionResponsable}"
-                                                         process="@this"
-                                                         update=":formDialog:bloqueValTxtServResp :formDialog:messagesDialog"
-                                                         rendered="#{!dialogServicio.modoConsulta}"/>
+                                    <h:panelGroup rendered="#{dialogServicio.seccionResponsableBloqueada}">
+                                        <h:outputText id="iconoSeccionPendiente" value=" "
+                                                      styleClass="pi pi-exclamation-triangle ml-2"
+                                                      pt:tabindex="0"
+                                                      pt:aria-label="#{labels['seccionResponsable.pendienteValidacion']}"/>
+                                        <p:tooltip for="iconoSeccionPendiente"
+                                                   value="#{labels['seccionResponsable.pendienteValidacion']}"
+                                                   position="right"/>
                                     </h:panelGroup>
+
+                                    <p:commandButton icon="pi pi-times" styleClass="ml-2"
+                                                     title="#{labels['seccionResponsable.quitarPropuesta']}"
+                                                     pt:aria-label="#{labels['seccionResponsable.quitarPropuesta']}"
+                                                     action="#{dialogServicio.quitarPropuestaSeccionResponsable}"
+                                                     process="@this"
+                                                     update=":formDialog:bloqueValTxtServResp :formDialog:messagesDialog"
+                                                     rendered="#{dialogServicio.propuestaSeccionSinGuardar and !dialogServicio.modoConsulta}"/>
                                 </div>
 
                                 <h:panelGroup rendered="#{!dialogServicio.modoConsulta}"
                                               styleClass="d-flex align-items-center">
-
                                     <h:outputText styleClass="mr-2"
+                                                  rendered="#{!dialogServicio.seccionResponsableBloqueada}"
                                                   value="#{labels['seccionResponsable.ayudaPropuesta']}"/>
-
                                     <p:commandButton id="btnProponerSeccion"
                                                      icon="pi pi-plus iconoVerde"
                                                      title="#{labels['seccionResponsable.proponer']}"
                                                      pt:aria-label="#{labels['seccionResponsable.proponer']}"
+                                                     disabled="#{dialogServicio.seccionResponsableBloqueada}"
                                                      action="#{dialogServicio.abrirPropuestaSeccionResponsable}"
                                                      process="@this">
-
                                         <p:ajax event="dialogReturn"
                                                 listener="#{dialogServicio.returnPropuestaSeccionResponsable}"
                                                 process="@this"
@@ -294,12 +298,6 @@
                                     </p:commandButton>
                                 </h:panelGroup>
                             </div>
-
-                            <h:panelGroup rendered="#{dialogServicio.seccionResponsablePendiente}"
-                                          layout="block">
-                                <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
-                                <h:outputText value="#{labels['seccionResponsable.pendienteValidacion']}"/>
-                            </h:panelGroup>
                         </h:panelGroup>
 
                             <!--                            <p:autoComplete id="txtServResp"-->
