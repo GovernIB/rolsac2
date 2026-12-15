@@ -1,0 +1,17 @@
+
+Orden a ejecutar (primero los scripts de ROLSAC2 y luego del usuario WWW_ROLSAC2).
+
+
+Orden de ejecución de los scripts ROLSAC2 :
+1. ROLSAC2_DDL.sql (el nuevo corregido).
+2. 15_MIGRAR_BORRARDATOS.sql.
+3. 15_B_FUNCION_SECCION_RESPONSABLE.sql.
+4. 18_MIGRAR_PROC.sql.
+5. 19_MIGRAR_SERV.sql.
+
+
+Orden de ejecución de los scripts WWW_ROLSAC2:
+1. WWW_ROLSAC2_DDL.sql
+
+
+En caso de borrar toda la info, se puede utilizar el ROLSAC2_ROLLBACK.sql para borrar las tablas creadas y repetir el proceso.
