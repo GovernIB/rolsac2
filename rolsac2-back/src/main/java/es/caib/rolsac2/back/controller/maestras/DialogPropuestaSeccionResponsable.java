@@ -1,0 +1,168 @@
+package es.caib.rolsac2.back.controller.maestras;
+
+import es.caib.rolsac2.back.controller.AbstractController;
+import es.caib.rolsac2.back.exception.NoAutorizadoException;
+import es.caib.rolsac2.back.model.DialogResult;
+import es.caib.rolsac2.back.utils.UtilJSF;
+import es.caib.rolsac2.service.model.SeccionResponsableDTO;
+import es.caib.rolsac2.service.model.UsuarioGridDTO;
+import es.caib.rolsac2.service.model.types.TypeEstadoSeccionResp;
+import es.caib.rolsac2.service.model.types.TypeModoAcceso;
+import es.caib.rolsac2.service.model.types.TypeNivelGravedad;
+import org.primefaces.event.SelectEvent;
+
+import javax.faces.view.ViewScoped;
+import javax.inject.Named;
+import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+@Named
+@ViewScoped
+public class DialogPropuestaSeccionResponsable
+        extends AbstractController implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+
+    private SeccionResponsableDTO data;
+    private UsuarioGridDTO usuarioSeleccionado;
+    private List<UsuarioGridDTO> usuariosSeleccionados = new ArrayList<>();
+
+    public void load() {
+        comprobarPermisoPropuesta();
+        setearIdioma();
+
+        setModoAcceso(TypeModoAcceso.ALTA.toString());
+
+        data = SeccionResponsableDTO.createInstance();
+        data.setEstado(TypeEstadoSeccionResp.PENDIENTE);
+        data.setUsuarios(new ArrayList<>());
+    }
+
+    private void comprobarPermisoPropuesta() {
+        if (!isSuperadministrador()
+                && !isAdministradorEntidad()
+                && !isAdministradorContenidos()
+                && !isGestor()) {
+            throw new NoAutorizadoException();
+        }
+    }
+
+    public void abrirSeleccionUsuario() {
+        comprobarPermisoPropuesta();
+
+        Map<String, String> params = new HashMap<>();
+
+        UtilJSF.openDialog(
+                "/entidades/dialogSeleccionUsuario",
+                TypeModoAcceso.ALTA,
+                params,
+                true,
+                850,
+                500);
+    }
+
+    public void returnSeleccionUsuario(SelectEvent event) {
+        comprobarPermisoPropuesta();
+
+        if (event == null || !(event.getObject() instanceof DialogResult)) {
+            return;
+        }
+
+        DialogResult resultado = (DialogResult) event.getObject();
+
+        if (resultado.isCanceled() || resultado.getResult() == null) {
+            return;
+        }
+
+        if (!(resultado.getResult() instanceof UsuarioGridDTO)) {
+            UtilJSF.addMessageContext(
+                    TypeNivelGravedad.ERROR,
+                    getLiteral("error.intern"));
+            return;
+        }
+
+        UsuarioGridDTO usuario = (UsuarioGridDTO) resultado.getResult();
+
+        boolean yaSeleccionado = usuariosSeleccionados.stream()
+                .anyMatch(u -> u.getCodigo().equals(usuario.getCodigo()));
+
+        if (yaSeleccionado) {
+            UtilJSF.addMessageContext(
+                    TypeNivelGravedad.INFO,
+                    getLiteral("msg.elementoRepetido"));
+            return;
+        }
+
+        usuariosSeleccionados.add(usuario);
+    }
+
+    public void quitarUsuario() {
+        comprobarPermisoPropuesta();
+
+        if (usuarioSeleccionado == null) {
+            UtilJSF.addMessageContext(
+                    TypeNivelGravedad.INFO,
+                    getLiteral("msg.seleccioneElemento"));
+            return;
+        }
+
+        usuariosSeleccionados.removeIf(
+                u -> u.getCodigo().equals(usuarioSeleccionado.getCodigo()));
+
+        usuarioSeleccionado = null;
+    }
+
+    public void guardar() {
+        comprobarPermisoPropuesta();
+
+        if (data == null || data.getCodigo() != null) {
+            throw new IllegalStateException(
+                    "La propuesta debe ser nueva y no tener código");
+        }
+
+        List<Long> idsUsuarios = new ArrayList<>();
+        for (UsuarioGridDTO usuario : usuariosSeleccionados) {
+            idsUsuarios.add(usuario.getCodigo());
+        }
+
+        data.setUsuarios(idsUsuarios);
+        data.setEstado(TypeEstadoSeccionResp.PENDIENTE);
+
+        DialogResult resultado = new DialogResult();
+        resultado.setModoAcceso(TypeModoAcceso.ALTA);
+        resultado.setResult(data);
+
+        UtilJSF.closeDialog(resultado);
+    }
+
+    public void cerrar() {
+        DialogResult resultado = new DialogResult();
+        resultado.setModoAcceso(TypeModoAcceso.ALTA);
+        resultado.setCanceled(true);
+
+        UtilJSF.closeDialog(resultado);
+    }
+
+    public TypeEstadoSeccionResp[] getEstados() {
+        return TypeEstadoSeccionResp.values();
+    }
+
+    public SeccionResponsableDTO getData() {
+        return data;
+    }
+
+    public List<UsuarioGridDTO> getUsuariosSeleccionados() {
+        return usuariosSeleccionados;
+    }
+
+    public UsuarioGridDTO getUsuarioSeleccionado() {
+        return usuarioSeleccionado;
+    }
+
+    public void setUsuarioSeleccionado(UsuarioGridDTO usuarioSeleccionado) {
+        this.usuarioSeleccionado = usuarioSeleccionado;
+    }
+}

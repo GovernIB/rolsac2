@@ -1,0 +1,232 @@
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:my="http://java.sun.com/jsf/composite/components"
+      xmlns:pt="http://xmlns.jcp.org/jsf/passthrough">
+
+<ui:composition template="/WEB-INF/templates/layoutDialog.xhtml">
+    <ui:define name="metadata">
+        <f:metadata>
+            <f:viewParam name="MODO_ACCESO"
+                         value="#{dialogSeccionResponsable.modoAcceso}"/>
+            <f:viewParam name="ID"
+                         value="#{dialogSeccionResponsable.id}"/>
+            <f:viewAction action="#{dialogSeccionResponsable.load}"/>
+        </f:metadata>
+    </ui:define>
+
+    <ui:define name="pageTitleDialog">
+        <h:outputText
+                value="#{labels['dialogSeccionResponsable.consulta']}"
+                rendered="#{dialogSeccionResponsable.modoConsulta}"/>
+        <h:outputText
+                value="#{labels['dialogSeccionResponsable.detalle']}"
+                rendered="#{dialogSeccionResponsable.modoEdicion}"/>
+        <h:outputText
+                value="#{labels['dialogSeccionResponsable.nuevo']}"
+                rendered="#{dialogSeccionResponsable.modoAlta}"/>
+    </ui:define>
+
+    <ui:define name="contentDialog">
+        <p:growl id="messagesDialog"
+                 globalOnly="false"
+                 showDetail="true"
+                 life="5000"/>
+
+        <p:panel>
+            <div class="row">
+                <div class="ui-g-12 ui-md-3 ui-lg-2">
+                    <p:outputLabel for="codigo"
+                                   value="#{labels['dict.codigo']}:"/>
+                </div>
+                <div class="ui-g-12 ui-md-9 ui-lg-4">
+                    <p:inputText id="codigo"
+                                 value="#{dialogSeccionResponsable.data.codigo}"
+                                 disabled="true"
+                                 styleClass="w95"/>
+                </div>
+
+                <div class="ui-g-12 ui-md-3 ui-lg-2">
+                    <p:outputLabel for="fechaCreacion"
+                                   value="#{labels['seccionResponsable.fechaCreacion']}:"/>
+                </div>
+                <div class="ui-g-12 ui-md-9 ui-lg-4">
+                    <p:datePicker id="fechaCreacion"
+                                  value="#{dialogSeccionResponsable.data.fechaCreacion}"
+                                  pattern="dd/MM/yyyy HH:mm"
+                                  showTime="true"
+                                  disabled="true"
+                                  styleClass="w95"/>
+                </div>
+
+                <div class="ui-g-12 ui-md-3 ui-lg-2">
+                    <p:outputLabel for="fechaCaducidad"
+                                   value="#{labels['seccionResponsable.fechaCaducidad']}:"/>
+                </div>
+                <div class="ui-g-12 ui-md-9 ui-lg-4">
+                    <p:datePicker id="fechaCaducidad"
+                                  value="#{dialogSeccionResponsable.data.fechaCaducidad}"
+                                  pattern="dd/MM/yyyy HH:mm"
+                                  locale="#{sessionBean.lang}"
+                                  showTime="true"
+                                  showIcon="#{!dialogSeccionResponsable.modoConsulta}"
+                                  readonly="#{dialogSeccionResponsable.modoConsulta}"
+                                  styleClass="w95"/>
+                </div>
+
+                <div class="ui-g-12 ui-md-3 ui-lg-2">
+                    <p:outputLabel for="estado"
+                                   value="#{labels['dict.estado']}:"
+                                   pt:aria-label="#{labels['dict.estado']}"/>
+                </div>
+                <div class="ui-g-12 ui-md-9 ui-lg-4">
+                    <p:selectOneMenu id="estado"
+                                     value="#{dialogSeccionResponsable.data.estado}"
+                                     disabled="true"
+                                     required="#{empty param['formDialog:closeButton']}"
+                                     styleClass="w25">
+                        <f:selectItem itemLabel="#{labels['dict.seleccione']}"
+                                      itemValue="#{null}"/>
+                        <f:selectItems
+                                value="#{dialogSeccionResponsable.estados}"
+                                var="estado"
+                                itemValue="#{estado}"
+                                itemLabel="#{labels[estado.literal]}"/>
+                    </p:selectOneMenu>
+                </div>
+
+                <div class="ui-g-12 ui-md-3 ui-lg-2">
+                    <p:outputLabel for="descripcion"
+                                   value="#{labels['dict.descripcion']}:"/>
+                </div>
+                <div class="ui-g-12 ui-md-9 ui-lg-10">
+                    <my:literalComponent id="descripcion"
+                                         value="#{dialogSeccionResponsable.data.descripcion}"
+                                         idioma="#{dialogSeccionResponsable.idioma}"
+                                         soloLecture="#{dialogSeccionResponsable.modoConsulta}"
+                                         required="#{empty param['formDialog:closeButton']}"
+                                         idiomasObligatorios="#{sessionBean.getIdiomasObligatorios()}"
+                                         idiomasPermitidos="#{sessionBean.getIdiomasPermitidos()}"
+                                         literal="#{dialogSeccionResponsable.data.descripcion}"
+                                         nombreLiteral="#{labels['dict.descripcion']}"
+                                         maxlength="255"/>
+
+                </div>
+            </div>
+
+            <p:separator/>
+
+            <p:toolbar>
+                <f:facet name="left">
+                    <h:outputText
+                            value="#{labels['seccionResponsable.usuariosNotificacion']}"/>
+                </f:facet>
+                <f:facet name="right">
+                    <p:commandButton value="#{labels['dict.anyadir']}"
+                                     icon="pi pi-plus"
+                                     action="#{dialogSeccionResponsable.abrirSeleccionUsuario}"
+                                     process="@this"
+                                     rendered="#{!dialogSeccionResponsable.modoConsulta}">
+                        <p:ajax event="dialogReturn"
+                                listener="#{dialogSeccionResponsable.returnSeleccionUsuario}"
+                                update="messagesDialog usuariosTabla"/>
+                    </p:commandButton>
+
+                    <p:commandButton value="#{labels['dict.borrar']}"
+                                     icon="pi pi-trash"
+                                     action="#{dialogSeccionResponsable.quitarUsuario}"
+                                     process="@this usuariosTabla"
+                                     update="messagesDialog usuariosTabla"
+                                     rendered="#{!dialogSeccionResponsable.modoConsulta}"/>
+                </f:facet>
+            </p:toolbar>
+
+            <p:dataTable id="usuariosTabla"
+                         value="#{dialogSeccionResponsable.usuariosSeleccionados}"
+                         var="usuario"
+                         selectionMode="single"
+                         selection="#{dialogSeccionResponsable.usuarioSeleccionado}"
+                         rowKey="#{usuario.codigo}"
+                         emptyMessage="#{labels['dict.noHayDatos']}">
+
+                <p:column>
+                    <f:facet name="header">#{labels['dict.identificador']}</f:facet>
+                    <h:outputText value="#{usuario.identificador}"/>
+                </p:column>
+
+                <p:column>
+                    <f:facet name="header">#{labels['dict.nombre']}</f:facet>
+                    <h:outputText value="#{usuario.nombre}"/>
+                </p:column>
+
+                <p:column>
+                    <f:facet name="header">#{labels['dict.email']}</f:facet>
+                    <h:outputText value="#{usuario.email}"/>
+                </p:column>
+            </p:dataTable>
+        </p:panel>
+    </ui:define>
+
+    <ui:define name="contentFooterDialogLeft">
+        <p:commandButton value="#{labels['seccionResponsable.aceptarPropuesta']}"
+                         type="button"
+                         rendered="#{dialogSeccionResponsable.propuestaPendiente}"
+                         onclick="PF('confirmarAceptar').show()"/>
+
+        <p:confirmDialog widgetVar="confirmarAceptar"
+                         rendered="#{dialogSeccionResponsable.propuestaPendiente}"
+                         header="#{labels['dict.confirmacion']}"
+                         message="#{labels['seccionResponsable.confirmarAceptacion']}">
+            <p:commandButton value="#{labels['dict.no']}"
+                             type="button"
+                             onclick="PF('confirmarAceptar').hide()"/>
+            <p:commandButton value="#{labels['dict.si']}"
+                             action="#{dialogSeccionResponsable.aceptarPropuesta}"
+                             process="@this"
+                             update=":formDialog:messagesDialog"
+                             oncomplete="PF('confirmarAceptar').hide()"/>
+        </p:confirmDialog>
+
+        <p:commandButton value="#{labels['seccionResponsable.denegarPropuesta']}"
+                         type="button"
+                         rendered="#{dialogSeccionResponsable.propuestaPendiente}"
+                         onclick="PF('confirmarDenegacion').show()"/>
+
+        <p:confirmDialog widgetVar="confirmarDenegacion"
+                         header="#{labels['dict.confirmacion']}"
+                         rendered="#{dialogSeccionResponsable.propuestaPendiente}"
+                         message="#{labels['seccionResponsable.confirmarDenegacion']}">
+            <p:outputLabel for="mensajeDenegacion"
+                           value="#{labels['seccionResponsable.denegacion.mensaje']}"/>
+            <p:inputTextarea id="mensajeDenegacion"
+                             value="#{dialogSeccionResponsable.mensajeDenegacion}"
+                             maxlength="2000"
+                             rows="5"
+                             styleClass="w95"/>
+
+            <p:commandButton value="#{labels['dict.no']}"
+                             type="button"
+                             onclick="PF('confirmarDenegacion').hide()"/>
+            <p:commandButton value="#{labels['dict.si']}"
+                             action="#{dialogSeccionResponsable.denegarPropuesta}"
+                             process="@this mensajeDenegacion"
+                             update=":formDialog:messagesDialog"/>
+        </p:confirmDialog>
+
+    </ui:define>
+
+    <ui:define name="contentFooterDialogRight">
+        <p:commandButton action="#{dialogSeccionResponsable.cerrar}"
+                         value="#{labels['dict.cerrar']}"
+                         process="@this"/>
+
+        <p:commandButton action="#{dialogSeccionResponsable.guardar}"
+                         value="#{labels['dict.guardar']}"
+                         rendered="#{!dialogSeccionResponsable.modoConsulta}"
+                         process="@form"
+                         update="messagesDialog"/>
+    </ui:define>
+</ui:composition>
+</html>

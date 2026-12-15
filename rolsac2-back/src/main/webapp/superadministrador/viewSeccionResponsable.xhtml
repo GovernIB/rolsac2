@@ -1,0 +1,149 @@
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:pt="http://xmlns.jcp.org/jsf/passthrough">
+
+<ui:composition template="/WEB-INF/templates/layout.xhtml">
+    <ui:define name="metadata">
+        <f:metadata>
+            <f:viewAction action="#{viewSeccionResponsable.load}"/>
+        </f:metadata>
+    </ui:define>
+
+    <ui:define name="pageTitle">
+        <h:outputText value="#{labels['viewSeccionResponsable.titulo']}"/>
+    </ui:define>
+
+    <ui:define name="content">
+        <h:form id="form">
+            <p:growl id="messages" showDetail="true" life="5000"/>
+
+            <p:importConstants type="es.caib.rolsac2.service.model.types.TypeEstadoSeccionResp"
+                               var="typeEstadosSeccionResp"/>
+
+            <p:toolbar>
+                <f:facet name="left">
+                    <p:outputLabel for="filtroTexto"
+                                   value="#{labels['dict.filtro']}:"/>
+                    <p:inputText id="filtroTexto"
+                                 value="#{viewSeccionResponsable.filtro.texto}"/>
+
+                    <p:outputLabel for="filtroEstado"
+                                   value="#{labels['dict.estado']}:"
+                                   styleClass="ml-2"/>
+                    <p:selectOneMenu id="filtroEstado"
+                                     value="#{viewSeccionResponsable.filtro.estado}"
+                                     styleClass="ml-2"
+                                     autoWidth="false">
+                        <f:selectItem itemLabel="#{labels['dict.seleccionaUnaOpcion']}"
+                                      itemValue="#{null}"/>
+                        <f:selectItems value="#{typeEstadosSeccionResp.values()}"
+                                       var="estado"
+                                       itemValue="#{estado}"
+                                       itemLabel="#{labels[estado.getLiteral()]}"/>
+                    </p:selectOneMenu>
+
+                    <p:commandButton value="#{labels['dict.busqueda']}"
+                                     icon="pi pi-search"
+                                     action="#{viewSeccionResponsable.buscar}"
+                                     process="@form"
+                                     update="messages tabla"/>
+                </f:facet>
+
+                <f:facet name="right">
+                    <p:commandButton value="#{labels['dict.nuevo']}"
+                                     icon="pi pi-file-o"
+                                     action="#{viewSeccionResponsable.nueva}"
+                                     process="@this"
+                                     update="messages">
+                        <p:ajax event="dialogReturn"
+                                listener="#{viewSeccionResponsable.returnDialogo}"
+                                update="messages tabla"/>
+                    </p:commandButton>
+
+                    <p:commandButton value="#{labels['dict.editar']}"
+                                     icon="pi pi-pencil"
+                                     action="#{viewSeccionResponsable.editar}"
+                                     process="@form"
+                                     update="messages">
+                        <p:ajax event="dialogReturn"
+                                listener="#{viewSeccionResponsable.returnDialogo}"
+                                update="messages tabla"/>
+                    </p:commandButton>
+
+                    <p:commandButton value="#{labels['dict.borrar']}"
+                                     icon="pi pi-trash"
+                                     action="#{viewSeccionResponsable.borrar}"
+                                     process="@form"
+                                     update="messages tabla">
+                        <p:confirm message="#{labels['msg.eliminarRegistro']}"/>
+                    </p:commandButton>
+                </f:facet>
+            </p:toolbar>
+
+            <p:dataTable id="tabla"
+                         value="#{viewSeccionResponsable.lazyModel}"
+                         var="seccionR"
+                         lazy="true"
+                         paginator="true"
+                         rows="10"
+                         rowsPerPageTemplate="10,20,50"
+                         paginatorPosition="bottom"
+                         currentPageReportTemplate="#{labels.dataTable_currentPageReport} - #{labels.dataTable_elementsFound}: {totalRecords}"
+                         emptyMessage="#{labels['dict.noHayDatos']}"
+                         selectionMode="single"
+                         selection="#{viewSeccionResponsable.datoSeleccionado}"
+                         rowKey="#{seccionR.codigo}"
+                         reflow="true">
+
+                <p:ajax event="rowDblselect"
+                        oncomplete="abrirDetalleSeleccionado()"
+                        global="false"/>
+
+                <p:column sortBy="#{seccionR.codigo}">
+                    <f:facet name="header">#{labels['dict.codigo']}</f:facet>
+                    <h:outputText value="#{seccionR.codigo}"/>
+                </p:column>
+
+                <p:column sortBy="#{seccionR.descripcion}">
+                    <f:facet name="header">
+                        #{labels['dict.descripcion']}
+                    </f:facet>
+                    <h:outputText
+                            value="#{seccionR.descripcion.getTraduccion(sessionBean.lang)}"/>
+                </p:column>
+
+                <p:column sortBy="#{seccionR.fechaCreacion}">
+                    <f:facet name="header">
+                        #{labels['seccionResponsable.fechaCreacion']}
+                    </f:facet>
+                    <h:outputText value="#{seccionR.fechaCreacion}">
+                        <f:convertDateTime pattern="dd/MM/yyyy HH:mm"/>
+                    </h:outputText>
+                </p:column>
+
+                <p:column sortBy="#{seccionR.fechaCaducidad}">
+                    <f:facet name="header">
+                        #{labels['seccionResponsable.fechaCaducidad']}
+                    </f:facet>
+                    <h:outputText value="#{seccionR.fechaCaducidad}">
+                        <f:convertDateTime pattern="dd/MM/yyyy HH:mm"/>
+                    </h:outputText>
+                </p:column>
+
+                <p:column sortBy="#{seccionR.estado}">
+                    <f:facet name="header">#{labels['dict.estado']}</f:facet>
+                    <h:outputText value="#{labels[seccionR.estado.getLiteral()]}"/>
+                </p:column>
+            </p:dataTable>
+
+            <p:remoteCommand name="abrirDetalleSeleccionado"
+                             action="#{viewSeccionResponsable.consultar}"
+                             process="@this"
+                             update="messages"/>
+        </h:form>
+    </ui:define>
+</ui:composition>
+</html>
