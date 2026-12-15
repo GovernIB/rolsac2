@@ -286,7 +286,11 @@ AS
 	-- Excepción específica para el -20001
 	ex_ua_no_migrada EXCEPTION;
 	PRAGMA EXCEPTION_INIT(ex_ua_no_migrada, -20001);
-	v_uaresp  VARCHAR2(1000 CHAR) ;
+    v_secreps NUMBER(10,0);
+    v_uaresp_ca VARCHAR2(4000 CHAR);
+    v_uaresp_es VARCHAR2(4000 CHAR);
+
+
 BEGIN
 	dbms_lob.Createtemporary(l_clob, TRUE);
 
@@ -481,6 +485,13 @@ BEGIN
 			FROM   r1_procedimientos
 			WHERE  pro_codi = codigo;
 
+            SELECT MAX(CASE WHEN TUN_CODIDI = 'ca' THEN TRIM(TUN_NOMBRE) END),
+                   MAX(CASE WHEN TUN_CODIDI = 'es' THEN TRIM(TUN_NOMBRE) END)
+              INTO v_uaresp_ca, v_uaresp_es
+              FROM R1_UNIADM_TRAD
+             WHERE TUN_CODUNA = v_PRO_CODUNA_SERV;
+            v_secreps := OBTENER_CREAR_SECRESP(v_PRO_CODUNA_SERV, v_uaresp_ca, v_uaresp_es);
+
 			V_PRWF_CODUAI := obtenerUAconDIR3( v_pro_coduna);
 			V_PRWF_PRCODUAC := obtenerUAconDIR3(v_pro_coduna_resol);
 			
@@ -516,6 +527,7 @@ BEGIN
 				/*PRWF_WFUSUA,*/
              PRWF_CODUAI,
              PRWF_PRCODUAC,
+             PRWF_CODSECR,
              prwf_interno,
              prwf_rsnom,
              prwf_rsema,
@@ -549,6 +561,7 @@ BEGIN
 				/*PRWF_WFUSUA,*/
 				   V_PRWF_CODUAI,
 				   V_PRWF_PRCODUAC ,
+                   v_secreps,
 				   interno,
 				   SUBSTR(NVL(pro_respon, 'Desconegut'), 1, 255) AS prwf_rsnom,
 				   SUBSTR(NVL(pro_info, ''), 1, 100) AS prwf_rsema,
@@ -991,30 +1004,6 @@ BEGIN
 						AND NVL(rolsac1_tradproc.tpr_nombre, v_nombre_ca) IS NOT NULL
 					THEN
 
-						/* Primer intento: idioma de la traducción */
-						SELECT SUBSTR(
-								       COALESCE(MAX(NULLIF(TRIM(TUN_NOMBRE), '')), ''),
-								       1,
-								       1000
-						       )
-						INTO v_uaresp
-						FROM R1_UNIADM_TRAD
-						WHERE TUN_CODUNA = v_PRO_CODUNA_SERV
-						  AND TUN_CODIDI = rolsac1_tradproc.tpr_codidi;
-
-						/* Si no encuentra nada, segundo intento: catalán */
-						IF v_uaresp IS NULL OR TRIM(v_uaresp) = '' THEN
-							SELECT SUBSTR(
-									       COALESCE(MAX(NULLIF(TRIM(TUN_NOMBRE), '')), ''),
-									       1,
-									       1000
-							       )
-							INTO v_uaresp
-							FROM R1_UNIADM_TRAD
-							WHERE TUN_CODUNA = v_PRO_CODUNA_SERV
-							  AND TUN_CODIDI = 'ca';
-						END IF;
-
 						INSERT INTO rs2_traprwf
 						(trpw_codigo,
 						 trpw_codprwf,
@@ -1025,8 +1014,7 @@ BEGIN
 						 trpw_obser,
 						 trpw_prreso,
 						 trpw_dpfina,
-						 trpw_dpdest,
-						 trpw_uaresp)
+						 trpw_dpdest)
 						VALUES      ( rs2_traprwf_seq.NEXTVAL,
 						              codigo_procwf,
 						              rolsac1_tradproc.tpr_codidi,
@@ -1036,8 +1024,7 @@ BEGIN
 						              rolsac1_tradproc.tpr_observ,
 						              rolsac1_tradproc.tpr_resolucion,
 						              rolsac1_tradproc.tpr_lopdfi,
-						              rolsac1_tradproc.tpr_lopdds,
-						              v_uaresp
+						              rolsac1_tradproc.tpr_lopdds
 						            );
 
 						/** SI HAY LOPD, CREAMOS LOS FICHEROS. **/
@@ -1065,19 +1052,6 @@ BEGIN
 			IF existe_trad_es = 0
 				AND existe_trad_ca = 1 THEN
 
-				IF v_uaresp IS NULL
-				THEN
-					SELECT SUBSTR(
-							       COALESCE(MAX(NULLIF(TRIM(TUN_NOMBRE), '')), ''),
-							       1,
-							       1000
-					       )
-					INTO v_uaresp
-					FROM R1_UNIADM_TRAD
-					WHERE TUN_CODUNA = v_PRO_CODUNA_SERV
-					  AND TUN_CODIDI = 'ca';
-				END IF;
-
 				INSERT INTO rs2_traprwf
 				(trpw_codigo,
 				 trpw_codprwf,
@@ -1088,8 +1062,7 @@ BEGIN
 				 trpw_obser,
 				 trpw_prreso,
 				 trpw_dpfina,
-				 trpw_dpdest,
-				 trpw_uaresp)
+				 trpw_dpdest)
 				SELECT rs2_traprwf_seq.NEXTVAL,
 				       trpw_codprwf,
 				       'es',
@@ -1099,8 +1072,7 @@ BEGIN
 				       trpw_obser,
 				       trpw_prreso,
 				       trpw_dpfina,
-				       trpw_dpdest,
-				       v_uaresp
+				       trpw_dpdest
 				FROM   rs2_traprwf
 				WHERE  trpw_idioma = 'ca'
 				  AND trpw_codprwf IN (SELECT prwf_codigo

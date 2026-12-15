@@ -266,6 +266,11 @@ maximoid             NUMBER;
     -- Excepción específica para el -20001
     ex_ua_no_migrada EXCEPTION;
     PRAGMA EXCEPTION_INIT(ex_ua_no_migrada, -20001);
+   v_secreps NUMBER(10,0);
+   v_uaresp_ca VARCHAR2(4000 CHAR);
+   v_uaresp_es VARCHAR2(4000 CHAR);
+
+
 BEGIN
     dbms_lob.Createtemporary(l_clob, TRUE);
 
@@ -526,6 +531,13 @@ INTO   v_SER_INSTRU, v_ser_serrsp
 FROM   r1_servicios
 WHERE  ser_codi = codigo;
 
+SELECT MAX(CASE WHEN TUN_CODIDI = 'ca' THEN TRIM(TUN_NOMBRE) END),
+       MAX(CASE WHEN TUN_CODIDI = 'es' THEN TRIM(TUN_NOMBRE) END)
+  INTO v_uaresp_ca, v_uaresp_es
+  FROM R1_UNIADM_TRAD
+ WHERE TUN_CODUNA = v_ser_serrsp;
+v_secreps := OBTENER_CREAR_SECRESP(v_ser_serrsp, v_uaresp_ca, v_uaresp_es);
+
 V_PRWF_CODUAI := obtenerUAconDIR3( v_SER_INSTRU);
 
 INSERT INTO rs2_prcwf
@@ -534,6 +546,7 @@ INSERT INTO rs2_prcwf
  prwf_wf,
  prwf_wfestado,
  prwf_coduai,
+ PRWF_CODSECR,
  prwf_interno,
  prwf_rsnom,
  prwf_rsema,
@@ -556,6 +569,7 @@ SELECT codigo_procwf,
        wf,
        wfestado,
        V_PRWF_CODUAI,
+       v_secreps,
        interno,
        Coalesce (ser_nomrsp, 'Desconegut'),
        ser_correo,
@@ -640,8 +654,7 @@ FOR rolsac1_tradserv IN cursortradservicsrolsac1(codigo) LOOP
                            trpw_obser,
                            trpw_svreq,
                            trpw_dpfina,
-                           trpw_dpdest,
-						   trpw_uaresp)
+                           trpw_dpdest)
               VALUES      ( rs2_traprwf_seq.NEXTVAL,
                            codigo_procwf,
                            rolsac1_tradserv.tsr_codidi,
@@ -651,26 +664,7 @@ FOR rolsac1_tradserv IN cursortradservicsrolsac1(codigo) LOOP
                            rolsac1_tradserv.tsr_observ,
                            rolsac1_tradserv.tsr_requis,
                            rolsac1_tradserv.tsr_lopdfi,
-                           rolsac1_tradserv.tsr_lopdds,
-                          SUBSTR(
-                            COALESCE(
-                              (
-                                SELECT MAX(TUN_NOMBRE)
-                                FROM R1_UNIADM_TRAD
-                                WHERE TUN_CODUNA = v_ser_serrsp
-                                  AND TUN_CODIDI = rolsac1_tradserv.tsr_codidi
-                              ),
-                              (
-                                SELECT MAX(TUN_NOMBRE)
-                                FROM R1_UNIADM_TRAD
-                                WHERE TUN_CODUNA = v_ser_serrsp
-                                  AND TUN_CODIDI = 'ca'
-                              ),
-                              ''
-                            ),
-                            1,
-                            1000
-                          ));
+                           rolsac1_tradserv.tsr_lopdds);
 
               /** SI HAY LOPD, CREAMOS LOS FICHEROS. **/
               IF lslopd IS NOT NULL
@@ -704,8 +698,7 @@ END LOOP;
                          trpw_obser,
                          trpw_prreso,
                          trpw_dpfina,
-                         trpw_dpdest,
-                         trpw_uaresp)
+                         trpw_dpdest)
 SELECT rs2_traprwf_seq.NEXTVAL,
        trpw_codprwf,
        'es',
@@ -715,8 +708,7 @@ SELECT rs2_traprwf_seq.NEXTVAL,
        trpw_obser,
        trpw_prreso,
        trpw_dpfina,
-       trpw_dpdest,
-       trpw_uaresp
+       trpw_dpdest
 FROM   rs2_traprwf
 WHERE  trpw_idioma = 'ca'
   AND trpw_codprwf IN (SELECT prwf_codigo
