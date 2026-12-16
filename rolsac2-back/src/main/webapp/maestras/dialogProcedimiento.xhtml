@@ -562,8 +562,10 @@
                             <p:outputLabel styleClass="mr-2 pt-0 negrita" value="#{labels['dialogProcedimiento.servicio']}:"
                                            for="txtOrgResp" pt:aria-label="#{labels['dialogProcedimiento.servicio']}:"/>
                             <div class="d-flex align-items-center">
-                                <div class="d-flex align-items-center mr-2">
+                                <div class="d-flex align-items-center mr-2" style="flex: 1 1 0; min-width: 0;">
                                     <p:autoComplete id="txtOrgResp"
+                                                    style="flex: 1 1 0; min-width: 0;"
+                                                    inputStyle="width: 100%; box-sizing: border-box;"
                                                     value="#{dialogProcedimiento.data.seccionResponsable}"
                                                     completeMethod="#{dialogProcedimiento.completeSeccionResponsable}"
                                                     var="seccion"
@@ -585,12 +587,13 @@
                                     </p:autoComplete>
 
                                     <p:inputText id="txtPropuestaSeccion"
+                                                 style="flex: 1 1 0; min-width: 0; box-sizing: border-box;"
                                                  value="#{dialogProcedimiento.data.propuestaSeccionResponsable.descripcion.getTraduccion(dialogProcedimiento.idioma)}"
                                                  disabled="true"
                                                  rendered="#{dialogProcedimiento.propuestaSeccionSinGuardar}"
                                                  pt:aria-label="#{labels['seccionResponsable.pendienteValidacion']}"/>
 
-                                    <h:panelGroup rendered="#{dialogProcedimiento.seccionResponsableBloqueada}">
+                                    <h:panelGroup rendered="#{dialogProcedimiento.seccionResponsableBloqueada}" style="flex-shrink: 0;">
                                         <h:outputText id="iconoSeccionPendiente" value=" "
                                                       styleClass="pi pi-exclamation-triangle ml-2"
                                                       pt:tabindex="0"
@@ -600,7 +603,17 @@
                                                    position="right"/>
                                     </h:panelGroup>
 
-                                    <p:commandButton icon="pi pi-times" styleClass="ml-2"
+                                    <h:panelGroup rendered="#{dialogProcedimiento.seccionResponsableCaducada and !dialogProcedimiento.propuestaSeccionSinGuardar}" style="flex-shrink: 0;">
+                                        <h:outputText id="iconoSeccionCaducada" value=" "
+                                                      styleClass="pi pi-exclamation-triangle ml-2"
+                                                      pt:tabindex="0"
+                                                      pt:aria-label="#{labels['seccionResponsable.caducada']}"/>
+                                        <p:tooltip for="iconoSeccionCaducada"
+                                                   value="#{labels['seccionResponsable.caducada']}"
+                                                   position="right"/>
+                                    </h:panelGroup>
+
+                                    <p:commandButton icon="pi pi-times" styleClass="ml-2" style="flex-shrink: 0;"
                                                      title="#{labels['seccionResponsable.quitarPropuesta']}"
                                                      pt:aria-label="#{labels['seccionResponsable.quitarPropuesta']}"
                                                      action="#{dialogProcedimiento.quitarPropuestaSeccionResponsable}"
@@ -610,7 +623,7 @@
                                 </div>
 
                                 <h:panelGroup rendered="#{!dialogProcedimiento.modoConsulta}"
-                                              styleClass="d-flex align-items-center">
+                                              styleClass="d-flex align-items-center" style="flex-shrink: 0;">
                                     <h:outputText styleClass="mr-2"
                                                   rendered="#{!dialogProcedimiento.seccionResponsableBloqueada}"
                                                   value="#{labels['seccionResponsable.ayudaPropuesta']}"/>
@@ -1352,7 +1365,7 @@
                              oncomplete="checkUAraiz()"
             >
                         <p:ajax event="dialogReturn" listener="#{dialogProcedimiento.returnDialogFlujo}" process="@this"
-                                update="messagesDialog panelModulosLaterales"/>
+                                update="messagesDialog panelModulosLaterales formDatosContacto"/>
             </p:commandButton>
             <p:commandButton value="#{labels['dict.mensajes']}"
                              icon="pi pi-inbox"

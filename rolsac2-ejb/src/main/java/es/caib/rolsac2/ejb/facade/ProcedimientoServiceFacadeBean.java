@@ -24,6 +24,7 @@ import es.caib.rolsac2.service.exception.AuditoriaException;
 import es.caib.rolsac2.service.exception.DatoDuplicadoException;
 import es.caib.rolsac2.service.exception.RecursoNoEncontradoException;
 import es.caib.rolsac2.service.exception.SeccionResponsablePendienteException;
+import es.caib.rolsac2.service.exception.SeccionResponsableCaducadaException;
 import es.caib.rolsac2.service.facade.ProcedimientoServiceFacade;
 import es.caib.rolsac2.service.facade.SeccionResponsableServiceFacade;
 import es.caib.rolsac2.service.model.*;
@@ -1975,6 +1976,13 @@ public class ProcedimientoServiceFacadeBean implements ProcedimientoServiceFacad
 
         if (!TypeEstadoSeccionResp.ACEPTADA.getCode().equals(seccion.getEstado())) {
             throw new SeccionResponsablePendienteException();
+        }
+
+        // Misma vigencia que el buscador de secciones responsables.
+        if (data.getEstado() == TypeProcedimientoEstado.MODIFICACION
+                && seccion.getFechaCaducidad() != null
+                && seccion.getFechaCaducidad().before(new Date())) {
+            throw new SeccionResponsableCaducadaException();
         }
     }
 }

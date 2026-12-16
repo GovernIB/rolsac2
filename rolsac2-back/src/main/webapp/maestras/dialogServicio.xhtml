@@ -232,8 +232,10 @@
                                            pt:aria-label="#{labels['dialogServicio.servicio']}:"/>
 
                             <div class="d-flex align-items-center">
-                                <div class="d-flex align-items-center mr-2">
+                                <div class="d-flex align-items-center mr-2" style="flex: 1 1 0; min-width: 0;">
                                     <p:autoComplete id="txtServResp"
+                                                    style="flex: 1 1 0; min-width: 0;"
+                                                    inputStyle="width: 100%; box-sizing: border-box;"
                                                     value="#{dialogServicio.data.seccionResponsable}"
                                                     completeMethod="#{dialogServicio.completeSeccionResponsable}"
                                                     var="seccion"
@@ -255,12 +257,13 @@
                                     </p:autoComplete>
 
                                     <p:inputText id="txtPropuestaSeccion"
+                                                 style="flex: 1 1 0; min-width: 0; box-sizing: border-box;"
                                                  value="#{dialogServicio.data.propuestaSeccionResponsable.descripcion.getTraduccion(dialogServicio.idioma)}"
                                                  disabled="true"
                                                  rendered="#{dialogServicio.propuestaSeccionSinGuardar}"
                                                  pt:aria-label="#{labels['seccionResponsable.pendienteValidacion']}"/>
 
-                                    <h:panelGroup rendered="#{dialogServicio.seccionResponsableBloqueada}">
+                                    <h:panelGroup rendered="#{dialogServicio.seccionResponsableBloqueada}" style="flex-shrink: 0;">
                                         <h:outputText id="iconoSeccionPendiente" value=" "
                                                       styleClass="pi pi-exclamation-triangle ml-2"
                                                       pt:tabindex="0"
@@ -270,7 +273,17 @@
                                                    position="right"/>
                                     </h:panelGroup>
 
-                                    <p:commandButton icon="pi pi-times" styleClass="ml-2"
+                                    <h:panelGroup rendered="#{dialogServicio.seccionResponsableCaducada and !dialogServicio.propuestaSeccionSinGuardar}" style="flex-shrink: 0;">
+                                        <h:outputText id="iconoSeccionCaducada" value=" "
+                                                      styleClass="pi pi-exclamation-triangle ml-2"
+                                                      pt:tabindex="0"
+                                                      pt:aria-label="#{labels['seccionResponsable.caducada']}"/>
+                                        <p:tooltip for="iconoSeccionCaducada"
+                                                   value="#{labels['seccionResponsable.caducada']}"
+                                                   position="right"/>
+                                    </h:panelGroup>
+
+                                    <p:commandButton icon="pi pi-times" styleClass="ml-2" style="flex-shrink: 0;"
                                                      title="#{labels['seccionResponsable.quitarPropuesta']}"
                                                      pt:aria-label="#{labels['seccionResponsable.quitarPropuesta']}"
                                                      action="#{dialogServicio.quitarPropuestaSeccionResponsable}"
@@ -280,7 +293,7 @@
                                 </div>
 
                                 <h:panelGroup rendered="#{!dialogServicio.modoConsulta}"
-                                              styleClass="d-flex align-items-center">
+                                              styleClass="d-flex align-items-center" style="flex-shrink: 0;">
                                     <h:outputText styleClass="mr-2"
                                                   rendered="#{!dialogServicio.seccionResponsableBloqueada}"
                                                   value="#{labels['seccionResponsable.ayudaPropuesta']}"/>
@@ -885,7 +898,7 @@
             <p:outputLabel value="#{labels['dialogServicio.estado']}:" for="txtWorkFlow" pt:aria-label="#{labels['dialogServicio.estado']}:"/>
             <p:inputText id="txtWorkFlow" value="#{empty dialogServicio.estadoProcedimiento ? '' : labels['TypeProcedimientoEstado.' += dialogServicio.estadoProcedimiento.toString()]}" styleClass="wf-field" style="min-width: 250px;" readonly="true"/>
             <p:commandButton value="#{labels['dialogServicio.seguirFlujo']}" icon="pi pi-arrow-right" action="#{dialogServicio.guardarFlujo}" styleClass="btn-footer" style="white-space: nowrap;text-align: center;" process="@all" readonly="#{empty dialogServicio.data.codigo}" update="messagesDialog formDatos formDatosPublicacion formDatosContacto panelOrganos panelCanales formDatosLOPD :formDialog:moduloPublico :formDialog:panelDocumentoLOPD :formDialog:panelTemas" rendered="#{dialogServicio.mostrarBtnFlujo}" pt:aria-label="#{labels['dialogServicio.seguirFlujo']}" id="btnGuardarFlujo" oncomplete="checkUAraiz()">
-                <p:ajax event="dialogReturn" listener="#{dialogServicio.returnDialogFlujo}" process="@this"/>
+                <p:ajax event="dialogReturn" listener="#{dialogServicio.returnDialogFlujo}" process="@this" update="messagesDialog formDatosContacto"/>
             </p:commandButton>
             <p:commandButton value="#{labels['dict.mensajes']}" icon="pi pi-inbox" action="#{dialogServicio.verMensajes}" styleClass="btn-footer" process="@this" readonly="#{empty dialogServicio.data.codigo}" update="messagesDialog" rendered="#{dialogServicio.mostrarBtnMensajes}" pt:aria-label="#{labels['dict.mensajes']}">
                 <p:ajax event="dialogReturn" listener="#{dialogServicio.returnDialogMensajes}" process="@this"/>

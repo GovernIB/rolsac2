@@ -128,7 +128,7 @@
                                      icon="pi pi-plus"
                                      action="#{dialogSeccionResponsable.abrirSeleccionUsuario}"
                                      process="@this"
-                                     rendered="#{!dialogSeccionResponsable.modoConsulta}">
+                                     rendered="#{dialogSeccionResponsable.usuariosEditables}">
                         <p:ajax event="dialogReturn"
                                 listener="#{dialogSeccionResponsable.returnSeleccionUsuario}"
                                 update="messagesDialog usuariosTabla"/>
@@ -139,7 +139,7 @@
                                      action="#{dialogSeccionResponsable.quitarUsuario}"
                                      process="@this usuariosTabla"
                                      update="messagesDialog usuariosTabla"
-                                     rendered="#{!dialogSeccionResponsable.modoConsulta}"/>
+                                     rendered="#{dialogSeccionResponsable.usuariosEditables}"/>
                 </f:facet>
             </p:toolbar>
 

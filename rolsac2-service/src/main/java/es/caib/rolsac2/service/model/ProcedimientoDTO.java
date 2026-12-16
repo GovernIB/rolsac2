@@ -507,6 +507,17 @@ public class ProcedimientoDTO extends ProcedimientoBaseDTO implements Cloneable 
             }
             return UtilComparador.compareTo(this.getUaCompetente(), dataOriginal.getUaCompetente());
         }
+        Long codigoSeccion = this.getSeccionResponsable() == null
+                ? null : this.getSeccionResponsable().getCodigo();
+        Long codigoSeccionOriginal = dataOriginal.getSeccionResponsable() == null
+                ? null : dataOriginal.getSeccionResponsable().getCodigo();
+        int comparacionSeccion = UtilComparador.compareTo(codigoSeccion, codigoSeccionOriginal);
+        if (comparacionSeccion != 0) {
+            if (mostrarLog) {
+                LOG.error("ProcedimientoDTO.compareTo: sección responsable distinta. codigoSeccion=" + codigoSeccion + " codigoSeccionOriginal=" + codigoSeccionOriginal);
+            }
+            return comparacionSeccion;
+        }
         if (UtilComparador.compareTo(this.getUaInstructor(), dataOriginal.getUaInstructor()) != 0) {
             if (mostrarLog) {
                 LOG.error("ProcedimientoDTO.compareTo: this.getUaInstructor() != dataOriginal.getUaInstructor(). this.getUaInstructor()=" + this.getUaInstructor() + " dataOriginal.getUaInstructor()=" + dataOriginal.getUaInstructor());

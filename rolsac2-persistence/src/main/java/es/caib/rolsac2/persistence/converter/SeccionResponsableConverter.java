@@ -35,7 +35,7 @@ public interface SeccionResponsableConverter extends Converter<JSeccionResponsab
     @Override
     @Mapping(target = "traducciones",
             expression = "java(convierteLiteralToTraduccion(entity,dto.getDescripcion()))")
-    @Mapping(target = "usuarios", expression = "java(convertUsuarios(entity, dto))")
+    @Mapping(target = "usuarios", ignore = true)
     @Mapping(target = "estado", expression = "java(dto.getEstado() != null ? dto.getEstado().getCode() : null)")
     void mergeEntity(@MappingTarget JSeccionResponsable entity, SeccionResponsableDTO dto);
 

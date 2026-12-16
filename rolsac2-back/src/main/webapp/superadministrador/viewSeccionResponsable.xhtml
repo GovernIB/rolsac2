@@ -64,6 +64,7 @@
                     </p:commandButton>
 
                     <p:commandButton value="#{labels['dict.editar']}"
+                                     widgetVar="btnEditarSeccionResponsable"
                                      icon="pi pi-pencil"
                                      action="#{viewSeccionResponsable.editar}"
                                      process="@form"
@@ -99,7 +100,7 @@
                          reflow="true">
 
                 <p:ajax event="rowDblselect"
-                        oncomplete="abrirDetalleSeleccionado()"
+                        oncomplete="PF('btnEditarSeccionResponsable').jq.trigger('click')"
                         global="false"/>
 
                 <p:column sortBy="#{seccionR.codigo}">
@@ -139,10 +140,7 @@
                 </p:column>
             </p:dataTable>
 
-            <p:remoteCommand name="abrirDetalleSeleccionado"
-                             action="#{viewSeccionResponsable.consultar}"
-                             process="@this"
-                             update="messages"/>
+
         </h:form>
     </ui:define>
 </ui:composition>

@@ -8,6 +8,7 @@ import es.caib.rolsac2.service.model.Literal;
 import es.caib.rolsac2.service.model.SeccionResponsableDTO;
 import es.caib.rolsac2.service.model.Traduccion;
 import es.caib.rolsac2.service.model.UsuarioGridDTO;
+import es.caib.rolsac2.service.model.UsuarioDTO;
 import es.caib.rolsac2.service.model.types.TypeEstadoSeccionResp;
 import es.caib.rolsac2.service.model.types.TypeModoAcceso;
 import es.caib.rolsac2.service.model.types.TypeNivelGravedad;
@@ -41,7 +42,17 @@ public class DialogPropuestaSeccionResponsable
 
         data = SeccionResponsableDTO.createInstance();
         data.setEstado(TypeEstadoSeccionResp.PENDIENTE);
+        usuariosSeleccionados = new ArrayList<>();
+        usuarioSeleccionado = null;
+        UsuarioDTO usuario = sessionBean.getUsuario();
+        UsuarioGridDTO fila = new UsuarioGridDTO();
+        fila.setCodigo(usuario.getCodigo());
+        fila.setIdentificador(usuario.getIdentificador());
+        fila.setNombre(usuario.getNombre());
+        fila.setEmail(usuario.getEmail());
+        usuariosSeleccionados.add(fila);
         data.setUsuarios(new ArrayList<>());
+        data.getUsuarios().add(usuario.getCodigo());
     }
 
     private void comprobarPermisoPropuesta() {
@@ -112,6 +123,12 @@ public class DialogPropuestaSeccionResponsable
             return;
         }
 
+        if (sessionBean.getUsuario().getCodigo().equals(usuarioSeleccionado.getCodigo())) {
+            UtilJSF.addMessageContext(TypeNivelGravedad.INFO,
+                    getLiteral("seccionResponsable.usuarioProponenteObligatorio"));
+            return;
+        }
+
         usuariosSeleccionados.removeIf(
                 u -> u.getCodigo().equals(usuarioSeleccionado.getCodigo()));
 
@@ -171,6 +188,10 @@ public class DialogPropuestaSeccionResponsable
             idsUsuarios.add(usuario.getCodigo());
         }
 
+        Long codigoUsuario = sessionBean.getUsuario().getCodigo();
+        if (!idsUsuarios.contains(codigoUsuario)) {
+            idsUsuarios.add(codigoUsuario);
+        }
         data.setUsuarios(idsUsuarios);
         data.setEstado(TypeEstadoSeccionResp.PENDIENTE);
 

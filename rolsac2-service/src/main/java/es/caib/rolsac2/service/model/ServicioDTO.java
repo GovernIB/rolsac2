@@ -397,6 +397,14 @@ public class ServicioDTO extends ProcedimientoBaseDTO {
         /*if (UtilComparador.compareTo(this.getUaResponsable(), dataOriginal.getUaResponsable()) != 0) {
             return UtilComparador.compareTo(this.getUaResponsable(), dataOriginal.getUaResponsable());
         }*/
+        Long codigoSeccion = this.getSeccionResponsable() == null
+                ? null : this.getSeccionResponsable().getCodigo();
+        Long codigoSeccionOriginal = dataOriginal.getSeccionResponsable() == null
+                ? null : dataOriginal.getSeccionResponsable().getCodigo();
+        int comparacionSeccion = UtilComparador.compareTo(codigoSeccion, codigoSeccionOriginal);
+        if (comparacionSeccion != 0) {
+            return comparacionSeccion;
+        }
         if (UtilComparador.compareTo(this.getUaInstructor(), dataOriginal.getUaInstructor()) != 0) {
             return UtilComparador.compareTo(this.getUaInstructor(), dataOriginal.getUaInstructor());
         }

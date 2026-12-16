@@ -94,7 +94,15 @@ public class DialogSeccionResponsable extends AbstractController implements Seri
         }
     }
 
+    public boolean isUsuariosEditables() {
+        return !isModoConsulta() && data != null
+                && data.getEstado() != TypeEstadoSeccionResp.ACEPTADA;
+    }
+
     public void abrirSeleccionUsuario() {
+        if (!isUsuariosEditables()) {
+            return;
+        }
         Map<String, String> params = new HashMap<>();
         UtilJSF.openDialog(
                 "/entidades/dialogSeleccionUsuario",
@@ -106,6 +114,9 @@ public class DialogSeccionResponsable extends AbstractController implements Seri
     }
 
     public void returnSeleccionUsuario(SelectEvent event) {
+        if (!isUsuariosEditables()) {
+            return;
+        }
         DialogResult resultado = (DialogResult) event.getObject();
         if (resultado == null
                 || resultado.isCanceled()
@@ -128,6 +139,9 @@ public class DialogSeccionResponsable extends AbstractController implements Seri
     }
 
     public void quitarUsuario() {
+        if (!isUsuariosEditables()) {
+            return;
+        }
         if (usuarioSeleccionado == null) {
             UtilJSF.addMessageContext(
                     TypeNivelGravedad.INFO,
@@ -147,6 +161,8 @@ public class DialogSeccionResponsable extends AbstractController implements Seri
         if (!validarDescripcion()) {
             return;
         }
+
+        sincronizarUsuarios();
 
         try {
             service.aceptarPropuesta(data, sessionBean.getEntidad().getCodigo(), getIdioma(),
@@ -245,6 +261,14 @@ public class DialogSeccionResponsable extends AbstractController implements Seri
         return true;
     }
 
+    private void sincronizarUsuarios() {
+        List<Long> idsUsuarios = new ArrayList<>();
+        for (UsuarioGridDTO usuario : usuariosSeleccionados) {
+            idsUsuarios.add(usuario.getCodigo());
+        }
+        data.setUsuarios(idsUsuarios);
+    }
+
     public void guardar() {
         if (isModoConsulta()) {
             cerrar();
@@ -259,11 +283,9 @@ public class DialogSeccionResponsable extends AbstractController implements Seri
             data.setEstado(TypeEstadoSeccionResp.PENDIENTE);
         }
 
-        List<Long> idsUsuarios = new ArrayList<>();
-        for (UsuarioGridDTO usuario : usuariosSeleccionados) {
-            idsUsuarios.add(usuario.getCodigo());
+        if (isUsuariosEditables()) {
+            sincronizarUsuarios();
         }
-        data.setUsuarios(idsUsuarios);
 
         try {
             if (data.getCodigo() == null) {

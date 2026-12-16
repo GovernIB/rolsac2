@@ -83,14 +83,18 @@ public class SeccionResponsableServiceFacadeBean implements SeccionResponsableSe
     public void update(SeccionResponsableDTO dto) throws RecursoNoEncontradoException {
         validar(dto, false);
 
-        JSeccionResponsable jSeccionResponsable = seccionResponsableRepository.findById(dto.getCodigo());
+        JSeccionResponsable jSeccionResponsable = seccionResponsableRepository.findByIdParaActualizar(dto.getCodigo());
 
         if (jSeccionResponsable == null) {
             throw new RecursoNoEncontradoException();
         }
 
+        boolean usuariosEditables = !TypeEstadoSeccionResp.ACEPTADA.getCode()
+                .equals(jSeccionResponsable.getEstado());
         converter.mergeEntity(jSeccionResponsable, dto);
-        actualizarUsuarios(jSeccionResponsable, resolverUsuarios(dto.getUsuarios()));
+        if (usuariosEditables) {
+            actualizarUsuarios(jSeccionResponsable, resolverUsuarios(dto.getUsuarios()));
+        }
         seccionResponsableRepository.update(jSeccionResponsable);
     }
 
@@ -248,7 +252,7 @@ public class SeccionResponsableServiceFacadeBean implements SeccionResponsableSe
             throw new IllegalArgumentException("Los parámetros  no pueden ser nulos");
         }
         // Validar que la sección responsable exista
-        JSeccionResponsable seccion = seccionResponsableRepository.findById(data.getCodigo());
+        JSeccionResponsable seccion = seccionResponsableRepository.findByIdParaActualizar(data.getCodigo());
         if (seccion == null) {
             throw new RecursoNoEncontradoException();
         }
@@ -280,6 +284,9 @@ public class SeccionResponsableServiceFacadeBean implements SeccionResponsableSe
             }
             traduccion.setDescripcion(descripcion);
         }
+
+        // Conservar la lista de destinatarios editada antes de aceptar.
+        actualizarUsuarios(seccion, resolverUsuarios(data.getUsuarios()));
 
         // Conservar la caducidad editada durante la validación.
         seccion.setFechaCaducidad(data.getFechaCaducidad());

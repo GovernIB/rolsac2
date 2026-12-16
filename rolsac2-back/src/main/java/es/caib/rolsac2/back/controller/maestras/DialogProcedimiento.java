@@ -6,6 +6,7 @@ import es.caib.rolsac2.back.model.DialogResult;
 import es.caib.rolsac2.back.model.RespuestaFlujo;
 import es.caib.rolsac2.back.utils.UtilJSF;
 import es.caib.rolsac2.service.exception.SeccionResponsablePendienteException;
+import es.caib.rolsac2.service.exception.SeccionResponsableCaducadaException;
 import es.caib.rolsac2.service.facade.*;
 import es.caib.rolsac2.service.model.*;
 import es.caib.rolsac2.service.model.filtro.SeccionResponsableFiltro;
@@ -467,6 +468,7 @@ public class DialogProcedimiento extends AbstractController implements Serializa
         // Estas tres comprobaciones son exclusivas de Mover/Seguir flujo.
         // Se evaluan todas para mostrar los avisos en una sola pulsacion.
         boolean camposCorrectos = checkObligatorio();
+        boolean seccionCorrecta = comprobarCaducidadSeccionParaFlujo();
 
         boolean documentoLopdCorrecto = data.getEstado() != TypeProcedimientoEstado.MODIFICACION
                 || (data.getDocumentosLOPD() != null && !data.getDocumentosLOPD().isEmpty());
@@ -498,7 +500,7 @@ public class DialogProcedimiento extends AbstractController implements Serializa
             }
         }
 
-        if (!camposCorrectos || !documentoLopdCorrecto || !tramitesCorrectos || !temasCorrectos) {
+        if (!camposCorrectos || !seccionCorrecta || !documentoLopdCorrecto || !tramitesCorrectos || !temasCorrectos) {
             return;
         }
 
@@ -531,6 +533,9 @@ public class DialogProcedimiento extends AbstractController implements Serializa
     }
 
     public void guardarFlujoSinCheck() {
+        if (!comprobarCaducidadSeccionParaFlujo()) {
+            return;
+        }
         final Map<String, String> params = new HashMap<>();
 
         /*if (sessionBean.getPerfil() == TypePerfiles.GESTOR) {
@@ -789,6 +794,11 @@ public class DialogProcedimiento extends AbstractController implements Serializa
                         respuestaFlujo.isPendienteMensajesGestor(),
                         UtilJSF.getSessionBean().getEntidad().getCodigo(),
                         ruta);
+            } catch (SeccionResponsableCaducadaException e) {
+                // La sección puede haber caducado después de abrir el diálogo de flujo.
+                UtilJSF.addMessageContext(TypeNivelGravedad.WARNING,
+                        getLiteral("seccionResponsable.cambiarCaducada"));
+                return;
             } catch (SeccionResponsablePendienteException e) {
                 UtilJSF.addMessageContext(
                         TypeNivelGravedad.WARNING,
@@ -2174,6 +2184,22 @@ public class DialogProcedimiento extends AbstractController implements Serializa
 
     public boolean isSeccionResponsableBloqueada() {
         return isPropuestaSeccionSinGuardar() || isSeccionResponsablePendiente();
+    }
+
+    public boolean isSeccionResponsableCaducada() {
+        return data != null && data.getSeccionResponsable() != null
+                && data.getSeccionResponsable().getFechaCaducidad() != null
+                && data.getSeccionResponsable().getFechaCaducidad().before(new Date());
+    }
+
+    private boolean comprobarCaducidadSeccionParaFlujo() {
+        if (data != null && data.getEstado() == TypeProcedimientoEstado.MODIFICACION
+                && isSeccionResponsableCaducada()) {
+            UtilJSF.addMessageContext(TypeNivelGravedad.WARNING,
+                    getLiteral("seccionResponsable.cambiarCaducada"));
+            return false;
+        }
+        return true;
     }
 
     public boolean isSeccionResponsablePendiente() {
