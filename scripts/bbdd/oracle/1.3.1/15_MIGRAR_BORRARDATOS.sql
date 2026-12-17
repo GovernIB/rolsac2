@@ -15,7 +15,7 @@ create or replace PROCEDURE "MIGRAR_BORRARDATOS"
     CURSOR cProcedimientosWF(COD_PROC NUMBER)
     IS
         /** OBTIENE INFO DEL WF: SU CODIGO, CODIGO DE LA LISTAS DE DOCUMENTOS, EL TIPO TRAMITACION  **/
-        SELECT PRWF_CODIGO, PRWF_LSTDOC, PRWF_LSLOPD, PRWF_SVTREL, PRWF_SVTPRE
+        SELECT PRWF_CODIGO, PRWF_LSTDOC, PRWF_LSLOPD, PRWF_SVTREL, PRWF_SVTPRE, PRWF_CODSECR
           FROM RS2_PRCWF
          WHERE PRWF_CODPROC = COD_PROC;
 
@@ -38,6 +38,11 @@ create or replace PROCEDURE "MIGRAR_BORRARDATOS"
     l_clob      CLOB := EMPTY_CLOB;
     TOTAL       number(2,0);
     modoDebug   boolean := FALSE;
+    TYPE t_secciones IS TABLE OF BOOLEAN INDEX BY VARCHAR2(40);
+    v_secciones t_secciones;
+    v_clave_seccion VARCHAR2(40);
+    v_codigo_seccion NUMBER;
+    v_referencias NUMBER;
 BEGIN
   dbms_lob.createtemporary(l_clob, TRUE);
   dbms_lob.open(l_clob, dbms_lob.lob_readwrite);
@@ -128,6 +133,9 @@ BEGIN
                  DELETE FROM RS2_PRCTEM WHERE PRTM_CODPRWF = PROCEDIMIENTO_WF.PRWF_CODIGO;
 
                  /** Borramos el procedimiento wf **/
+                 IF PROCEDIMIENTO_WF.PRWF_CODSECR IS NOT NULL THEN
+                     v_secciones(TO_CHAR(PROCEDIMIENTO_WF.PRWF_CODSECR)) := TRUE;
+                 END IF;
                  DELETE FROM RS2_PRCWF WHERE PRWF_CODIGO = PROCEDIMIENTO_WF.PRWF_CODIGO;
 
           END LOOP;
@@ -217,14 +225,29 @@ WHERE t.PRES_PLANTI = 0
   /** BORRAMOS LOS FICHEROS EXTERNOS **/
    DELETE FROM RS2_FICEXT WHERE FIE_FICTIP NOT IN ('AYUDASIMG','ENTIDA');
 
+  /** Eliminar solo secciones creadas por migracion, afectadas por este borrado
+      y sin referencias en otros procedimientos/servicios. **/
+  v_clave_seccion := v_secciones.FIRST;
+  WHILE v_clave_seccion IS NOT NULL LOOP
+      v_codigo_seccion := TO_NUMBER(v_clave_seccion);
+      SELECT COUNT(*) INTO v_referencias
+        FROM RS2_SECRESP s
+       WHERE s.SECRESP_CODIGO = v_codigo_seccion
+         AND s.SECRESP_MIGRADA = 'S'
+         AND NOT EXISTS (SELECT 1 FROM RS2_PRCWF w WHERE w.PRWF_CODSECR = s.SECRESP_CODIGO);
+      IF v_referencias = 1 THEN
+          DELETE FROM RS2_USERSR WHERE USERSR_CODSECR = v_codigo_seccion;
+          DELETE FROM RS2_TRASECR WHERE TRASECR_CODSECR = v_codigo_seccion;
+          DELETE FROM RS2_SECRESP WHERE SECRESP_CODIGO = v_codigo_seccion;
+      END IF;
+      v_clave_seccion := v_secciones.NEXT(v_clave_seccion);
+  END LOOP;
+
   /** ACTIVAMOS LA FK **/
   EXECUTE IMMEDIATE 'ALTER TABLE ROLSAC2.RS2_UNIADM ENABLE CONSTRAINT RS2_UNIADM_UNIADM_FK';
 
 
-  /** PASO FINAL. BORRAR TODAS LAS SECCIONES/SERVICIOS RESPONSABLES. **/
-  DELETE FROM RS2_USERSR;
-  DELETE FROM RS2_TRASECR;
-  DELETE FROM RS2_SECRESP;
+
 
   dbms_lob.writeappend(l_clob, length('FIN BORRAR DATOS\n'), 'FIN BORRAR DATOS\n');
   dbms_lob.close(l_clob);

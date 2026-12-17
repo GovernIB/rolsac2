@@ -1,6 +1,9 @@
 package es.caib.rolsac2.persistence.model;
 
 import es.caib.rolsac2.persistence.model.traduccion.JProcedimientoWorkflowTraduccion;
+import es.caib.rolsac2.persistence.model.traduccion.JSeccionResponsableTraduccion;
+import es.caib.rolsac2.service.model.Literal;
+import es.caib.rolsac2.service.model.Traduccion;
 import es.caib.rolsac2.service.model.types.TypeProcedimientoEstado;
 import es.caib.rolsac2.service.model.types.TypeProcedimientoWorkflow;
 import org.hibernate.annotations.BatchSize;
@@ -582,6 +585,16 @@ public class JProcedimientoWorkflow {
      *
      * @return seccion responsable
      */
+    public Literal obtenerSeccionResponsableLiteral() {
+        Literal literal = new Literal();
+        if (seccionResponsable != null) {
+            for (JSeccionResponsableTraduccion trad : seccionResponsable.getTraducciones()) {
+                literal.add(new Traduccion(trad.getIdioma(), trad.getDescripcion()));
+            }
+        }
+        return literal;
+    }
+
     public JSeccionResponsable getSeccionResponsable() {
         return seccionResponsable;
     }

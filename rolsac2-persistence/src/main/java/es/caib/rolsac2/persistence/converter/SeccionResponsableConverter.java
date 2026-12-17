@@ -33,8 +33,7 @@ public interface SeccionResponsableConverter extends Converter<JSeccionResponsab
     JSeccionResponsable createEntity(SeccionResponsableDTO dto);
 
     @Override
-    @Mapping(target = "traducciones",
-            expression = "java(convierteLiteralToTraduccion(entity,dto.getDescripcion()))")
+    @Mapping(target = "traducciones", ignore = true)
     @Mapping(target = "usuarios", ignore = true)
     @Mapping(target = "estado", expression = "java(dto.getEstado() != null ? dto.getEstado().getCode() : null)")
     void mergeEntity(@MappingTarget JSeccionResponsable entity, SeccionResponsableDTO dto);
@@ -98,42 +97,28 @@ public interface SeccionResponsableConverter extends Converter<JSeccionResponsab
     default List<JSeccionResponsableTraduccion> convierteLiteralToTraduccion(
             JSeccionResponsable jSeccionResponsable, Literal descripcion) {
 
-        //Iteramos sobre el literal para ver que idiomas se han rellenado
+        if (jSeccionResponsable.getTraducciones() == null) {
+            jSeccionResponsable.setTraducciones(new ArrayList<>());
+        }
+        List<JSeccionResponsableTraduccion> traducciones = jSeccionResponsable.getTraducciones();
         List<String> idiomasRellenos = new ArrayList<>();
         for (String idioma : descripcion.getIdiomas()) {
-            if (descripcion.getTraduccion(idioma) != null && !descripcion.getTraduccion(idioma).isEmpty()) {
+            String texto = descripcion.getTraduccion(idioma);
+            if (texto != null && !texto.isBlank()) {
                 idiomasRellenos.add(idioma);
             }
         }
-
-        //Comprobamos si aún no se ha creado la entidad
-        if (jSeccionResponsable.getTraducciones() == null || jSeccionResponsable.getTraducciones().isEmpty()) {
-            jSeccionResponsable.setTraducciones(JSeccionResponsableTraduccion.createInstance(idiomasRellenos));
-            for (JSeccionResponsableTraduccion jtrad : jSeccionResponsable.getTraducciones()) {
-                jtrad.setSeccionResponsable(jSeccionResponsable);
-            }
-        } else if (idiomasRellenos.size() > jSeccionResponsable.getTraducciones().size()) {
-            //En caso de que no se haya creado, comprobamos que tenga todas las traducciones (pueden haberse añadido nuevos idiomas)
-            List<JSeccionResponsableTraduccion> tradsAux = jSeccionResponsable.getTraducciones();
-            List<String> idiomasNuevos = new ArrayList<>(idiomasRellenos);
-
-            for (JSeccionResponsableTraduccion traduccion : jSeccionResponsable.getTraducciones()) {
-                if (idiomasNuevos.contains(traduccion.getIdioma())) {
-                    idiomasNuevos.remove(traduccion.getIdioma());
-                }
-            }
-            for (String idioma : idiomasNuevos) {
-                JSeccionResponsableTraduccion trad = new JSeccionResponsableTraduccion();
+        traducciones.removeIf(t -> !idiomasRellenos.contains(t.getIdioma()));
+        for (String idioma : idiomasRellenos) {
+            JSeccionResponsableTraduccion trad = traducciones.stream()
+                    .filter(t -> idioma.equals(t.getIdioma())).findFirst().orElse(null);
+            if (trad == null) {
+                trad = new JSeccionResponsableTraduccion();
                 trad.setIdioma(idioma);
                 trad.setSeccionResponsable(jSeccionResponsable);
-                tradsAux.add(trad);
+                traducciones.add(trad);
             }
-            jSeccionResponsable.setTraducciones(tradsAux);
-        }
-        for (JSeccionResponsableTraduccion traduccion : jSeccionResponsable.getTraducciones()) {
-            if (descripcion != null) {
-                traduccion.setDescripcion(descripcion.getTraduccion(traduccion.getIdioma()));
-            }
+            trad.setDescripcion(descripcion.getTraduccion(idioma).trim());
         }
         return jSeccionResponsable.getTraducciones();
     }

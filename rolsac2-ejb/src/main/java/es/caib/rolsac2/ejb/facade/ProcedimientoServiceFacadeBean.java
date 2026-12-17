@@ -146,6 +146,9 @@ public class ProcedimientoServiceFacadeBean implements ProcedimientoServiceFacad
     @Inject
     SeccionResponsableServiceFacade seccionResponsableService;
 
+    @Inject
+    SeccionResponsableConverter seccionResponsableConverter;
+
     @Override
     @RolesAllowed({TypePerfiles.ADMINISTRADOR_CONTENIDOS_VALOR, TypePerfiles.ADMINISTRADOR_ENTIDAD_VALOR, TypePerfiles.SUPER_ADMINISTRADOR_VALOR, TypePerfiles.GESTOR_VALOR, TypePerfiles.INFORMADOR_VALOR})
     public Long create(ProcedimientoBaseDTO dto, TypePerfiles perfil, String ruta) throws RecursoNoEncontradoException, DatoDuplicadoException {
@@ -472,9 +475,6 @@ public class ProcedimientoServiceFacadeBean implements ProcedimientoServiceFacad
         }
         if (dto.getKeywords() != null) {
             traduccion.setKeywords(dto.getKeywords().getTraduccion(traduccion.getIdioma()));
-        }
-        if (dto.getUaResponsableLiteral() != null) {
-            traduccion.setUaResponsable(dto.getUaResponsableLiteral().getTraduccion(traduccion.getIdioma()));
         }
     }
 
@@ -871,7 +871,10 @@ public class ProcedimientoServiceFacadeBean implements ProcedimientoServiceFacad
         Literal terminoResolucion = new Literal();
         Literal observaciones = new Literal();
         Literal keywords = new Literal();
-        Literal uaResponsableLiteral = new Literal();
+        if (jprocWF.getSeccionResponsable() != null) {
+            proc.setSeccionResponsable(seccionResponsableConverter.createDTO(jprocWF.getSeccionResponsable()));
+        }
+        Literal uaResponsableLiteral = jprocWF.obtenerSeccionResponsableLiteral();
 
         if (jprocWF.getTraducciones() != null) {
             for (JProcedimientoWorkflowTraduccion trad : jprocWF.getTraducciones()) {
@@ -884,7 +887,6 @@ public class ProcedimientoServiceFacadeBean implements ProcedimientoServiceFacad
                 terminoResolucion.add(new Traduccion(trad.getIdioma(), trad.getTerminoResolucion()));
                 observaciones.add(new Traduccion(trad.getIdioma(), trad.getObservaciones()));
                 keywords.add(new Traduccion(trad.getIdioma(), trad.getKeywords()));
-                uaResponsableLiteral.add(new Traduccion(trad.getIdioma(), trad.getUaResponsable()));
             }
         }
         proc.setNombreProcedimientoWorkFlow(nombreProcedimientoWorkFlow);

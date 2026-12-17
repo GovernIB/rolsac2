@@ -20,5 +20,9 @@ public interface SeccionResponsableRepository extends CrudRepository<JSeccionRes
 
     boolean tieneProcedimientosAsociados(Long codigo);
 
+    List<Long> findCodigosProcedimientosAsociados(Long codigo);
+
+    void desvincularProcedimientos(Long codigo);
+
 
 }

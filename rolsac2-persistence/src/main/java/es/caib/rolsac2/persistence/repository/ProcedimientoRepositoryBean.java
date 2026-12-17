@@ -560,7 +560,10 @@ public class ProcedimientoRepositoryBean extends AbstractCrudRepository<JProcedi
         Literal lopdFinalidad = new Literal();
         Literal lopdDestinatario = new Literal();
         Literal urlPdu = new Literal();
-        Literal uaResponsableLiteral = new Literal();
+        if (jprocWF.getSeccionResponsable() != null) {
+            proc.setSeccionResponsable(seccionResponsableConverter.createDTO(jprocWF.getSeccionResponsable()));
+        }
+        Literal uaResponsableLiteral = jprocWF.obtenerSeccionResponsableLiteral();
 
         if (jprocWF.getTraducciones() != null) {
             for (JProcedimientoWorkflowTraduccion trad : jprocWF.getTraducciones()) {
@@ -574,7 +577,6 @@ public class ProcedimientoRepositoryBean extends AbstractCrudRepository<JProcedi
                 lopdFinalidad.add(new Traduccion(trad.getIdioma(), trad.getLopdFinalidad()));
                 lopdDestinatario.add(new Traduccion(trad.getIdioma(), trad.getLopdDestinatario()));
                 urlPdu.add(new Traduccion(trad.getIdioma(), trad.getUrlPdu()));
-                uaResponsableLiteral.add(new Traduccion(trad.getIdioma(), trad.getUaResponsable()));
             }
         }
         proc.setNombreProcedimientoWorkFlow(nombreProcedimientoWorkFlow);
@@ -3429,9 +3431,9 @@ public class ProcedimientoRepositoryBean extends AbstractCrudRepository<JProcedi
         }
 
         if (filtro.isRellenoServicioResponsable() && ambosWf) {
-            sql.append(" AND (LOWER(TRIM(t.uaResponsable)) LIKE :servicioResponsable OR LOWER(TRIM(t2.uaResponsable)) LIKE :servicioResponsable) ");
+            sql.append(" AND (EXISTS (SELECT 1 FROM JProcedimientoWorkflow wfSec JOIN wfSec.seccionResponsable sec JOIN sec.traducciones tradSec WHERE wfSec.codigo = WF.codigo AND tradSec.idioma = :idioma AND LOWER(TRIM(tradSec.descripcion)) LIKE :servicioResponsable) OR EXISTS (SELECT 1 FROM JProcedimientoWorkflow wfSec JOIN wfSec.seccionResponsable sec JOIN sec.traducciones tradSec WHERE wfSec.codigo = WF2.codigo AND tradSec.idioma = :idioma AND LOWER(TRIM(tradSec.descripcion)) LIKE :servicioResponsable)) ");
         } else if (filtro.isRellenoServicioResponsable()) {
-            sql.append(" AND (LOWER(TRIM(t.uaResponsable)) LIKE :servicioResponsable) ");
+            sql.append(" AND (EXISTS (SELECT 1 FROM JProcedimientoWorkflow wfSec JOIN wfSec.seccionResponsable sec JOIN sec.traducciones tradSec WHERE wfSec.codigo = WF.codigo AND tradSec.idioma = :idioma AND LOWER(TRIM(tradSec.descripcion)) LIKE :servicioResponsable)) ");
         }
 
         if (filtro.isRellenoCodigoSeccionResponsable() && ambosWf) {
@@ -4119,9 +4121,9 @@ public class ProcedimientoRepositoryBean extends AbstractCrudRepository<JProcedi
             sql.append(" AND WF.uaCompetente.codigo = :uaResponsableCodigo ");
         }
         if (filtro.isRellenoUaResponsableNombre() && ambosWf) {
-            sql.append(" AND (LOWER(TRIM(t.uaResponsable)) LIKE :uaResponsableNombre OR LOWER(TRIM(t2.uaResponsable)) LIKE :uaResponsableNombre) ");
+            sql.append(" AND (EXISTS (SELECT 1 FROM JProcedimientoWorkflow wfSec JOIN wfSec.seccionResponsable sec JOIN sec.traducciones tradSec WHERE wfSec.codigo = WF.codigo AND tradSec.idioma = :idioma AND LOWER(TRIM(tradSec.descripcion)) LIKE :uaResponsableNombre) OR EXISTS (SELECT 1 FROM JProcedimientoWorkflow wfSec JOIN wfSec.seccionResponsable sec JOIN sec.traducciones tradSec WHERE wfSec.codigo = WF2.codigo AND tradSec.idioma = :idioma AND LOWER(TRIM(tradSec.descripcion)) LIKE :uaResponsableNombre)) ");
         } else if (filtro.isRellenoUaResponsableNombre()) {
-            sql.append(" AND LOWER(TRIM(t.uaResponsable)) LIKE :uaResponsableNombre ");
+            sql.append(" AND EXISTS (SELECT 1 FROM JProcedimientoWorkflow wfSec JOIN wfSec.seccionResponsable sec JOIN sec.traducciones tradSec WHERE wfSec.codigo = WF.codigo AND tradSec.idioma = :idioma AND LOWER(TRIM(tradSec.descripcion)) LIKE :uaResponsableNombre) ");
         }
         if (filtro.isRellenoLopdResponsableNombre() && ambosWf) {
             sql.append(" AND (LOWER(WF.lopdResponsable) LIKE :lopdResponsableNombre OR LOWER(WF2.lopdResponsable) LIKE :lopdResponsableNombre) ");
@@ -5179,7 +5181,7 @@ public class ProcedimientoRepositoryBean extends AbstractCrudRepository<JProcedi
         Literal lopdFinalidad = new Literal();
         Literal lopdDestinatario = new Literal();
         Literal urlPdu = new Literal();
-        Literal uaResponsableLiteral = new Literal();
+        Literal uaResponsableLiteral = jprocWF.obtenerSeccionResponsableLiteral();
 
         if (jprocWF.getTraducciones() != null) {
             for (JProcedimientoWorkflowTraduccion trad : jprocWF.getTraducciones()) {
@@ -5194,15 +5196,9 @@ public class ProcedimientoRepositoryBean extends AbstractCrudRepository<JProcedi
                 lopdDestinatario.add(new Traduccion(trad.getIdioma(), trad.getLopdDestinatario()));
                 urlPdu.add(new Traduccion(trad.getIdioma(), trad.getUrlPdu()));
 
-                //uaResponsableLiteral.add(new Traduccion(trad.getIdioma(), trad.getUaResponsable()));
             }
         }
-        if (jprocWF.getSeccionResponsable() != null) {
-            for (JSeccionResponsableTraduccion traduccionSeccion : jprocWF.getSeccionResponsable().getTraducciones()) {
-                uaResponsableLiteral.add(new Traduccion(traduccionSeccion.getIdioma(), traduccionSeccion.getDescripcion()));
 
-            }
-        }
 
         proc.setNombreProcedimientoWorkFlow(nombreProcedimientoWorkFlow);
         proc.setRequisitos(requisitos);
@@ -5442,7 +5438,7 @@ public class ProcedimientoRepositoryBean extends AbstractCrudRepository<JProcedi
         Literal lopdFinalidad = new Literal();
         Literal lopdDestinatario = new Literal();
         Literal urlPdu = new Literal();
-        Literal uaResponsableLiteral = new Literal();
+        Literal uaResponsableLiteral = jprocWF.obtenerSeccionResponsableLiteral();
 
         if (jprocWF.getTraducciones() != null) {
             for (JProcedimientoWorkflowTraduccion trad : jprocWF.getTraducciones()) {
@@ -5456,7 +5452,6 @@ public class ProcedimientoRepositoryBean extends AbstractCrudRepository<JProcedi
                 lopdFinalidad.add(new Traduccion(trad.getIdioma(), trad.getLopdFinalidad()));
                 lopdDestinatario.add(new Traduccion(trad.getIdioma(), trad.getLopdDestinatario()));
                 urlPdu.add(new Traduccion(trad.getIdioma(), trad.getUrlPdu()));
-                uaResponsableLiteral.add(new Traduccion(trad.getIdioma(), trad.getUaResponsable()));
             }
         }
         proc.setNombreProcedimientoWorkFlow(nombreProcedimientoWorkFlow);

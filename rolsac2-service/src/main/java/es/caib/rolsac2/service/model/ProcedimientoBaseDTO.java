@@ -777,6 +777,8 @@ public class ProcedimientoBaseDTO extends ModelApi {
 
     public void setSeccionResponsable(SeccionResponsableDTO seccionResponsable) {
         this.seccionResponsable = seccionResponsable;
+        this.uaResponsableLiteral = seccionResponsable != null && seccionResponsable.getDescripcion() != null
+                ? (Literal) seccionResponsable.getDescripcion().clone() : new Literal();
     }
 
     public SeccionResponsableDTO getPropuestaSeccionResponsable() {

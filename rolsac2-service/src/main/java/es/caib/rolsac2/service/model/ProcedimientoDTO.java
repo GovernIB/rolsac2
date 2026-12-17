@@ -652,13 +652,6 @@ public class ProcedimientoDTO extends ProcedimientoBaseDTO implements Cloneable 
             return UtilComparador.compareTo(this.getKeywords(), dataOriginal.getKeywords());
         }
 
-        if (UtilComparador.compareTo(this.getUaResponsableLiteral(), dataOriginal.getUaResponsableLiteral()) != 0) {
-            if (mostrarLog) {
-                LOG.error("ProcedimientoDTO.compareTo: this.getUaResponsableLiteral() != dataOriginal.getUaResponsableLiteral(). this.getUaResponsableLiteral()=" + this.getUaResponsableLiteral() + " dataOriginal.getUaResponsableLiteral()=" + dataOriginal.getUaResponsableLiteral());
-            }
-            return UtilComparador.compareTo(this.getUaResponsableLiteral(), dataOriginal.getUaResponsableLiteral());
-        }
-
         if (UtilComparador.compareTo(this.getRequisitos(), dataOriginal.getRequisitos()) != 0) {
             if (mostrarLog) {
                 LOG.error("ProcedimientoDTO.compareTo: this.getRequisitos() != dataOriginal.getRequisitos(). this.getRequisitos()=" + this.getRequisitos() + " dataOriginal.getRequisitos()=" + dataOriginal.getRequisitos());
@@ -763,7 +756,12 @@ public class ProcedimientoDTO extends ProcedimientoBaseDTO implements Cloneable 
         AuditoriaUtil.auditar(data.getLopdFinalidad(), dataOriginal.getLopdFinalidad(), cambios, "auditoria.procedimiento.datosPersonalesFinalidad");
         AuditoriaUtil.auditar(data.getLopdDestinatario(), dataOriginal.getLopdDestinatario(), cambios, "auditoria.procedimiento.datosPersonalesDestinatario");
         AuditoriaUtil.auditar(data.getLopdDerechos(), dataOriginal.getLopdDerechos(), cambios, "auditoria.procedimiento.lopdDerechos");
-        AuditoriaUtil.auditar(data.getUaResponsableLiteral(), dataOriginal.getUaResponsableLiteral(), cambios, "auditoria.procedimiento.uaResponsableLiteral");
+        SeccionResponsableDTO seccionAuditada = data.getPropuestaSeccionResponsable() != null
+                ? data.getPropuestaSeccionResponsable() : data.getSeccionResponsable();
+        SeccionResponsableDTO seccionOriginal = dataOriginal.getSeccionResponsable();
+        AuditoriaUtil.auditar(seccionAuditada == null ? null : seccionAuditada.getDescripcion(),
+                seccionOriginal == null ? null : seccionOriginal.getDescripcion(), cambios,
+                "auditoria.procedimiento.uaResponsableLiteral");
 
 
         if (data instanceof ServicioDTO) {

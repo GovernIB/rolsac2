@@ -182,13 +182,9 @@ public class DialogSeccionResponsable extends AbstractController implements Seri
     }
 
     public void denegarPropuesta() {
-        //Si el usuario pulsa el botón de denegar propuesta, saldrá un botón de confirmación y
-        //un texto que el usuario puede introducir. Se enviará una alerta al usuario indicando
-        //que la sección responsable se ha denegado en el procedimiento X por el mensaje Y. Se
-        //borrará definitivamente el dato de la tabla (el procedimiento que tenga la sección
-        //pendiente asociada se marcará como nulo la sección responsable).
-
-        // TODO buscar el procedimiento asociado a la sección responsable y ponerlo a null
+        if (!isPropuestaPendiente()) {
+            return;
+        }
 
         if (mensajeDenegacion == null || mensajeDenegacion.trim().isEmpty()) {
             UtilJSF.addMessageContext(
@@ -198,8 +194,10 @@ public class DialogSeccionResponsable extends AbstractController implements Seri
         }
 
 
+        sincronizarUsuarios();
+
         try {
-            service.denegarPropuesta(data.getCodigo(), mensajeDenegacion, sessionBean.getEntidad().getCodigo(), getIdioma(), getLiteral("seccionResponsable.denegacion.introduccion", new Object[]{data.getDescripcion().getTraduccion(getIdioma()), sessionBean.getUsuario().getIdentificador()}));
+            service.denegarPropuesta(data, mensajeDenegacion, sessionBean.getEntidad().getCodigo(), getIdioma(), getLiteral("seccionResponsable.denegacion.introduccion", new Object[]{data.getDescripcion().getTraduccion(getIdioma()), sessionBean.getUsuario().getIdentificador()}));
 
             DialogResult resultado = new DialogResult();
             resultado.setModoAcceso(TypeModoAcceso.valueOf(getModoAcceso()));

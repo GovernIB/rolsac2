@@ -8,6 +8,7 @@ import es.caib.rolsac2.service.facade.SeccionResponsableServiceFacade;
 import es.caib.rolsac2.service.model.Pagina;
 import es.caib.rolsac2.service.model.SeccionResponsableGridDTO;
 import es.caib.rolsac2.service.model.filtro.SeccionResponsableFiltro;
+import es.caib.rolsac2.service.model.types.TypeEstadoSeccionResp;
 import es.caib.rolsac2.service.model.types.TypeModoAcceso;
 import es.caib.rolsac2.service.model.types.TypeNivelGravedad;
 import es.caib.rolsac2.service.model.types.TypeParametroVentana;
@@ -49,6 +50,7 @@ public class ViewSeccionResponsable extends AbstractController implements Serial
         permisoAccesoVentana(ViewSeccionResponsable.class);
 
         filtro = new SeccionResponsableFiltro();
+        filtro.setEstado(TypeEstadoSeccionResp.PENDIENTE);
         filtro.setIdioma(sessionBean.getLang());
         buscar();
     }

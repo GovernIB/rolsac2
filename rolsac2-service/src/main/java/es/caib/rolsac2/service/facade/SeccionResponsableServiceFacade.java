@@ -67,13 +67,13 @@ public interface SeccionResponsableServiceFacade {
     /**
      * Deniega la propuesta de una seccion responsable.
      *
-     * @param codigo        codigo de la seccion responsable
+     * @param data          datos de la propuesta y destinatarios seleccionados
      * @param mensaje       mensaje de denegacion
      * @param entidadCodigo codigo de la entidad
      * @param idioma        idioma del mensaje
      * @param introduccion  introduccion del mensaje
      */
-    void denegarPropuesta(Long codigo, String mensaje, Long entidadCodigo, String idioma, String introduccion);
+    void denegarPropuesta(SeccionResponsableDTO data, String mensaje, Long entidadCodigo, String idioma, String introduccion);
 
     /**
      * Acepta la propuesta de una seccion responsable.

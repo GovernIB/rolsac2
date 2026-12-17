@@ -7,7 +7,6 @@ import es.caib.rolsac2.persistence.model.JAlerta;
 import es.caib.rolsac2.persistence.model.JSeccionResponsable;
 import es.caib.rolsac2.persistence.model.JUsuario;
 import es.caib.rolsac2.persistence.model.traduccion.JAlertaTraduccion;
-import es.caib.rolsac2.persistence.model.traduccion.JSeccionResponsableTraduccion;
 import es.caib.rolsac2.persistence.repository.AlertaRepository;
 import es.caib.rolsac2.persistence.repository.EntidadRepository;
 import es.caib.rolsac2.persistence.repository.SeccionResponsableRepository;
@@ -92,6 +91,7 @@ public class SeccionResponsableServiceFacadeBean implements SeccionResponsableSe
         boolean usuariosEditables = !TypeEstadoSeccionResp.ACEPTADA.getCode()
                 .equals(jSeccionResponsable.getEstado());
         converter.mergeEntity(jSeccionResponsable, dto);
+        converter.convierteLiteralToTraduccion(jSeccionResponsable, dto.getDescripcion());
         if (usuariosEditables) {
             actualizarUsuarios(jSeccionResponsable, resolverUsuarios(dto.getUsuarios()));
         }
@@ -101,7 +101,7 @@ public class SeccionResponsableServiceFacadeBean implements SeccionResponsableSe
     @Override
     @RolesAllowed({TypePerfiles.ADMINISTRADOR_ENTIDAD_VALOR, TypePerfiles.SUPER_ADMINISTRADOR_VALOR})
     public void delete(Long id) throws RecursoNoEncontradoException {
-        JSeccionResponsable jSeccionResponsable = seccionResponsableRepository.findById(id);
+        JSeccionResponsable jSeccionResponsable = seccionResponsableRepository.findByIdParaActualizar(id);
         if (jSeccionResponsable == null) {
             throw new RecursoNoEncontradoException();
         }
@@ -204,13 +204,13 @@ public class SeccionResponsableServiceFacadeBean implements SeccionResponsableSe
 
     @Override
     @RolesAllowed({TypePerfiles.ADMINISTRADOR_ENTIDAD_VALOR, TypePerfiles.SUPER_ADMINISTRADOR_VALOR})
-    public void denegarPropuesta(Long codigo, String mensaje, Long entidadCodigo, String idioma, String introduccion) {
+    public void denegarPropuesta(SeccionResponsableDTO data, String mensaje, Long entidadCodigo, String idioma, String introduccion) {
 
-        if (codigo == null || mensaje == null || mensaje.trim().isEmpty()) {
+        if (data == null || data.getCodigo() == null || mensaje == null || mensaje.trim().isEmpty()) {
             throw new IllegalArgumentException("El código y el motivo de denegación son obligatorios");
         }
 
-        JSeccionResponsable seccion = seccionResponsableRepository.findById(codigo);
+        JSeccionResponsable seccion = seccionResponsableRepository.findByIdParaActualizar(data.getCodigo());
         if (seccion == null) {
             throw new RecursoNoEncontradoException();
         }
@@ -219,7 +219,9 @@ public class SeccionResponsableServiceFacadeBean implements SeccionResponsableSe
                     "La sección responsable no está pendiente de validación");
         }
 
-        String textoAlerta = introduccion + "\n" + mensaje.trim();
+        actualizarUsuarios(seccion, resolverUsuarios(data.getUsuarios()));
+        String textoAlerta = introduccion + "\n" + mensaje.trim()
+                + referenciasProcedimientos(seccion.getCodigo(), idioma);
 
         // Enviar notificación a los usuarios asociados a la sección responsable
         for (JUsuario usuario : seccion.getUsuarios()) {
@@ -241,6 +243,7 @@ public class SeccionResponsableServiceFacadeBean implements SeccionResponsableSe
 
         }
 
+        seccionResponsableRepository.desvincularProcedimientos(seccion.getCodigo());
         seccionResponsableRepository.delete(seccion);
     }
 
@@ -267,23 +270,7 @@ public class SeccionResponsableServiceFacadeBean implements SeccionResponsableSe
             throw new IllegalArgumentException("La descripción de la sección responsable es obligatoria");
         }
 
-        // Incorporar también los idiomas que no existían al crear la propuesta.
-        for (String lang : data.getDescripcion().getIdiomas()) {
-            String descripcion = data.getDescripcion().getTraduccion(lang);
-            if (descripcion == null || descripcion.isBlank()) {
-                continue;
-            }
-            JSeccionResponsableTraduccion traduccion = seccion.getTraducciones().stream()
-                    .filter(t -> lang.equals(t.getIdioma()))
-                    .findFirst().orElse(null);
-            if (traduccion == null) {
-                traduccion = new JSeccionResponsableTraduccion();
-                traduccion.setIdioma(lang);
-                traduccion.setSeccionResponsable(seccion);
-                seccion.getTraducciones().add(traduccion);
-            }
-            traduccion.setDescripcion(descripcion);
-        }
+        converter.convierteLiteralToTraduccion(seccion, data.getDescripcion());
 
         // Conservar la lista de destinatarios editada antes de aceptar.
         actualizarUsuarios(seccion, resolverUsuarios(data.getUsuarios()));
@@ -292,10 +279,10 @@ public class SeccionResponsableServiceFacadeBean implements SeccionResponsableSe
         seccion.setFechaCaducidad(data.getFechaCaducidad());
         seccion.setEstado(TypeEstadoSeccionResp.ACEPTADA.getCode());
 
-        String textoAlerta = introduccion + "\n" + data.getDescripcion().getTraduccion(idioma).trim();
+        String textoAlerta = introduccion + "\n" + data.getDescripcion().getTraduccion(idioma).trim()
+                + referenciasProcedimientos(seccion.getCodigo(), idioma);
 
         // Enviar notificación a los usuarios asociados a la sección responsable
-        List<String> destinatarios = new ArrayList<>();
         for (JUsuario usuario : seccion.getUsuarios()) {
 
             JAlerta alerta = new JAlerta();
@@ -322,6 +309,16 @@ public class SeccionResponsableServiceFacadeBean implements SeccionResponsableSe
 
     }
 
+
+    private String referenciasProcedimientos(Long codigo, String idioma) {
+        List<Long> referencias = seccionResponsableRepository.findCodigosProcedimientosAsociados(codigo);
+        if (referencias.isEmpty()) {
+            return "";
+        }
+        String etiqueta = "ca".equals(idioma) ? "Procediments/serveis: " : "Procedimientos/servicios: ";
+        return "\n" + etiqueta + referencias.stream().map(String::valueOf)
+                .collect(java.util.stream.Collectors.joining(", "));
+    }
 
     @Override
     @TransactionAttribute(TransactionAttributeType.MANDATORY)

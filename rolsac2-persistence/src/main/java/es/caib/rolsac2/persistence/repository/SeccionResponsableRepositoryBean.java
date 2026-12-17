@@ -1,5 +1,6 @@
 package es.caib.rolsac2.persistence.repository;
 
+import es.caib.rolsac2.persistence.model.JProcedimientoWorkflow;
 import es.caib.rolsac2.persistence.model.JSeccionResponsable;
 import es.caib.rolsac2.service.model.Literal;
 import es.caib.rolsac2.service.model.SeccionResponsableGridDTO;
@@ -161,4 +162,22 @@ public class SeccionResponsableRepositoryBean extends AbstractCrudRepository<JSe
         return total > 0;
     }
 
+    @Override
+    public List<Long> findCodigosProcedimientosAsociados(Long codigo) {
+        return entityManager.createQuery(
+                "select distinct w.procedimiento.codigo from JProcedimientoWorkflow w "
+                        + "where w.seccionResponsable.codigo = :codigo order by w.procedimiento.codigo", Long.class)
+                .setParameter("codigo", codigo).getResultList();
+    }
+
+    @Override
+    public void desvincularProcedimientos(Long codigo) {
+        List<JProcedimientoWorkflow> workflows = entityManager.createQuery(
+                "select w from JProcedimientoWorkflow w where w.seccionResponsable.codigo = :codigo",
+                JProcedimientoWorkflow.class).setParameter("codigo", codigo).getResultList();
+        for (JProcedimientoWorkflow workflow : workflows) {
+            workflow.setSeccionResponsable(null);
+        }
+        entityManager.flush();
+    }
 }

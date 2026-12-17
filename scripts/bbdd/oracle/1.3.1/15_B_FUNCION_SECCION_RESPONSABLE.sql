@@ -3,16 +3,18 @@
 -- solo la crea si la UA de origen existe y carece de codigo DIR3.
 -- Ejecutar DESPUES de crear RS2_SECRESP/RS2_TRASECR y sus secuencias
 -- y ANTES de compilar 18_MIGRAR_PROC.sql y 19_MIGRAR_SERV.sql.
--- Los tres parametros son: codigo de UA ROLSAC1, literal CA y literal ES.
+-- Parametros: codigo de UA ROLSAC1 y literales CA, ES, EN.
 CREATE OR REPLACE FUNCTION OBTENER_CREAR_SECRESP(
       p_codua NUMBER,
       p_nombre_ca VARCHAR2,
-      p_nombre_es VARCHAR2
+      p_nombre_es VARCHAR2,
+      p_nombre_en VARCHAR2
   ) RETURN NUMBER IS
       v_codigo NUMBER(10,0);
       v_coddir3 R1_UNIADM.UNA_CODDR3%TYPE;
       v_ca VARCHAR2(4000 CHAR) := TRIM(p_nombre_ca);
       v_es VARCHAR2(4000 CHAR) := TRIM(p_nombre_es);
+      v_en VARCHAR2(4000 CHAR) := TRIM(p_nombre_en);
   BEGIN
       IF v_ca IS NULL THEN
           RETURN NULL; -- Sin literal catalan no se puede identificar la seccion
@@ -47,15 +49,22 @@ CREATE OR REPLACE FUNCTION OBTENER_CREAR_SECRESP(
 
       SELECT RS2_SECRESP_SEQ.NEXTVAL INTO v_codigo FROM DUAL;
       INSERT INTO RS2_SECRESP
-          (SECRESP_CODIGO, SECRESP_FECRE, SECRESP_FECAD, SECRESP_ESTADO)
-      VALUES (v_codigo, SYSDATE, NULL, 'A');
+          (SECRESP_CODIGO, SECRESP_FECRE, SECRESP_FECAD, SECRESP_ESTADO, SECRESP_MIGRADA)
+      VALUES (v_codigo, SYSDATE, NULL, 'A', 'S');
 
       INSERT INTO RS2_TRASECR
           (TRASECR_CODIGO, TRASECR_CODSECR, TRASECR_IDIOMA, TRASECR_DESCR)
       VALUES (RS2_TRASECR_SEQ.NEXTVAL, v_codigo, 'ca', v_ca);
-      INSERT INTO RS2_TRASECR
-          (TRASECR_CODIGO, TRASECR_CODSECR, TRASECR_IDIOMA, TRASECR_DESCR)
-      VALUES (RS2_TRASECR_SEQ.NEXTVAL, v_codigo, 'es', NVL(v_es, v_ca));
+      IF v_es IS NOT NULL THEN
+          INSERT INTO RS2_TRASECR
+              (TRASECR_CODIGO, TRASECR_CODSECR, TRASECR_IDIOMA, TRASECR_DESCR)
+          VALUES (RS2_TRASECR_SEQ.NEXTVAL, v_codigo, 'es', v_es);
+      END IF;
+      IF v_en IS NOT NULL THEN
+          INSERT INTO RS2_TRASECR
+              (TRASECR_CODIGO, TRASECR_CODSECR, TRASECR_IDIOMA, TRASECR_DESCR)
+          VALUES (RS2_TRASECR_SEQ.NEXTVAL, v_codigo, 'en', v_en);
+      END IF;
       RETURN v_codigo;
   END OBTENER_CREAR_SECRESP;
 /

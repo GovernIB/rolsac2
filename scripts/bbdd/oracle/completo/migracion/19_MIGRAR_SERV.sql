@@ -269,6 +269,7 @@ maximoid             NUMBER;
    v_secreps NUMBER(10,0);
    v_uaresp_ca VARCHAR2(4000 CHAR);
    v_uaresp_es VARCHAR2(4000 CHAR);
+   v_uaresp_en VARCHAR2(4000 CHAR);
 
 
 BEGIN
@@ -532,11 +533,12 @@ FROM   r1_servicios
 WHERE  ser_codi = codigo;
 
 SELECT MAX(CASE WHEN TUN_CODIDI = 'ca' THEN TRIM(TUN_NOMBRE) END),
-       MAX(CASE WHEN TUN_CODIDI = 'es' THEN TRIM(TUN_NOMBRE) END)
-  INTO v_uaresp_ca, v_uaresp_es
+       MAX(CASE WHEN TUN_CODIDI = 'es' THEN TRIM(TUN_NOMBRE) END),
+      MAX(CASE WHEN TUN_CODIDI = 'en' THEN TRIM(TUN_NOMBRE) END)
+  INTO v_uaresp_ca, v_uaresp_es, v_uaresp_en
   FROM R1_UNIADM_TRAD
  WHERE TUN_CODUNA = v_ser_serrsp;
-v_secreps := OBTENER_CREAR_SECRESP(v_ser_serrsp, v_uaresp_ca, v_uaresp_es);
+v_secreps := OBTENER_CREAR_SECRESP(v_ser_serrsp, v_uaresp_ca, v_uaresp_es, v_uaresp_en);
 
 V_PRWF_CODUAI := obtenerUAconDIR3( v_SER_INSTRU);
 
