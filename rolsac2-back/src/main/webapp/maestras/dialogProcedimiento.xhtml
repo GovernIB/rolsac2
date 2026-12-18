@@ -75,17 +75,19 @@
             /* Esta validacion visual del label se aplica solo cuando el dialogo
                tiene checkValores=true (bloque-validacion-literal).
                El boton mantiene su estado de color INDEPENDIENTEMENTE del flag. */
-            .bloque-validacion-literal:has(.iconoRojo) label.ui-outputlabel {
+            .bloque-validacion-literal:has(.iconoRojo) label.ui-outputlabel,
+            .bloque-validacion-literal:has(.ui-autocomplete-input.ui-state-error) label.ui-outputlabel {
                 color: #d32f2f !important;
             }
-            .bloque-validacion-literal .literal-idiomas-incompletos {
+            .bloque-validacion-literal .literal-idiomas-incompletos,
+            .bloque-validacion-literal .ui-autocomplete-input.ui-state-error {
                 color: #d32f2f !important;
                 border: 1px solid #eed3d7 !important;
                 box-shadow: none !important;
             }
             /* El estado anterior de JSF no debe dejar una etiqueta roja
                cuando ya estan completos los idiomas y no hay otros errores. */
-            .bloque-validacion-literal:not(:has(.iconoRojo)):not(:has(.bordeAzulRequired)) label.ui-outputlabel {
+            .bloque-validacion-literal:not(:has(.iconoRojo)):not(:has(.bordeAzulRequired)):not(:has(.ui-autocomplete-input.ui-state-error)) label.ui-outputlabel {
                 color: inherit !important;
             }
         </h:outputStylesheet>

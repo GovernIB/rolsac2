@@ -46,10 +46,12 @@
         
             /* El boton de idiomas mantiene su color original, siempre activo.
                Solo se aplica el rojo al texto y etiqueta si checkValores=true. */
-            .bloque-validacion-literal:has(.iconoRojo) label.ui-outputlabel {
+            .bloque-validacion-literal:has(.iconoRojo) label.ui-outputlabel,
+            .bloque-validacion-literal:has(.ui-autocomplete-input.ui-state-error) label.ui-outputlabel {
                 color: #d32f2f !important;
             }
-            .bloque-validacion-literal .literal-idiomas-incompletos {
+            .bloque-validacion-literal .literal-idiomas-incompletos,
+            .bloque-validacion-literal .ui-autocomplete-input.ui-state-error {
                 color: #d32f2f !important;
                 border: 1px solid #eed3d7 !important;
                 box-shadow: none !important;
@@ -61,7 +63,7 @@
             .panel-canales-incompletos .ui-chkbox-box {
                 border-color: #eed3d7 !important;
             }
-            .bloque-validacion-literal:not(:has(.iconoRojo)):not(:has(.bordeAzulRequired)) label.ui-outputlabel {
+            .bloque-validacion-literal:not(:has(.iconoRojo)):not(:has(.bordeAzulRequired)):not(:has(.ui-autocomplete-input.ui-state-error)) label.ui-outputlabel {
                 color: inherit !important;
             }
 </h:outputStylesheet>
