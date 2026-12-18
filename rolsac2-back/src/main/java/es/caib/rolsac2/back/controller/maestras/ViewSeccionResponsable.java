@@ -6,6 +6,7 @@ import es.caib.rolsac2.back.utils.UtilJSF;
 import es.caib.rolsac2.service.exception.BorradoConReferenciasException;
 import es.caib.rolsac2.service.facade.SeccionResponsableServiceFacade;
 import es.caib.rolsac2.service.model.Pagina;
+import es.caib.rolsac2.service.model.SeccionResponsableDTO;
 import es.caib.rolsac2.service.model.SeccionResponsableGridDTO;
 import es.caib.rolsac2.service.model.filtro.SeccionResponsableFiltro;
 import es.caib.rolsac2.service.model.types.TypeEstadoSeccionResp;
@@ -178,6 +179,14 @@ public class ViewSeccionResponsable extends AbstractController implements Serial
         if (resultado != null
                 && !resultado.isCanceled()
                 && !TypeModoAcceso.CONSULTA.equals(resultado.getModoAcceso())) {
+            // Si el alta directa se ha aceptado, mostrarla aunque el listado filtrara pendientes.
+            if (TypeModoAcceso.ALTA.equals(resultado.getModoAcceso())
+                    && isAdministradorEntidad()
+                    && resultado.getResult() instanceof SeccionResponsableDTO
+                    && ((SeccionResponsableDTO) resultado.getResult()).getEstado() == TypeEstadoSeccionResp.ACEPTADA
+                    && filtro != null && filtro.getEstado() == TypeEstadoSeccionResp.PENDIENTE) {
+                filtro.setEstado(TypeEstadoSeccionResp.ACEPTADA);
+            }
             buscar();
         }
     }

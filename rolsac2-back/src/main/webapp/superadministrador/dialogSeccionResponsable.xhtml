@@ -116,9 +116,9 @@
                 </div>
             </div>
 
-            <p:separator/>
+            <p:separator rendered="#{!dialogSeccionResponsable.altaAceptada}"/>
 
-            <p:toolbar>
+            <p:toolbar rendered="#{!dialogSeccionResponsable.altaAceptada}">
                 <f:facet name="left">
                     <h:outputText
                             value="#{labels['seccionResponsable.usuariosNotificacion']}"/>
@@ -144,6 +144,7 @@
             </p:toolbar>
 
             <p:dataTable id="usuariosTabla"
+                         rendered="#{!dialogSeccionResponsable.altaAceptada}"
                          value="#{dialogSeccionResponsable.usuariosSeleccionados}"
                          var="usuario"
                          selectionMode="single"

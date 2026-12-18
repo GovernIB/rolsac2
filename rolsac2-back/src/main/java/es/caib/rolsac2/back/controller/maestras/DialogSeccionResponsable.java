@@ -54,7 +54,9 @@ public class DialogSeccionResponsable extends AbstractController implements Seri
 
         if (isModoAlta()) {
             data = SeccionResponsableDTO.createInstance();
-            data.setEstado(TypeEstadoSeccionResp.PENDIENTE);
+            data.setEstado(isAltaAceptada()
+                    ? TypeEstadoSeccionResp.ACEPTADA
+                    : TypeEstadoSeccionResp.PENDIENTE);
             data.setUsuarios(new ArrayList<>());
             return;
         }
@@ -94,8 +96,12 @@ public class DialogSeccionResponsable extends AbstractController implements Seri
         }
     }
 
+    public boolean isAltaAceptada() {
+        return isModoAlta() && isAdministradorEntidad();
+    }
+
     public boolean isUsuariosEditables() {
-        return !isModoConsulta() && data != null
+        return !isModoConsulta() && !isAltaAceptada() && data != null
                 && data.getEstado() != TypeEstadoSeccionResp.ACEPTADA;
     }
 
@@ -277,12 +283,17 @@ public class DialogSeccionResponsable extends AbstractController implements Seri
             return;
         }
 
-        if (data.getEstado() == null) {
-            data.setEstado(TypeEstadoSeccionResp.PENDIENTE);
-        }
-
-        if (isUsuariosEditables()) {
-            sincronizarUsuarios();
+        // El alta directa por el administrador de entidad no requiere validación ni avisos.
+        if (isAltaAceptada() && data.getCodigo() == null) {
+            data.setEstado(TypeEstadoSeccionResp.ACEPTADA);
+            data.setUsuarios(new ArrayList<>());
+        } else {
+            if (data.getEstado() == null) {
+                data.setEstado(TypeEstadoSeccionResp.PENDIENTE);
+            }
+            if (isUsuariosEditables()) {
+                sincronizarUsuarios();
+            }
         }
 
         try {
