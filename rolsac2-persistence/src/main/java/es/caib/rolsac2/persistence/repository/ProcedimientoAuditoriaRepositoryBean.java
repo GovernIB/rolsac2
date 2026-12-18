@@ -334,6 +334,10 @@ public class ProcedimientoAuditoriaRepositoryBean extends AbstractCrudRepository
         } else {
             sql.append(" order by j.fechaModificacion desc ");
         }
+        if ("j.fechaModificacion".equals(filtro.getOrderBy())) {
+            sql.append(", CASE WHEN j.literalFlujo = 'auditoria.flujo.modificar' THEN 1 ELSE 0 END ASC");
+            sql.append(", j.codigo DESC");
+        }
         return sql.toString();
     }
 }
