@@ -5069,17 +5069,6 @@ public class ProcedimientoRepositoryBean extends AbstractCrudRepository<JProcedi
     }
 
     @Override
-    public ProcedimientoBaseDTO recargarDTOParaAuditoria(Long codigoWF) {
-        // Las operaciones masivas sobre relaciones no actualizan las colecciones
-        // ya cargadas en el contexto de persistencia. Flush antes de clear
-        // conserva todas las escrituras dentro de la misma transacción.
-        entityManager.flush();
-        entityManager.clear();
-        JProcedimientoWorkflow workflow = getWFByCodigoWF(codigoWF);
-        return workflow == null ? null : convertDTO(workflow, false);
-    }
-
-    @Override
     public ProcedimientoBaseDTO convertDTO(JProcedimientoWorkflow jprocWF, boolean simplificado) {
         JProcedimiento jproc = jprocWF.getProcedimiento();
         ProcedimientoBaseDTO proc = createDTO(jproc);
