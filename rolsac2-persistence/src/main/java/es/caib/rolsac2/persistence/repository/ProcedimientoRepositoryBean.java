@@ -3568,7 +3568,9 @@ public class ProcedimientoRepositoryBean extends AbstractCrudRepository<JProcedi
             sql.append(" AND j.codigo = :codigo ");
         }
         if (filtro.isRellenoCodigoProc()) {
-            sql.append(" AND j.codigo LIKE :codigoProc ");
+            sql.append(" AND j.codigo = :codigoProc ");
+        } else if (filtro.isRellenoCodigoProcBusqueda()) {
+            sql.append(" AND cast(j.codigo as string) LIKE :codigoProcBusqueda ");
         }
         if (filtro.isRellenoCodigosProc()) {
             sql.append(" AND j.codigo IN (:codigosProc) ");
@@ -4311,6 +4313,8 @@ public class ProcedimientoRepositoryBean extends AbstractCrudRepository<JProcedi
         }
         if (filtro.isRellenoCodigoProc()) {
             query.setParameter("codigoProc", filtro.getCodigoProc());
+        } else if (filtro.isRellenoCodigoProcBusqueda()) {
+            query.setParameter("codigoProcBusqueda", "%" + filtro.getCodigoProcBusqueda().trim() + "%");
         }
         if (filtro.isRellenoCodigosProc()) {
             query.setParameter("codigosProc", filtro.getCodigosProc());
@@ -5062,6 +5066,17 @@ public class ProcedimientoRepositoryBean extends AbstractCrudRepository<JProcedi
 
         dato.setEstadoPdu(jproc.getEstadoPdu());
         return dato;
+    }
+
+    @Override
+    public ProcedimientoBaseDTO recargarDTOParaAuditoria(Long codigoWF) {
+        // Las operaciones masivas sobre relaciones no actualizan las colecciones
+        // ya cargadas en el contexto de persistencia. Flush antes de clear
+        // conserva todas las escrituras dentro de la misma transacción.
+        entityManager.flush();
+        entityManager.clear();
+        JProcedimientoWorkflow workflow = getWFByCodigoWF(codigoWF);
+        return workflow == null ? null : convertDTO(workflow, false);
     }
 
     @Override

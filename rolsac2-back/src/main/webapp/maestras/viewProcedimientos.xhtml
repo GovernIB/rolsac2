@@ -271,11 +271,12 @@ PÃ gina amb el llistat de procedimiento d'una unitat administrativa.
                         <div class="ui-g-12 ui-sm-6 ui-md-4 ui-lg-2 align-content-center">
                             <p:outputLabel value="#{labels['viewProcedimientos.codigoProc']}:" for="txtCodigoProc"
                                            aria-label="#{labels['viewProcedimientos.codigoProc']}"/>
-                            <p:inputText id="txtCodigoProc" value="#{viewProcedimientos.filtro.codigoProc}"
+                            <p:inputText id="txtCodigoProc" value="#{viewProcedimientos.filtro.codigoProcBusqueda}"
                                          styleClass="w100" maxlength="10"
                                          aria-label="#{labels['viewProcedimientos.codigoProc']}"
                                          onpaste="if (!/^[0-9]+$/.test((event.clipboardData || window.clipboardData).getData('text'))) { event.preventDefault(); }">
                                 <p:keyFilter mask="num" preventPaste="false"/>
+                                <f:validateRegex pattern="[0-9]{0,10}"/>
                             </p:inputText>
                         </div>
                         <div class="ui-g-12 ui-sm-6 ui-md-4 ui-lg-2 align-content-center">

@@ -18,6 +18,7 @@ public class ProcedimientoFiltro extends AbstractFiltro {
     private String tipo;
     private Integer codigoSIA;
     private Long codigoProc;
+    private String codigoProcBusqueda;
     private List<Long> codigosProc;
 
     private Long codigoWF;
@@ -231,6 +232,7 @@ public class ProcedimientoFiltro extends AbstractFiltro {
         this.tipo = otro.tipo;
         this.codigoSIA = otro.codigoSIA;
         this.codigoProc = otro.codigoProc;
+        this.codigoProcBusqueda = otro.codigoProcBusqueda;
         this.codigosProc = otro.codigosProc;
         this.codigoWF = otro.codigoWF;
         this.estadoSIA = otro.estadoSIA;
@@ -415,6 +417,21 @@ public class ProcedimientoFiltro extends AbstractFiltro {
 
     public void setCodigoProc(Long codigoProc) {
         this.codigoProc = codigoProc;
+        this.codigoProcBusqueda = null;
+    }
+
+    /**
+     * Código introducido en los filtros de los listados. Es texto para
+     * conservar los ceros iniciales de cualquier fragmento del identificador.
+     * Si se accedió mediante un enlace con código exacto, se muestra ese código.
+     */
+    public String getCodigoProcBusqueda() {
+        return codigoProc != null ? codigoProc.toString() : codigoProcBusqueda;
+    }
+
+    public void setCodigoProcBusqueda(String codigoProcBusqueda) {
+        this.codigoProcBusqueda = codigoProcBusqueda;
+        this.codigoProc = null;
     }
 
     public List<Long> getCodigosProc() {
@@ -1606,6 +1623,10 @@ public class ProcedimientoFiltro extends AbstractFiltro {
         return codigoProc != null;
     }
 
+    public boolean isRellenoCodigoProcBusqueda() {
+        return codigoProcBusqueda != null && !codigoProcBusqueda.trim().isEmpty();
+    }
+
     public boolean isRellenoCodigosProc() {
         return codigosProc != null && !codigosProc.isEmpty();
     }
@@ -2278,6 +2299,7 @@ public class ProcedimientoFiltro extends AbstractFiltro {
         texto.append(", tipo='").append(tipo).append('\'');
         texto.append(", codigoSIA=").append(codigoSIA);
         texto.append(", codigoProc=").append(codigoProc);
+        texto.append(", codigoProcBusqueda=").append(codigoProcBusqueda);
         texto.append(", codigosProc=").append(codigosProc);
         texto.append(", codigoWF=").append(codigoWF);
         texto.append(", codigoTramite=").append(codigoTramite);
