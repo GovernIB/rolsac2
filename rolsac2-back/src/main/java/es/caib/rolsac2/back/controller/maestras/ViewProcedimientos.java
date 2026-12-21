@@ -14,7 +14,6 @@ import es.caib.rolsac2.service.model.*;
 import es.caib.rolsac2.service.model.exportar.ExportarCampos;
 import es.caib.rolsac2.service.model.exportar.ExportarDatos;
 import es.caib.rolsac2.service.model.filtro.ProcedimientoFiltro;
-import es.caib.rolsac2.service.model.filtro.SeccionResponsableFiltro;
 import es.caib.rolsac2.service.model.types.*;
 import es.caib.rolsac2.service.utils.UtilJSON;
 import org.apache.commons.collections4.CollectionUtils;
@@ -58,10 +57,7 @@ public class ViewProcedimientos extends AbstractController implements Serializab
     @EJB
     private PlatTramitElectronicaServiceFacade platTramitElectronicaServiceFacade;
 
-    @EJB
-    private SeccionResponsableServiceFacade seccionResponsableService;
-
-    private List<SeccionResponsableGridDTO> seccionesResponsables;
+    private SeccionResponsableGridDTO seccionResponsableSeleccionada;
 
     private ProcedimientoGridDTO datoSeleccionado;
     private ProcedimientoDTO procedimientoSeleccionado;
@@ -132,7 +128,6 @@ public class ViewProcedimientos extends AbstractController implements Serializab
         this.limpiarFiltro();
         this.procedimientosExpandidos.clear();
         cargarFiltros();
-        cargarSeccionesResponsables();
         buscar();
         idioma = sessionBean.getLang();
         roots = new ArrayList<>();//construirArbol();
@@ -256,6 +251,7 @@ public class ViewProcedimientos extends AbstractController implements Serializab
 
     public void limpiarFiltro() {
         filtro = new ProcedimientoFiltro();
+        seccionResponsableSeleccionada = null;
         filtro.setFechaCierreTramiteDesde(null);
         filtro.setFechaCierreTramiteHasta(null);
         filtro.setHijasActivas(true);
@@ -1523,21 +1519,31 @@ public class ViewProcedimientos extends AbstractController implements Serializab
         return this.isGestor() && this.datoSeleccionado.getComun() == true;
     }
 
-    private void cargarSeccionesResponsables() {
-        SeccionResponsableFiltro filtroSecciones = new SeccionResponsableFiltro();
-        filtroSecciones.setIdioma(sessionBean.getLang());
-        filtroSecciones.setEstado(TypeEstadoSeccionResp.ACEPTADA);
-        filtroSecciones.setSoloVigentes(true);
-        filtroSecciones.setPaginacionActiva(false);
-        filtroSecciones.setOrderBy("descripcion");
-        filtroSecciones.setAscendente(true);
-
-        seccionesResponsables =
-                seccionResponsableService.findByFiltro(filtroSecciones).getItems();
+    public void seleccionarSeccionResponsable() {
+        Map<String, String> params = new HashMap<>();
+        if (filtro.getCodigoSeccionResponsable() != null) {
+            params.put("codigoSeccionResponsable", filtro.getCodigoSeccionResponsable().toString());
+        }
+        UtilJSF.openDialog("/maestras/dialogSeleccionSeccionResponsable",
+                TypeModoAcceso.EDICION, params, true, 850, 520);
     }
 
-    public List<SeccionResponsableGridDTO> getSeccionesResponsables() {
-        return seccionesResponsables;
+    public void returnDialogSeccionResponsable(final SelectEvent event) {
+        final DialogResult respuesta = (DialogResult) event.getObject();
+        if (respuesta != null && !respuesta.isCanceled()) {
+            seccionResponsableSeleccionada = (SeccionResponsableGridDTO) respuesta.getResult();
+            filtro.setCodigoSeccionResponsable(seccionResponsableSeleccionada == null
+                    ? null : seccionResponsableSeleccionada.getCodigo());
+        }
+    }
+
+    public String getDescripcionSeccionResponsable() {
+        if (seccionResponsableSeleccionada == null || filtro == null
+                || !Objects.equals(filtro.getCodigoSeccionResponsable(), seccionResponsableSeleccionada.getCodigo())
+                || seccionResponsableSeleccionada.getDescripcion() == null) {
+            return "";
+        }
+        return seccionResponsableSeleccionada.getDescripcion().getTraduccionConValor(sessionBean.getLang());
     }
 
 }

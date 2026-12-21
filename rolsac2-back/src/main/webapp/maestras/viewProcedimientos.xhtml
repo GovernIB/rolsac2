@@ -400,24 +400,21 @@ PÃ gina amb el llistat de procedimiento d'una unitat administrativa.
                                                    for="txtServicioResponsable"
                                                    pt:aria-label="#{labels['viewProcedimientos.servicioResponsable']}"/>
 
-                                    <p:selectOneMenu id="txtServicioResponsable"
-                                                     value="#{viewProcedimientos.filtro.codigoSeccionResponsable}"
-                                                     converter="javax.faces.Long"
-                                                     filter="true"
-                                                     filterMatchMode="contains"
-                                                     autoWidth="false"
-                                                     styleClass="w95 checkBoxMenu"
-                                                     aria-label="#{labels['viewProcedimientos.servicioResponsable']}">
-
-                                        <f:selectItem itemLabel="#{labels['dict.seleccionaUnaOpcion']}"
-                                                      itemValue="#{null}"
-                                                      noSelectionOption="true"/>
-
-                                        <f:selectItems value="#{viewProcedimientos.seccionesResponsables}"
-                                                       var="seccion"
-                                                       itemLabel="#{seccion.descripcion.getTraduccion(sessionBean.lang)}"
-                                                       itemValue="#{seccion.codigo}"/>
-                                    </p:selectOneMenu>
+                                    <div class="filtroControl">
+                                        <p:inputText id="txtServicioResponsable"
+                                                     value="#{viewProcedimientos.descripcionSeccionResponsable}"
+                                                     aria-label="#{labels['viewProcedimientos.servicioResponsable']}"
+                                                     styleClass="w70" disabled="true"/>
+                                        <p:commandButton title="#{labels['dict.seleccionar']}" icon="pi pi-eye"
+                                                         aria-label="#{labels['dict.seleccionar']}"
+                                                         styleClass="text-success"
+                                                         process="@this"
+                                                         actionListener="#{viewProcedimientos.seleccionarSeccionResponsable()}">
+                                            <p:ajax event="dialogReturn"
+                                                    listener="#{viewProcedimientos.returnDialogSeccionResponsable}"
+                                                    process="@this" update="txtServicioResponsable"/>
+                                        </p:commandButton>
+                                    </div>
 
                                 </div>
                                 <div class="ui-g-12 ui-sm-6 ui-md-4 ui-lg-3 bloque">

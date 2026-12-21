@@ -1,0 +1,84 @@
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:pt="http://xmlns.jcp.org/jsf/passthrough">
+<ui:composition template="/WEB-INF/templates/layoutDialog.xhtml">
+    <ui:define name="metadata">
+        <f:metadata>
+            <f:viewAction action="#{dialogSeleccionSeccionResponsable.load}"/>
+        </f:metadata>
+    </ui:define>
+
+    <ui:define name="pageTitleDialog">
+        <h:outputText value="#{labels['viewSeccionResponsable.titulo']}"/>
+    </ui:define>
+
+    <ui:define name="contentDialog">
+        <p:growl id="messagesDialog" globalOnly="false" showDetail="false" life="5000"/>
+
+        <div class="ui-g-12 p-3">
+            <p:toolbar>
+                <f:facet name="left">
+                    <p:outputLabel for="filtroBusqueda" value="#{labels['dict.descripcion']}:"/>
+                    <p:inputText id="filtroBusqueda" value="#{dialogSeleccionSeccionResponsable.filtro.texto}"/>
+                    <p:commandButton value="#{labels['dict.busqueda']}" icon="pi pi-search"
+                                     action="#{dialogSeleccionSeccionResponsable.buscar}"
+                                     process="@this filtroBusqueda" update="dataTable messagesDialog"
+                                     pt:aria-label="#{labels['dict.busqueda']}"/>
+                </f:facet>
+            </p:toolbar>
+
+            <p:dataTable id="dataTable" value="#{dialogSeleccionSeccionResponsable.lazyModel}" var="seccion"
+                         paginator="true" lazy="true" rows="10" rowsPerPageTemplate="5,10,20,50"
+                         first="#{dialogSeleccionSeccionResponsable.filtro.paginaFirst}"
+                         paginatorPosition="bottom" paginatorAlwaysVisible="true"
+                         paginatorTemplate="{RowsPerPageLabel} {RowsPerPageDropdown} {FirstPageLink} {PreviousPageLink} {CurrentPageReport} {NextPageLink} {LastPageLink}"
+                         currentPageReportTemplate="#{labels.dataTable_currentPageReport} - #{labels.dataTable_elementsFound}: {totalRecords}"
+                         emptyMessage="#{labels['dict.noHayDatos']}"
+                         selectionMode="single" selection="#{dialogSeleccionSeccionResponsable.datoSeleccionado}"
+                         rowKey="#{seccion.codigo}" reflow="true">
+                <p:ajax event="rowSelect" global="false"
+                        update="@form:seccionSeleccionada @form:btnAceptar"/>
+                <p:ajax event="rowUnselect" global="false"
+                        update="@form:seccionSeleccionada @form:btnAceptar"/>
+
+                <f:facet name="{RowsPerPageLabel}">
+                    #{labels.dataTable_rowsPerPage}
+                </f:facet>
+
+                <p:column headerText="#{labels['dict.codigo']}" style="width: 100px;">
+                    <h:outputText value="#{seccion.codigo}"/>
+                </p:column>
+                <p:column headerText="#{labels['dict.descripcion']}">
+                    <h:outputText value="#{seccion.descripcion.getTraduccionConValor(sessionBean.lang)}"/>
+                </p:column>
+            </p:dataTable>
+        </div>
+    </ui:define>
+
+    <ui:define name="contentFooterDialogLeft">
+        <h:panelGroup id="seccionSeleccionada">
+            <h:panelGroup rendered="#{not empty dialogSeleccionSeccionResponsable.datoSeleccionado}">
+                <h:outputText value="#{labels['viewProcedimientos.servicioResponsable']}: "/>
+                <h:outputText value="#{dialogSeleccionSeccionResponsable.datoSeleccionado.descripcion.getTraduccionConValor(sessionBean.lang)}"/>
+            </h:panelGroup>
+        </h:panelGroup>
+    </ui:define>
+
+    <ui:define name="contentFooterDialogRight">
+        <p:commandButton action="#{dialogSeleccionSeccionResponsable.limpiarSeleccion}"
+                         value="#{labels['dict.limpiarFiltro']}" icon="pi pi-trash"
+                         process="@this" pt:aria-label="#{labels['dict.limpiarFiltro']}"/>
+        <p:commandButton action="#{dialogSeleccionSeccionResponsable.cerrar}"
+                         value="#{labels['dict.cerrar']}" process="@this"
+                         pt:aria-label="#{labels['dict.cerrar']}"/>
+        <p:commandButton id="btnAceptar" action="#{dialogSeleccionSeccionResponsable.aceptar}"
+                         value="#{labels['dict.aceptar']}" process="@this"
+                         disabled="#{empty dialogSeleccionSeccionResponsable.datoSeleccionado}"
+                         update="messagesDialog dataTable seccionSeleccionada btnAceptar"
+                         pt:aria-label="#{labels['dict.aceptar']}"/>
+    </ui:define>
+</ui:composition>
+</html>
