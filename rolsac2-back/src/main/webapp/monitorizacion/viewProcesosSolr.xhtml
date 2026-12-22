@@ -90,10 +90,10 @@ PÃ gina amb el llistat de processos automÃ tics
                         <f:facet name="header"/>
                         <h:outputText value="#{proceso.getListaPropiedadesPlano()}" escape="false" style="white-space:pre-line;" />
                     </p:column>
-                    <p:column headerText="" styleClass="w50px text-center">
+                    <p:column headerText="" styleClass="w50px text-center columnaBotonErrores">
                         <p:commandButton icon="pi pi-align-center"
                                          actionListener="#{viewProcesosSolr.verErrores(proceso.codigo)}"
-                                         process="@this" update="messages" styleClass="h30px w30px" pt:aria-label="Ver errores">
+                                         process="@this" update="messages" styleClass="h30px w30px botonVerErrores" pt:aria-label="Ver errores">
                         </p:commandButton>
                     </p:column>
                 </p:dataTable>
