@@ -34,6 +34,25 @@ public class DialogPropuestaSeccionResponsable
     private UsuarioGridDTO usuarioSeleccionado;
     private List<UsuarioGridDTO> usuariosSeleccionados = new ArrayList<>();
 
+    // Como en DialogProcedimiento, activar el resaltado al intentar guardar.
+    private boolean checkValores;
+
+    public boolean isCheckValores() {
+        if (!checkValores && getContext() != null) {
+            String origen = getContext().getExternalContext().getRequestParameterMap().get("javax.faces.source");
+            if ("formDialog:btnGuardar".equals(origen)) {
+                checkValores = true;
+            }
+        }
+        return checkValores;
+    }
+
+    public boolean isDescripcionVacia() {
+        String descripcion = data == null || data.getDescripcion() == null
+                ? null : data.getDescripcion().getTraduccion(getIdioma());
+        return descripcion == null || descripcion.isBlank();
+    }
+
     public void load() {
         comprobarPermisoPropuesta();
         setearIdioma();
@@ -157,11 +176,11 @@ public class DialogPropuestaSeccionResponsable
     }
 
     private boolean validarDescripcion() {
+        checkValores = true;
         sincronizarDescripcionEnviada();
-        String descripcion = data.getDescripcion().getTraduccion(getIdioma());
-        if (descripcion == null || descripcion.isBlank()) {
-            UtilJSF.addMessageContext(TypeNivelGravedad.WARNING,
-                    getLiteral("dict.obligatorio.descripcion"));
+        if (isDescripcionVacia()) {
+            UtilJSF.addMessageContext(TypeNivelGravedad.ERROR,
+                    getLiteral("dict.obligatorio.descripcion"), "");
             getContext().validationFailed();
             return false;
         }
