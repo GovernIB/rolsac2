@@ -470,7 +470,8 @@ public class ViewProcedimientos extends AbstractController implements Serializab
             if (codigoProc != null) {
                 registrarMensaje(codigoProc, "borrar");
             }
-            procedimientoService.deleteWF(idProcMod);
+            procedimientoService.deleteWF(idProcMod,
+                        FacesContext.getCurrentInstance().getExternalContext().getRemoteUser(), sessionBean.getPerfil());
             if (datoSeleccionado != null && codigoProc != null && codigoProc.equals(datoSeleccionado.getCodigo())) {
                 datoSeleccionado.setCodigoWFMod(null);
             }
@@ -548,7 +549,8 @@ public class ViewProcedimientos extends AbstractController implements Serializab
                 UtilJSF.addMessageContext(TypeNivelGravedad.INFO, getLiteral("msg.seleccioneElemento") + " Modificacion");
             } else {
                 registrarMensaje(datoSeleccionado.getCodigo(), "borrar");
-                procedimientoService.deleteWF(idProcMod);
+                procedimientoService.deleteWF(idProcMod,
+                        FacesContext.getCurrentInstance().getExternalContext().getRemoteUser(), sessionBean.getPerfil());
                 ProcedimientoGridDTO proc = this.datoSeleccionado;
                 this.buscar();
                 this.seleccionarPorId(proc);

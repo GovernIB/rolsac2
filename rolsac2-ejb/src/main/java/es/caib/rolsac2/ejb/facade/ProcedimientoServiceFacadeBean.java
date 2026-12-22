@@ -31,12 +31,14 @@ import es.caib.rolsac2.service.model.*;
 import es.caib.rolsac2.service.model.auditoria.AuditoriaCambio;
 import es.caib.rolsac2.service.model.auditoria.AuditoriaGridDTO;
 import es.caib.rolsac2.service.model.auditoria.AuditoriaValorCampo;
+import es.caib.rolsac2.service.model.auditoria.ConstantesAuditoria;
 import es.caib.rolsac2.service.model.exportar.ExportarDatos;
 import es.caib.rolsac2.service.model.filtro.ProcedimientoDocumentoFiltro;
 import es.caib.rolsac2.service.model.filtro.ProcedimientoFiltro;
 import es.caib.rolsac2.service.model.filtro.ProcedimientoTramiteFiltro;
 import es.caib.rolsac2.service.model.types.*;
 import es.caib.rolsac2.service.model.util.SiaCumpleEnviable;
+import es.caib.rolsac2.service.utils.AuditoriaUtil;
 import es.caib.rolsac2.service.utils.UtilPDU;
 import org.jboss.ejb3.annotation.TransactionTimeout;
 import org.slf4j.Logger;
@@ -496,16 +498,34 @@ public class ProcedimientoServiceFacadeBean implements ProcedimientoServiceFacad
     @Override
     @RolesAllowed({TypePerfiles.ADMINISTRADOR_CONTENIDOS_VALOR, TypePerfiles.ADMINISTRADOR_ENTIDAD_VALOR, TypePerfiles.SUPER_ADMINISTRADOR_VALOR, TypePerfiles.GESTOR_VALOR, TypePerfiles.INFORMADOR_VALOR})
     public void deleteWF(Long idWF) throws RecursoNoEncontradoException {
+        deleteWF(idWF, null, null);
+    }
+
+    @Override
+    @RolesAllowed({TypePerfiles.ADMINISTRADOR_CONTENIDOS_VALOR, TypePerfiles.ADMINISTRADOR_ENTIDAD_VALOR, TypePerfiles.SUPER_ADMINISTRADOR_VALOR, TypePerfiles.GESTOR_VALOR, TypePerfiles.INFORMADOR_VALOR})
+    public void deleteWF(Long idWF, String usuario, TypePerfiles perfil) throws RecursoNoEncontradoException {
         JProcedimientoWorkflow jprocWF = procedimientoRepository.getWFByCodigoWF(idWF);
 
         // cuando un procedimiento este publicado o cerrado no se puede borrar el estado
         if (jprocWF != null && !TypeProcedimientoEstado.PUBLICADO.toString().equals(jprocWF.getEstado()) && !TypeProcedimientoEstado.CERRADO.toString().equals(jprocWF.getEstado())) {
 
             JProcedimiento jproc = jprocWF.getProcedimiento();
+            boolean borradorConDefinitivo = Boolean.TRUE.equals(jprocWF.getWorkflow())
+                    && procedimientoRepository.getWF(jproc.getCodigo(), Constantes.PROCEDIMIENTO_DEFINITIVO) != null;
+
             procedimientoRepository.deleteWF(idWF);
 
-            // revisar que no quede JProcedimiento
-            if (jproc.getProcedimientoWF() == null) {
+            // El dato definitivo permanece: registrar el descarte del borrador, no una baja.
+            if (borradorConDefinitivo) {
+                if (usuario != null && perfil != null) {
+                    String literalFlujo = Constantes.SERVICIO.equals(jproc.getTipo())
+                            ? "auditoria.flujo.borrarBorradorServicio"
+                            : "auditoria.flujo.borrarBorradorProcedimiento";
+                    generarAuditoria(literalFlujo, jproc.getCodigo(), usuario, perfil,
+                            TypeAccionAuditoria.MODIFICACION.toString(), null, null);
+                }
+            } else if (jproc.getProcedimientoWF() == null) {
+                // Se mantiene el comportamiento anterior cuando no queda un dato definitivo.
                 procedimientoRepository.delete(jproc);
             }
         }
@@ -525,6 +545,7 @@ public class ProcedimientoServiceFacadeBean implements ProcedimientoServiceFacad
     @RolesAllowed({TypePerfiles.ADMINISTRADOR_CONTENIDOS_VALOR, TypePerfiles.ADMINISTRADOR_ENTIDAD_VALOR, TypePerfiles.SUPER_ADMINISTRADOR_VALOR, TypePerfiles.GESTOR_VALOR, TypePerfiles.INFORMADOR_VALOR})
     public Long generarModificacion(Long codigoWFPub, String usuario, TypePerfiles perfil, String ruta) {
         ProcedimientoBaseDTO procPublicado = getProcedimientoDTOByCodigoWF(codigoWFPub);
+        final TypeProcedimientoEstado estadoAnterior = procPublicado.getEstado();
         Literal urlPDU = procPublicado.getUrlPdu(); // Se guarda la URL PDU para el procedimiento publicado
         ProcedimientoBaseDTO procModificar = limpiar(procPublicado, ruta);
         procModificar.setEstado(TypeProcedimientoEstado.MODIFICACION);
@@ -533,14 +554,31 @@ public class ProcedimientoServiceFacadeBean implements ProcedimientoServiceFacad
         procModificar.setUrlPdu(urlPDU);
         Long codigoNuevo = this.create(procModificar, perfil, false, ruta);
         procModificar.setCodigoWF(codigoNuevo);
-        // Se crea la auditoria manualmente, sin los cambios comparados porque no hace
-        // falta.
-        generarAuditoria("auditoria.flujo.crearDesdePublicado", procModificar.getCodigo(), usuario, perfil, TypeAccionAuditoria.MODIFICACION.toString());
+        // Se registra la transición de estado sin comparar el resto de los campos.
+        generarAuditoria("auditoria.flujo.crearDesdePublicado", procModificar.getCodigo(), usuario, perfil,
+                TypeAccionAuditoria.MODIFICACION.toString(), estadoAnterior, procModificar.getEstado());
         return procModificar.getCodigoWF();
     }
 
-    private void generarAuditoria(String literal, Long codigo, String usuario, TypePerfiles perfil, String accion) {
+    private void anteponerCambioEstado(List<AuditoriaCambio> cambios,
+                                      TypeProcedimientoEstado estadoAnterior,
+                                      TypeProcedimientoEstado estadoDestino) {
+        if (estadoAnterior == null || estadoDestino == null) {
+            return;
+        }
+
+        // La transición real sustituye a la posible diferencia entre versiones del workflow.
+        cambios.removeIf(cambio -> ConstantesAuditoria.PROCEDIMIENTO_ESTADO.equals(cambio.getIdCampo()));
+
+        List<AuditoriaCambio> cambiosEstado = new ArrayList<>();
+        AuditoriaUtil.auditar(estadoDestino, estadoAnterior, cambiosEstado);
+        cambios.addAll(0, cambiosEstado);
+    }
+
+    private void generarAuditoria(String literal, Long codigo, String usuario, TypePerfiles perfil, String accion,
+                                  TypeProcedimientoEstado estadoAnterior, TypeProcedimientoEstado estadoDestino) {
         List<AuditoriaCambio> cambios = new ArrayList<>();
+        anteponerCambioEstado(cambios, estadoAnterior, estadoDestino);
         try {
             String auditoriaJson = JSONUtil.toJSON(cambios);
             JProcedimientoAuditoria jprocAudit = new JProcedimientoAuditoria();
@@ -1020,11 +1058,12 @@ public class ProcedimientoServiceFacadeBean implements ProcedimientoServiceFacad
     private void crearAuditoria(final ProcedimientoBaseDTO procedimientoAntiguo, final ProcedimientoBaseDTO procedimientoNuevo,
                                 TypePerfiles perfil, String literalFlujo, String accion, String ruta) {
 
-        crearAuditoria(procedimientoAntiguo, procedimientoNuevo, perfil, literalFlujo, accion, ruta, false);
+        crearAuditoria(procedimientoAntiguo, procedimientoNuevo, perfil, literalFlujo, accion, ruta, false, null, null);
     }
 
     private void crearAuditoria(final ProcedimientoBaseDTO procedimientoAntiguo, final ProcedimientoBaseDTO procedimientoNuevo,
-                                TypePerfiles perfil, String literalFlujo, String accion, String ruta, boolean registrarSinCambios) {
+                                TypePerfiles perfil, String literalFlujo, String accion, String ruta, boolean registrarSinCambios,
+                                TypeProcedimientoEstado estadoAnterior, TypeProcedimientoEstado estadoDestino) {
 
         completarNombresFicherosDocumentos(procedimientoAntiguo.getDocumentos(), ruta);
         completarNombresFicherosDocumentos(procedimientoNuevo.getDocumentos(), ruta);
@@ -1038,6 +1077,7 @@ public class ProcedimientoServiceFacadeBean implements ProcedimientoServiceFacad
 //        }else {
         cambios = ProcedimientoDTO.auditar(procedimientoAntiguo, procedimientoNuevo);
 //        }
+        anteponerCambioEstado(cambios, estadoAnterior, estadoDestino);
 
         if (registrarSinCambios || !cambios.isEmpty()) {
             try {
@@ -1297,6 +1337,7 @@ public class ProcedimientoServiceFacadeBean implements ProcedimientoServiceFacad
     public void guardarFlujo(ProcedimientoBaseDTO data, ProcedimientoBaseDTO dataDefinitivo, TypeProcedimientoEstado estadoDestino, String mensajes, TypePerfiles perfil, boolean pendienteMensajeSupervisor, boolean pendienteMensajesGestor, Long idEntidad, String ruta) throws SeccionResponsablePendienteException {
 
         validarSeccionResponsableParaFlujo(data);
+        final TypeProcedimientoEstado estadoAnterior = data.getEstado();
 
         // Paso 0. Marcamos para indexar en solr/elastic y SIA.
         TypeIndexacion tipo = (data instanceof ProcedimientoDTO) ? TypeIndexacion.PROCEDIMIENTO : TypeIndexacion.SERVICIO;
@@ -1327,8 +1368,8 @@ public class ProcedimientoServiceFacadeBean implements ProcedimientoServiceFacad
         }
 
         // Primero borramos el wf destino (si es de destinto wf)
-        String literalFlujo = "auditoria.flujo." + (data.getEstado() == null ? "" : data.getEstado().toString()) + "." + (estadoDestino == null ? "" : estadoDestino.toString());
-        if (TypeProcedimientoEstado.distintoWorkflow(data.getEstado(), estadoDestino)) {
+        String literalFlujo = "auditoria.flujo." + (estadoAnterior == null ? "" : estadoAnterior.toString()) + "." + (estadoDestino == null ? "" : estadoDestino.toString());
+        if (TypeProcedimientoEstado.distintoWorkflow(estadoAnterior, estadoDestino)) {
 
             Long codigoWF = procedimientoRepository.getCodigoByWF(data.getCodigo(), true);// estadoDestino.getWorkflowSegunEstado().getValor());
             ProcedimientoBaseDTO procDestino = null;
@@ -1341,16 +1382,16 @@ public class ProcedimientoServiceFacadeBean implements ProcedimientoServiceFacad
 
             if (procDestino == null && data.getCodigo() != null) {
                 if (estadoDestino != null && estadoDestino.equals(TypeProcedimientoEstado.CERRADO)) {
-                    generarAuditoria(literalFlujo, data.getCodigo(), data.getUsuarioAuditoria(), perfil, TypeAccionAuditoria.BAJA.toString());
+                    generarAuditoria(literalFlujo, data.getCodigo(), data.getUsuarioAuditoria(), perfil, TypeAccionAuditoria.BAJA.toString(), estadoAnterior, estadoDestino);
                 } else {
-                    generarAuditoria(literalFlujo, data.getCodigo(), data.getUsuarioAuditoria(), perfil, TypeAccionAuditoria.MODIFICACION.toString());
+                    generarAuditoria(literalFlujo, data.getCodigo(), data.getUsuarioAuditoria(), perfil, TypeAccionAuditoria.MODIFICACION.toString(), estadoAnterior, estadoDestino);
                 }
 
             } else {
                 if (estadoDestino != null && estadoDestino.equals(TypeProcedimientoEstado.CERRADO)) {
-                    crearAuditoria(procDestino, data, perfil, literalFlujo, TypeAccionAuditoria.BAJA.toString(), ruta, true);
+                    crearAuditoria(procDestino, data, perfil, literalFlujo, TypeAccionAuditoria.BAJA.toString(), ruta, true, estadoAnterior, estadoDestino);
                 } else {
-                    crearAuditoria(procDestino, data, perfil, literalFlujo, TypeAccionAuditoria.MODIFICACION.toString(), ruta, true);
+                    crearAuditoria(procDestino, data, perfil, literalFlujo, TypeAccionAuditoria.MODIFICACION.toString(), ruta, true, estadoAnterior, estadoDestino);
                 }
             }
 
@@ -1358,7 +1399,7 @@ public class ProcedimientoServiceFacadeBean implements ProcedimientoServiceFacad
             procedimientoRepository.deleteWF(data.getCodigo(), estadoDestino.getWorkflowSegunEstado().getValor());
         } else {
             // Cambio de estado en el mismo wf
-            generarAuditoria(literalFlujo, data.getCodigo(), data.getUsuarioAuditoria(), perfil, TypeAccionAuditoria.MODIFICACION.toString());
+            generarAuditoria(literalFlujo, data.getCodigo(), data.getUsuarioAuditoria(), perfil, TypeAccionAuditoria.MODIFICACION.toString(), estadoAnterior, estadoDestino);
         }
 
         // Segundo actualizamos el dato

@@ -459,7 +459,8 @@ public class ViewServicios extends AbstractController implements Serializable {
             if (codigoSer != null) {
                 registrarMensaje(codigoSer, "borrar");
             }
-            procedimientoService.deleteWF(idSerMod);
+            procedimientoService.deleteWF(idSerMod,
+                        FacesContext.getCurrentInstance().getExternalContext().getRemoteUser(), sessionBean.getPerfil());
             if (datoSeleccionado != null && codigoSer != null && codigoSer.equals(datoSeleccionado.getCodigo())) {
                 this.datoSeleccionado.setCodigoWFMod(null);
             }
@@ -538,7 +539,8 @@ public class ViewServicios extends AbstractController implements Serializable {
                 UtilJSF.addMessageContext(TypeNivelGravedad.INFO, getLiteral("msg.seleccioneElemento") + " Modificacion");
             } else {
                 registrarMensaje(datoSeleccionado.getCodigo(), "borrar");
-                procedimientoService.deleteWF(idProcMod);
+                procedimientoService.deleteWF(idProcMod,
+                        FacesContext.getCurrentInstance().getExternalContext().getRemoteUser(), sessionBean.getPerfil());
                 ServicioGridDTO proc = this.datoSeleccionado;
                 this.buscar();
                 this.seleccionarPorId(proc);

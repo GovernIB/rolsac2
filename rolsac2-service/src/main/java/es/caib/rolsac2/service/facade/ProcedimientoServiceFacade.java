@@ -71,6 +71,14 @@ public interface ProcedimientoServiceFacade {
      */
     void deleteWF(Long idWF) throws RecursoNoEncontradoException;
 
+    /**
+     * Borra el workflow y registra el descarte del borrador si permanece el dato definitivo.
+     * @param idWF identificador del workflow
+     * @param usuario usuario que realiza el borrado
+     * @param perfil perfil con el que realiza el borrado
+     */
+    void deleteWF(Long idWF, String usuario, TypePerfiles perfil) throws RecursoNoEncontradoException;
+
 
     void deleteProcedimientoCompleto(Long id);
 
