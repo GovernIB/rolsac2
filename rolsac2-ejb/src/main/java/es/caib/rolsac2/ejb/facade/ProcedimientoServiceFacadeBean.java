@@ -545,7 +545,6 @@ public class ProcedimientoServiceFacadeBean implements ProcedimientoServiceFacad
     @RolesAllowed({TypePerfiles.ADMINISTRADOR_CONTENIDOS_VALOR, TypePerfiles.ADMINISTRADOR_ENTIDAD_VALOR, TypePerfiles.SUPER_ADMINISTRADOR_VALOR, TypePerfiles.GESTOR_VALOR, TypePerfiles.INFORMADOR_VALOR})
     public Long generarModificacion(Long codigoWFPub, String usuario, TypePerfiles perfil, String ruta) {
         ProcedimientoBaseDTO procPublicado = getProcedimientoDTOByCodigoWF(codigoWFPub);
-        final TypeProcedimientoEstado estadoAnterior = procPublicado.getEstado();
         Literal urlPDU = procPublicado.getUrlPdu(); // Se guarda la URL PDU para el procedimiento publicado
         ProcedimientoBaseDTO procModificar = limpiar(procPublicado, ruta);
         procModificar.setEstado(TypeProcedimientoEstado.MODIFICACION);
@@ -554,9 +553,9 @@ public class ProcedimientoServiceFacadeBean implements ProcedimientoServiceFacad
         procModificar.setUrlPdu(urlPDU);
         Long codigoNuevo = this.create(procModificar, perfil, false, ruta);
         procModificar.setCodigoWF(codigoNuevo);
-        // Se registra la transición de estado sin comparar el resto de los campos.
+        // Se registra la creación del borrador, sin detalle de cambio de estado.
         generarAuditoria("auditoria.flujo.crearDesdePublicado", procModificar.getCodigo(), usuario, perfil,
-                TypeAccionAuditoria.MODIFICACION.toString(), estadoAnterior, procModificar.getEstado());
+                TypeAccionAuditoria.MODIFICACION.toString(), null, null);
         return procModificar.getCodigoWF();
     }
 
