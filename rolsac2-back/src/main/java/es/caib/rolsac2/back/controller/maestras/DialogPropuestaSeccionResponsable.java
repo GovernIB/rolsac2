@@ -4,6 +4,7 @@ import es.caib.rolsac2.back.controller.AbstractController;
 import es.caib.rolsac2.back.exception.NoAutorizadoException;
 import es.caib.rolsac2.back.model.DialogResult;
 import es.caib.rolsac2.back.utils.UtilJSF;
+import es.caib.rolsac2.service.facade.SeccionResponsableServiceFacade;
 import es.caib.rolsac2.service.model.Literal;
 import es.caib.rolsac2.service.model.SeccionResponsableDTO;
 import es.caib.rolsac2.service.model.Traduccion;
@@ -13,7 +14,10 @@ import es.caib.rolsac2.service.model.types.TypeEstadoSeccionResp;
 import es.caib.rolsac2.service.model.types.TypeModoAcceso;
 import es.caib.rolsac2.service.model.types.TypeNivelGravedad;
 import org.primefaces.event.SelectEvent;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
+import javax.ejb.EJB;
 import javax.faces.component.UIComponent;
 import javax.faces.view.ViewScoped;
 import javax.inject.Named;
@@ -29,6 +33,10 @@ public class DialogPropuestaSeccionResponsable
         extends AbstractController implements Serializable {
 
     private static final long serialVersionUID = 1L;
+    private static final Logger LOG = LoggerFactory.getLogger(DialogPropuestaSeccionResponsable.class);
+
+    @EJB
+    private SeccionResponsableServiceFacade seccionResponsableService;
 
     private SeccionResponsableDTO data;
     private UsuarioGridDTO usuarioSeleccionado;
@@ -213,6 +221,16 @@ public class DialogPropuestaSeccionResponsable
         }
         data.setUsuarios(idsUsuarios);
         data.setEstado(TypeEstadoSeccionResp.PENDIENTE);
+
+        // Guardar la propuesta ahora, sin depender del guardado del procedimiento/servicio.
+        try {
+            data.setCodigo(seccionResponsableService.crearPropuestaEnTransaccion(data));
+        } catch (RuntimeException e) {
+            LOG.error("Error guardando la propuesta de sección responsable", e);
+            UtilJSF.addMessageContext(TypeNivelGravedad.ERROR, getLiteral("error.intern"));
+            getContext().validationFailed();
+            return;
+        }
 
         DialogResult resultado = new DialogResult();
         resultado.setModoAcceso(TypeModoAcceso.ALTA);

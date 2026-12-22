@@ -2163,12 +2163,13 @@ public class DialogProcedimiento extends AbstractController implements Serializa
         SeccionResponsableDTO propuesta =
                 (SeccionResponsableDTO) resultado.getResult();
 
-        if (propuesta.getCodigo() != null || propuesta.getEstado() != TypeEstadoSeccionResp.PENDIENTE) {
-            LOG.error("La propuesta devuelta ya existe");
+        if (propuesta.getCodigo() == null || propuesta.getEstado() != TypeEstadoSeccionResp.PENDIENTE) {
+            LOG.error("El diálogo no devolvió una propuesta guardada y pendiente");
             UtilJSF.addMessageContext(TypeNivelGravedad.ERROR, getLiteral("error.intern"));
             return;
         }
 
+        // La sección ya existe; queda pendiente guardar únicamente su asociación.
         data.setPropuestaSeccionResponsable(propuesta);
     }
 

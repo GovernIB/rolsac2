@@ -286,16 +286,26 @@ public class ProcedimientoServiceFacadeBean implements ProcedimientoServiceFacad
         }
 
         if (propuesta != null) {
-            Long codigoPropuesta =
-                    seccionResponsableService.crearPropuestaEnTransaccion(propuesta);
-
-            JSeccionResponsable seccion =
-                    seccionResponsableRepository.findById(codigoPropuesta);
+            JSeccionResponsable seccion;
+            if (propuesta.getCodigo() == null) {
+                // Mantener la compatibilidad con propuestas sin persistir de otros clientes.
+                Long codigoPropuesta = seccionResponsableService.crearPropuestaEnTransaccion(propuesta);
+                seccion = seccionResponsableRepository.findById(codigoPropuesta);
+            } else {
+                // Ya se guardó desde el diálogo: asociar la existente, sin volver a crearla.
+                // Bloquearla para evitar que se deniegue o elimine durante la asociación.
+                seccion = seccionResponsableRepository.findByIdParaActualizar(propuesta.getCodigo());
+            }
 
             if (seccion == null) {
                 throw new RecursoNoEncontradoException();
             }
 
+            if (propuesta.getCodigo() != null) {
+                // Si la descripción o el estado cambió mientras el formulario estaba abierto,
+                // utilizar los datos actuales también en la auditoría.
+                dto.setPropuestaSeccionResponsable(seccionResponsableConverter.createDTO(seccion));
+            }
             jProcWF.setSeccionResponsable(seccion);
         } else {
             SeccionResponsableDTO seccionDTO = dto.getSeccionResponsable();

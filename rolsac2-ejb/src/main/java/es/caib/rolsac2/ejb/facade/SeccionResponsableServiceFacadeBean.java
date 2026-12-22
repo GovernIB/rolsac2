@@ -321,7 +321,8 @@ public class SeccionResponsableServiceFacadeBean implements SeccionResponsableSe
     }
 
     @Override
-    @TransactionAttribute(TransactionAttributeType.MANDATORY)
+    // Si se invoca desde el diálogo, inicia su propia transacción; si ya existe una, se une a ella.
+    @TransactionAttribute(TransactionAttributeType.REQUIRED)
     @RolesAllowed({TypePerfiles.ADMINISTRADOR_CONTENIDOS_VALOR, TypePerfiles.ADMINISTRADOR_ENTIDAD_VALOR, TypePerfiles.SUPER_ADMINISTRADOR_VALOR, TypePerfiles.GESTOR_VALOR, TypePerfiles.INFORMADOR_VALOR})
     public Long crearPropuestaEnTransaccion(SeccionResponsableDTO dto) {
         if (dto == null || dto.getCodigo() != null) {
