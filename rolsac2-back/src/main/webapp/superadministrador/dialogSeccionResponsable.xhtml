@@ -35,6 +35,18 @@
                  showDetail="true"
                  life="5000"/>
 
+        <h:outputStylesheet>
+            .bloque-validacion-literal label.ui-outputlabel {
+                color: #d32f2f !important;
+                font-weight: bold;
+            }
+            .bloque-validacion-literal input.ui-inputfield[id$=':descripcion:texto'] {
+                color: #d32f2f !important;
+                border: 1px solid #eed3d7 !important;
+                box-shadow: none !important;
+            }
+        </h:outputStylesheet>
+
         <p:panel>
             <div class="row">
                 <div class="ui-g-12 ui-md-3 ui-lg-2">
@@ -97,6 +109,10 @@
                     </p:selectOneMenu>
                 </div>
 
+            </div>
+
+            <h:panelGroup id="bloqueDescripcion" layout="block"
+                          styleClass="row #{dialogSeccionResponsable.checkValores and dialogSeccionResponsable.descripcionVacia ? 'bloque-validacion-literal' : ''}">
                 <div class="ui-g-12 ui-md-3 ui-lg-2">
                     <p:outputLabel for="descripcion"
                                    value="#{labels['dict.descripcion']}:"/>
@@ -111,10 +127,11 @@
                                          idiomasPermitidos="#{sessionBean.getIdiomasPermitidos()}"
                                          literal="#{dialogSeccionResponsable.data.descripcion}"
                                          nombreLiteral="#{labels['dict.descripcion']}"
+                                         updateOnBlur=":formDialog:bloqueDescripcion"
                                          maxlength="255"/>
 
                 </div>
-            </div>
+            </h:panelGroup>
 
             <p:separator rendered="#{!dialogSeccionResponsable.altaAceptada}"/>
 
@@ -183,10 +200,10 @@
             <p:commandButton value="#{labels['dict.no']}"
                              type="button"
                              onclick="PF('confirmarAceptar').hide()"/>
-            <p:commandButton value="#{labels['dict.si']}"
+            <p:commandButton id="btnAceptarPropuesta" value="#{labels['dict.si']}"
                              action="#{dialogSeccionResponsable.aceptarPropuesta}"
                              process="@form"
-                             update=":formDialog:messagesDialog"
+                             update=":formDialog:messagesDialog :formDialog:bloqueDescripcion"
                              oncomplete="PF('confirmarAceptar').hide()"/>
         </p:confirmDialog>
 
@@ -223,11 +240,11 @@
                          value="#{labels['dict.cerrar']}"
                          process="@this"/>
 
-        <p:commandButton action="#{dialogSeccionResponsable.guardar}"
+        <p:commandButton id="btnGuardar" action="#{dialogSeccionResponsable.guardar}"
                          value="#{labels['dict.guardar']}"
                          rendered="#{!dialogSeccionResponsable.modoConsulta}"
                          process="@form"
-                         update="messagesDialog"/>
+                         update="messagesDialog bloqueDescripcion"/>
     </ui:define>
 </ui:composition>
 </html>
