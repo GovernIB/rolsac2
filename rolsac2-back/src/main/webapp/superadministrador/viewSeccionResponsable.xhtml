@@ -28,7 +28,8 @@
                     <p:outputLabel for="filtroTexto"
                                    value="#{labels['dict.filtro']}:"/>
                     <p:inputText id="filtroTexto"
-                                 value="#{viewSeccionResponsable.filtro.texto}"/>
+                                 value="#{viewSeccionResponsable.filtro.texto}"
+                                 styleClass="ml-2"/>
 
                     <p:outputLabel for="filtroEstado"
                                    value="#{labels['dict.estado']}:"
@@ -47,6 +48,7 @@
 
                     <p:commandButton value="#{labels['dict.busqueda']}"
                                      icon="pi pi-search"
+                                     styleClass="ml-2"
                                      action="#{viewSeccionResponsable.buscar}"
                                      process="@form"
                                      update="messages tabla"/>
