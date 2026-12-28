@@ -3,6 +3,7 @@ package es.caib.rolsac2.back.controller.maestras;
 //import es.caib.rolsac2.api.externa.v1.model.Procedimientos;
 
 import es.caib.rolsac2.back.controller.AbstractController;
+import es.caib.rolsac2.back.controller.comun.EstadoModoConsulta;
 import es.caib.rolsac2.back.controller.comun.UtilsArbolTemas;
 import es.caib.rolsac2.back.model.DialogResult;
 import es.caib.rolsac2.back.model.RespuestaFlujo;
@@ -30,6 +31,7 @@ import javax.ejb.EJB;
 import javax.faces.application.FacesMessage;
 import javax.faces.context.FacesContext;
 import javax.faces.view.ViewScoped;
+import javax.inject.Inject;
 import javax.inject.Named;
 import java.io.Serializable;
 import java.util.*;
@@ -74,6 +76,9 @@ public class ViewProcedimientos extends AbstractController implements Serializab
     private List<TemaGridDTO> temasPadre;
     private List<TipoTramitacionDTO> listPlantillas;
     private List<PlatTramitElectronicaDTO> listPlataformas;
+
+    @Inject
+    private EstadoModoConsulta estadoModoConsulta;
 
     public LazyDataModel<ProcedimientoGridDTO> getLazyModel() {
         return lazyModel;
@@ -301,16 +306,22 @@ public class ViewProcedimientos extends AbstractController implements Serializab
             return;
         }
 
+        if (estadoModoConsulta.isEscrituraRestringida()) {
+            if (mostrarConsultar(datoSeleccionado)
+                    || mostrarEditar(datoSeleccionado)) {
+                consultarProcedimiento();
+            }
+            return;
+        }
+
         if (mostrarConsultar(datoSeleccionado) && mostrarEditar(datoSeleccionado)) {
             return;
-        } else {
-            if (mostrarConsultar(datoSeleccionado)) {
-                consultarProcedimiento();
-            } else if (mostrarEditar(datoSeleccionado)) {
-                editarProcedimiento();
-            } else {
-                return;
-            }
+        }
+
+        if (mostrarConsultar(datoSeleccionado)) {
+            consultarProcedimiento();
+        } else if (mostrarEditar(datoSeleccionado)) {
+            editarProcedimiento();
         }
     }
 
@@ -320,6 +331,9 @@ public class ViewProcedimientos extends AbstractController implements Serializab
         } else {
             ProcedimientoDTO proc = procedimientoService.findProcedimientoById((Long) codigo);
             TypeModoAcceso modo = BooleanUtils.isTrue((datoSeleccionado.getComun()) && (this.isGestor() || this.isInformador()) || ((datoSeleccionado.getEstado().equals("PV") || datoSeleccionado.getEstado().equals("PPV")) && this.isGestor())) ? TypeModoAcceso.CONSULTA : TypeModoAcceso.EDICION;
+            if (estadoModoConsulta.isEscrituraRestringida()) {
+                modo = TypeModoAcceso.CONSULTA;
+            }
             String estados = procedimientoService.getWorkflowEstados(this.datoSeleccionado.getCodigo());
             abrirVentana(modo, proc, estados);
 
@@ -398,6 +412,16 @@ public class ViewProcedimientos extends AbstractController implements Serializab
      * para no depender del estado interno de datoSeleccionado.
      */
     public void editarProcedimientoSinPreguntar(Long codigoProc, Long idProcMod, Long idProcPub, Boolean comun) {
+
+        if (estadoModoConsulta.isEscrituraRestringida()) {
+            limpiarPendiente();
+            UtilJSF.addMessageContext(
+                    TypeNivelGravedad.WARNING,
+                    getLiteral("modoConsulta.aviso")
+            );
+            return;
+        }
+
         if (codigoProc == null && idProcMod == null && idProcPub == null) {
             UtilJSF.addMessageContext(TypeNivelGravedad.INFO, getLiteral("dict.info"), getLiteral("msg.seleccioneElemento"));
             return;
@@ -487,6 +511,10 @@ public class ViewProcedimientos extends AbstractController implements Serializab
     }
 
     public void editarProcedimiento(ProcedimientoGridDTO procedimiento) {
+        if (estadoModoConsulta.isEscrituraRestringida()) {
+            consultarProcedimiento();
+            return;
+        }
         this.datoSeleccionado = procedimiento;
         editarProcedimiento();
     }

@@ -1,6 +1,7 @@
 package es.caib.rolsac2.back.controller.maestras;
 
 import es.caib.rolsac2.back.controller.AbstractController;
+import es.caib.rolsac2.back.controller.comun.EstadoModoConsulta;
 import es.caib.rolsac2.back.model.DialogResult;
 import es.caib.rolsac2.back.utils.UtilExport;
 import es.caib.rolsac2.back.utils.UtilJSF;
@@ -23,6 +24,7 @@ import org.slf4j.LoggerFactory;
 
 import javax.ejb.EJB;
 import javax.faces.view.ViewScoped;
+import javax.inject.Inject;
 import javax.inject.Named;
 import java.io.Serializable;
 import java.util.*;
@@ -49,6 +51,9 @@ public class ViewUnidadAdministrativa extends AbstractController implements Seri
      * Cuando se exporta los datos
      **/
     private ExportarDatos exportarDatos;
+
+    @Inject
+    private EstadoModoConsulta estadoModoConsulta;
 
     public LazyDataModel<UnidadAdministrativaGridDTO> getLazyModel() {
         return lazyModel;
@@ -155,6 +160,10 @@ public class ViewUnidadAdministrativa extends AbstractController implements Seri
     }
 
     public void editarUnidadAdministrativa() {
+        if (estadoModoConsulta.isEscrituraRestringida()) {
+            consultarUnidadAdministrativa();
+            return;
+        }
         if (datoSeleccionado == null) {
             UtilJSF.addMessageContext(TypeNivelGravedad.INFO, getLiteral("msg.seleccioneElemento"));
         } else {
@@ -181,10 +190,10 @@ public class ViewUnidadAdministrativa extends AbstractController implements Seri
     }
 
     public void dobleClickUa() {
-        if (isInformador()) {
-            this.consultarUnidadAdministrativa();
+        if (isInformador() || estadoModoConsulta.isEscrituraRestringida()) {
+            consultarUnidadAdministrativa();
         } else {
-            this.editarUnidadAdministrativa();
+            editarUnidadAdministrativa();
         }
     }
 

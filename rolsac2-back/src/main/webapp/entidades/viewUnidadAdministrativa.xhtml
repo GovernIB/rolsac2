@@ -211,21 +211,21 @@
                                 <p:commandButton value="#{labels['dict.nuevo']}" icon="pi pi-file-o" iconPos="top" styleClass="mr-2"
                                                  actionListener="#{viewUnidadAdministrativa.nuevaUnidadAdministrativa}"
                                                  process="@this" rendered="#{!viewUnidadAdministrativa.isAdmContenidos() and !viewUnidadAdministrativa.isModoConsulta()}" pt:aria-label="#{labels['dict.nuevo']}"
-                                                  >
+                                                 disabled="#{estadoModoConsulta.escrituraRestringida}">
                                     <p:ajax event="dialogReturn" listener="#{viewUnidadAdministrativa.returnDialogo}"
                                             update="messages dataTable"/>
                                 </p:commandButton>
                                 <p:commandButton id="btnEditar" value="#{labels['dict.editar']}" icon="pi pi-pencil" iconPos="top" styleClass="mr-2"
                                                  actionListener="#{viewUnidadAdministrativa.editarUnidadAdministrativa}"
                                                  process="@form" update="messages"  rendered="#{!viewUnidadAdministrativa.isModoConsulta()}"
-                                                 disabled="#{viewUnidadAdministrativa.datoSeleccionado == null}" pt:aria-label="#{labels['dict.editar']}">
+                                                 disabled="#{viewUnidadAdministrativa.datoSeleccionado == null || estadoModoConsulta.escrituraRestringida}" pt:aria-label="#{labels['dict.editar']}">
                                     <p:ajax event="dialogReturn" listener="#{viewUnidadAdministrativa.returnDialogo}"
                                             update="messages dataTable"/>
                                 </p:commandButton>
                                 <p:commandButton id="btnConsultar" value="#{labels['dict.consultar']}" icon="pi pi-eye" iconPos="top" styleClass="mr-2"
                                                  actionListener="#{viewUnidadAdministrativa.consultarUnidadAdministrativa()}"
                                                  process="@form" update="messages" onstart="PF('blocker').show();"
-                                                 oncomplete="PF('blocker').hide()" rendered="#{viewUnidadAdministrativa.isModoConsulta()}" pt:aria-label="#{labels['dict.consultar']}">
+                                                 oncomplete="PF('blocker').hide()" rendered="#{viewUnidadAdministrativa.isModoConsulta() || estadoModoConsulta.escrituraRestringida}" pt:aria-label="#{labels['dict.consultar']}">
                                     <p:ajax event="dialogReturn" listener="#{viewUnidadAdministrativa.returnDialogo}"
                                             update="messages dataTable"/>
                                 </p:commandButton>
@@ -233,14 +233,14 @@
                                                  action="#{viewUnidadAdministrativa.borrarUnidadAdministrativa}"
                                                  process="@form" update="messages dataTable"
                                                  rendered="#{!viewUnidadAdministrativa.isAdmContenidos()}"
-                                                 disabled="#{viewUnidadAdministrativa.datoSeleccionado == null}" pt:aria-label="#{labels['dict.borrar']}">
+                                                 disabled="#{viewUnidadAdministrativa.datoSeleccionado == null || estadoModoConsulta.escrituraRestringida}" pt:aria-label="#{labels['dict.borrar']}">
                                     <p:confirm message="#{labels['msg.eliminarRegistro']}"/>
                                 </p:commandButton>
                                 <p:commandButton id="btnEvolucionar" value="#{labels['dict.evolucionar']}" icon="pi pi-directions" iconPos="top"
                                                  actionListener="#{viewUnidadAdministrativa.evolucionarUnidadAdministrativa}" styleClass="mr-2"
                                                  process="@form" update="messages"
                                                  rendered="#{!viewUnidadAdministrativa.isAdmContenidos()}"
-                                                 disabled="#{viewUnidadAdministrativa.datoSeleccionado == null}" pt:aria-label="#{labels['dict.evolucionar']}">
+                                                 disabled="#{viewUnidadAdministrativa.datoSeleccionado == null || estadoModoConsulta.escrituraRestringida}" pt:aria-label="#{labels['dict.evolucionar']}">
                                 <p:ajax event="dialogReturn" listener="#{viewUnidadAdministrativa.returnDialogo}"
                                             update="messages dataTable"/>
                                 </p:commandButton>

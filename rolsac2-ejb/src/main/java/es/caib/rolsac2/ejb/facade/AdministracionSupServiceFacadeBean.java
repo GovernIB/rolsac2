@@ -11,6 +11,7 @@ import es.caib.rolsac2.persistence.repository.*;
 import es.caib.rolsac2.service.exception.DatoDuplicadoException;
 import es.caib.rolsac2.service.exception.RecursoNoEncontradoException;
 import es.caib.rolsac2.service.facade.AdministracionSupServiceFacade;
+import es.caib.rolsac2.service.facade.ModoConsultaServiceFacade;
 import es.caib.rolsac2.service.facade.SystemServiceFacade;
 import es.caib.rolsac2.service.model.*;
 import es.caib.rolsac2.service.model.filtro.ConfiguracionGlobalFiltro;
@@ -161,7 +162,7 @@ public class AdministracionSupServiceFacadeBean implements AdministracionSupServ
             entidadConverter.mergeEntity(jEntidad, dto);
             jEntidad.setLogo2(null);
         }
-        
+
         if (dto.getCssPersonalizado() != null) {
             ficheroExternoRepository.persistFicheroExterno(dto.getCssPersonalizado().getCodigo(), dto.getCodigo(), systemServiceBean.obtenerPropiedadConfiguracion(TypePropiedadConfiguracion.PATH_FICHEROS_EXTERNOS));
             entidadConverter.mergeEntity(jEntidad, dto);
@@ -255,6 +256,14 @@ public class AdministracionSupServiceFacadeBean implements AdministracionSupServ
     @RolesAllowed({TypePerfiles.ADMINISTRADOR_CONTENIDOS_VALOR, TypePerfiles.ADMINISTRADOR_ENTIDAD_VALOR, TypePerfiles.SUPER_ADMINISTRADOR_VALOR, TypePerfiles.GESTOR_VALOR, TypePerfiles.INFORMADOR_VALOR})
     public void updateConfGlobal(ConfiguracionGlobalDTO dto) throws RecursoNoEncontradoException {
         JConfiguracionGlobal jConfiguracionGlobal = configuracionGlobalRepository.getReference(dto.getCodigo());
+
+        if (ModoConsultaServiceFacade.PROPIEDAD_MODO_CONSULTA
+                .equals(jConfiguracionGlobal.getPropiedad())
+                || ModoConsultaServiceFacade.PROPIEDAD_MODO_CONSULTA
+                .equals(dto.getPropiedad())) {
+            throw new IllegalArgumentException("La propiedad de modo consulta solo puede modificarse desde su servicio especifico"
+            );
+        }
         configuracionGlobalConverter.mergeEntity(jConfiguracionGlobal, dto);
     }
 

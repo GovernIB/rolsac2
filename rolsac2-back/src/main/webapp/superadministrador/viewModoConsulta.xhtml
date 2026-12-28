@@ -1,0 +1,101 @@
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:p="http://primefaces.org/ui"
+      xmlns:pt="http://xmlns.jcp.org/jsf/passthrough">
+
+<ui:composition template="/WEB-INF/templates/layout.xhtml">
+
+    <ui:define name="metadata">
+        <f:metadata>
+            <f:viewAction action="#{viewModoConsulta.load}"/>
+        </f:metadata>
+    </ui:define>
+
+    <ui:define name="pageTitle">
+        <h:outputText value="#{labels['viewModoConsulta.titulo']}"/>
+    </ui:define>
+
+    <ui:define name="content">
+        <h:form id="formModoConsulta">
+
+            <p:panel id="panelModoConsulta"
+                     header="#{labels['viewModoConsulta.titulo']}">
+
+                <p>
+                    <h:outputText value="#{labels['viewModoConsulta.descripcion']}"/>
+                </p>
+
+                <p>
+                    <h:outputText value="#{labels['viewModoConsulta.estado']}"/>
+                    <h:outputText value=" "/>
+                    <strong>
+                        <h:outputText
+                                value="#{viewModoConsulta.activo
+                                ? labels['viewModoConsulta.activo']
+                                : labels['viewModoConsulta.inactivo']}"/>
+                    </strong>
+                </p>
+
+                <div class="mb-3">
+                    <p:outputLabel for="mensajeAlerta"
+                                   value="#{labels['viewModoConsulta.mensajeAlerta']}"/>
+
+                    <p:inputTextarea id="mensajeAlerta"
+                                     value="#{viewModoConsulta.mensajeAlerta}"
+                                     rows="4"
+                                     maxlength="1000"
+                                     required="true"
+                                     requiredMessage="#{labels['viewModoConsulta.mensajeObligatorio']}"
+                                     styleClass="w-100"/>
+                </div>
+
+                <p:commandButton
+                        id="activar"
+                        value="#{labels['viewModoConsulta.activar']}"
+                        icon="pi pi-lock"
+                        rendered="#{not viewModoConsulta.activo}"
+                        action="#{viewModoConsulta.establecerActivo(true)}"
+                        process="@this mensajeAlerta"
+                        update="panelModoConsulta :messages"
+                        pt:aria-label="#{labels['viewModoConsulta.activar']}">
+
+                    <p:confirm
+                            header="#{labels['viewModoConsulta.confirmacion']}"
+                            message="#{labels['viewModoConsulta.confirmarActivar']}"/>
+                </p:commandButton>
+
+                <p:commandButton
+                        id="desactivar"
+                        value="#{labels['viewModoConsulta.desactivar']}"
+                        icon="pi pi-lock-open"
+                        rendered="#{viewModoConsulta.activo}"
+                        action="#{viewModoConsulta.establecerActivo(false)}"
+                        process="@this mensajeAlerta"
+                        update="panelModoConsulta :messages"
+                        pt:aria-label="#{labels['viewModoConsulta.desactivar']}">
+
+                    <p:confirm
+                            header="#{labels['viewModoConsulta.confirmacion']}"
+                            message="#{labels['viewModoConsulta.confirmarDesactivar']}"/>
+                </p:commandButton>
+
+                <p:commandButton
+                        id="actualizar"
+                        value="#{labels['viewModoConsulta.actualizar']}"
+                        icon="pi pi-refresh"
+                        action="#{viewModoConsulta.actualizarEstado}"
+                        process="@this"
+                        resetValues="true"
+                        update="panelModoConsulta :messages"
+                        styleClass="ml-2"
+                        pt:aria-label="#{labels['viewModoConsulta.actualizar']}"/>
+
+            </p:panel>
+
+        </h:form>
+    </ui:define>
+
+</ui:composition>
+</html>

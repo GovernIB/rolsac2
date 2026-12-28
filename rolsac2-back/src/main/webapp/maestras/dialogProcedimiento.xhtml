@@ -62,6 +62,21 @@
         </p:commandButton>
     </ui:define>
     <ui:define name="contentDialog">
+        <p:poll interval="30"
+                process="@this"
+                update=":formDialog:avisoModoConsulta
+                :formDialog:accionesGuardar
+                :formDialog:accionFlujo"
+                global="false"/>
+        <h:panelGroup id="avisoModoConsulta" layout="block">
+            <h:panelGroup rendered="#{estadoModoConsulta.escrituraRestringida}"
+                          layout="block"
+                          styleClass="alert alert-warning"
+                          pt:role="alert">
+                <h:outputText value="#{labels['modoConsulta.aviso']}"/>
+            </h:panelGroup>
+        </h:panelGroup>
+
         <p:growl id="messagesDialog"
                  globalOnly="false"
                  showDetail="false"
@@ -170,7 +185,7 @@
                             <p>
                                 <p:datePicker showIcon="#{dialogProcedimiento.isModoConsulta() ? 'false' : 'true'}"  id="txtFechaPublicacion" styleClass="fecha"
                                               locale="#{sessionBean.lang}"
-                                              readonly="#{dialogProcedimiento.isModoConsulta()}"
+                                              readonly="#{dialogProcedimiento.isModoConsulta() or estadoModoConsulta.escrituraRestringida}"
                                               value="#{dialogProcedimiento.data.fechaPublicacion}" pattern="dd/MM/yyyy HH:mm"
                                               requiredMessage="#{labels['dict.obligatorio.fechaPublicacion']}"
                                               required="#{empty param['formDialog:closeButton']}"
@@ -185,7 +200,7 @@
                                            styleClass="mb-1 pt-0 negrita" pt:aria-label="#{labels['dialogProcedimiento.fecha.caducidad']}:"/>
                             <p>
                                 <p:datePicker showIcon="#{dialogProcedimiento.isModoConsulta() ? 'false' : 'true'}"  id="txtFechaCaducidad" styleClass="fecha"
-                                              locale="#{sessionBean.lang}" readonly="#{dialogProcedimiento.isModoConsulta()}"
+                                              locale="#{sessionBean.lang}" readonly="#{dialogProcedimiento.isModoConsulta() or estadoModoConsulta.escrituraRestringida}"
                                               value="#{dialogProcedimiento.data.fechaCaducidad}" pattern="dd/MM/yyyy HH:mm"
                                               showTime="true" showOn="button" widgetVar="fechaCaducidadWidget"/>
                             </p>
@@ -211,7 +226,7 @@
 
                             <div class="form-group col-md-3" >
                                 <p:selectBooleanCheckbox id="integrarPdu" value="#{dialogProcedimiento.data.integrarPdu}" styleClass="ml-2 negrita"
-                                                         disabled="#{dialogProcedimiento.isModoConsulta()}"
+                                                         disabled="#{dialogProcedimiento.isModoConsulta() or estadoModoConsulta.escrituraRestringida}"
                                                          itemLabel="#{labels['dialogProcedimiento.pdu.integrar']}" >
                                     <p:ajax update="panelCategoriasPDU" process="@this"/>
                                 </p:selectBooleanCheckbox>
@@ -234,7 +249,7 @@
                             <p>
                                 <my:literalAreaComponent id="txtNombre"
                                                          value="#{dialogProcedimiento.data.nombreProcedimientoWorkFlow}"
-                                                         soloLecture="#{dialogProcedimiento.isModoConsulta()}"
+                                                         soloLecture="#{dialogProcedimiento.isModoConsulta() or estadoModoConsulta.escrituraRestringida}"
                                                          required="#{empty param['formDialog:closeButton']}"
                                                          idiomasObligatorios="#{sessionBean.getIdiomasObligatorios()}"
                                                          idiomasPermitidos="#{sessionBean.getIdiomasPermitidos()}"
@@ -256,7 +271,7 @@
                             <p>
                                 <my:literalAreaComponent id="txtObjeto"
                                                          value="#{dialogProcedimiento.data.objeto}"
-                                                         soloLecture="#{dialogProcedimiento.isModoConsulta()}"
+                                                         soloLecture="#{dialogProcedimiento.isModoConsulta() or estadoModoConsulta.escrituraRestringida}"
                                                          required="#{empty param['formDialog:closeButton']}"
                                                          idiomasObligatorios="#{sessionBean.getIdiomasObligatorios()}"
                                                          idiomasPermitidos="#{sessionBean.getIdiomasPermitidos()}"
@@ -279,7 +294,7 @@
                             <p>
                                 <my:literalAreaComponent id="txtDestinatarios" styleClass="w95"
                                                          value="#{dialogProcedimiento.data.destinatarios}"
-                                                         soloLecture="#{dialogProcedimiento.isModoConsulta()}"
+                                                         soloLecture="#{dialogProcedimiento.isModoConsulta() || estadoModoConsulta.escrituraRestringida}"
                                                          required="#{empty param['formDialog:closeButton']}"
                                                          idiomasObligatorios="#{sessionBean.getIdiomasObligatorios()}"
                                                          idiomasPermitidos="#{sessionBean.getIdiomasPermitidos()}"
@@ -301,7 +316,7 @@
                             <p:selectOneMenu id="txtFormaIni" value="#{dialogProcedimiento.data.iniciacion}"
                                              styleClass="w95" required="#{empty param['formDialog:closeButton']}"
                                              autoWidth="false"
-                                             disabled="#{dialogProcedimiento.isModoConsulta()}"
+                                             disabled="#{dialogProcedimiento.isModoConsulta() || estadoModoConsulta.escrituraRestringida}"
                                              requiredMessage="#{labels['dict.obligatorio.tipoFormaInicio']}"
                                              converter="#{tipoFormaInicioConverter}">
                                 <f:selectItem itemLabel="#{labels['dialogProcedimiento.selecciona']}" itemValue="#{null}"/>
@@ -319,7 +334,7 @@
                             <p>
                                 <my:literalAreaComponent id="txtTerminios" styleClass="w95"
                                                          value="#{dialogProcedimiento.data.terminoResolucion}"
-                                                         soloLecture="#{dialogProcedimiento.isModoConsulta()}"
+                                                         soloLecture="#{dialogProcedimiento.isModoConsulta() || estadoModoConsulta.escrituraRestringida}"
                                                          required="#{empty param['formDialog:closeButton']}"
                                                          idiomasObligatorios="#{sessionBean.getIdiomasObligatorios()}"
                                                          idiomasPermitidos="#{sessionBean.getIdiomasPermitidos()}"
@@ -343,7 +358,7 @@
                                              styleClass="w95" required="#{empty param['formDialog:closeButton']}"
                                              autoWidth="false"
                                              requiredMessage="#{labels['dict.obligatorio.silencioAdm']}"
-                                             disabled="#{dialogProcedimiento.isModoConsulta()}"
+                                             disabled="#{dialogProcedimiento.isModoConsulta() || estadoModoConsulta.escrituraRestringida}"
                                              converter="#{tipoSilencioAdministrativoConverter}">
                                 <f:selectItem itemLabel="#{labels['dialogProcedimiento.selecciona']}" itemValue="#{null}"/>
                                 <f:selectItems value="#{dialogProcedimiento.listTipoSilencio}" var="tipoSilencio"
@@ -360,7 +375,7 @@
                                              styleClass="w95" required="#{empty param['formDialog:closeButton']}"
                                              autoWidth="false"
                                              requiredMessage="#{labels['dict.obligatorio.tipoVia']}"
-                                             disabled="#{dialogProcedimiento.isModoConsulta()}"
+                                             disabled="#{dialogProcedimiento.isModoConsulta() || estadoModoConsulta.escrituraRestringida}"
                                              converter="#{tipoViaConverter}">
                                 <f:selectItem itemLabel="#{labels['dialogProcedimiento.selecciona']}" itemValue="#{null}"/>
                                 <f:selectItems value="#{dialogProcedimiento.listTipoVia}" var="tipoVia"
@@ -381,7 +396,7 @@
                                              styleClass="w95" autoWidth="false"
                                              required="#{empty param['formDialog:closeButton']}"
                                              requiredMessage="#{labels['dict.obligatorio.habilitadoApoderado']}"
-                                             disabled="#{dialogProcedimiento.isModoConsulta()}"
+                                             disabled="#{dialogProcedimiento.isModoConsulta() || estadoModoConsulta.escrituraRestringida}"
                             >
                                 <f:selectItem itemLabel="#{labels['dialogProcedimiento.selecciona']}" itemValue="#{null}"/>
                                 <f:selectItem itemLabel="#{labels['dict.si']}" itemValue="true"/>
@@ -401,7 +416,7 @@
                                              styleClass="w95" autoWidth="false"
                                              required="#{empty param['formDialog:closeButton']}"
                                              requiredMessage="#{labels['dict.obligatorio.habilitadoFuncionario']}"
-                                             disabled="#{dialogProcedimiento.isModoConsulta() || dialogProcedimiento.isGestor()}"
+                                             disabled="#{dialogProcedimiento.isModoConsulta() || dialogProcedimiento.isGestor() || estadoModoConsulta.escrituraRestringida }"
                             >
                                 <f:selectItem itemLabel="#{labels['dialogProcedimiento.selecciona']}" itemValue="#{null}"/>
                                 <f:selectItem itemLabel="#{labels['dict.si']}" itemValue="S"/>
@@ -418,7 +433,7 @@
                             <p>
                                 <my:literalAreaComponent id="txtObservaciones" styleClass="w95"
                                                          value="#{dialogProcedimiento.data.observaciones}"
-                                                         soloLecture="#{dialogProcedimiento.isModoConsulta()}"
+                                                         soloLecture="#{dialogProcedimiento.isModoConsulta() || estadoModoConsulta.escrituraRestringida}"
                                                          idiomasObligatorios="#{sessionBean.getIdiomasObligatorios()}"
                                                          idiomasPermitidos="#{sessionBean.getIdiomasPermitidos()}"
                                                          idioma="#{dialogProcedimiento.idioma}"
@@ -436,7 +451,7 @@
                                            for="txtKeywords" pt:aria-label="#{labels['dialogProcedimiento.keywords']}:"/>
                             <my:literalComponent id="txtKeywords" styleClass="w95"
                                                  value="#{dialogProcedimiento.data.keywords}"
-                                                 soloLecture="#{dialogProcedimiento.isModoConsulta()}"
+                                                 soloLecture="#{dialogProcedimiento.isModoConsulta() || estadoModoConsulta.escrituraRestringida}"
                                                  idiomasObligatorios="#{sessionBean.getIdiomasObligatorios()}"
                                                  idiomasPermitidos="#{sessionBean.getIdiomasPermitidos()}"
                                                  idioma="#{dialogProcedimiento.idioma}"
@@ -480,7 +495,7 @@
                                                     style="position:relative;"
                                                     process="@this"
                                                     rendered="#{!dialogProcedimiento.data.esComun()}"
-                                                    disabled="#{dialogProcedimiento.isModoConsulta()}"
+                                                    disabled="#{dialogProcedimiento.isModoConsulta() || estadoModoConsulta.escrituraRestringida}"
                                                     id="btnAbrirUA" pt:aria-label="#{labels['dialogProcedimiento.organoCompetente']}"
                                             >
                                                 <p:ajax event="dialogReturn"
@@ -538,7 +553,7 @@
                                              style="position:relative"
                                              process="@this"
                                              rendered="#{!dialogProcedimiento.data.esComun()}"
-                                             disabled="#{dialogProcedimiento.isModoConsulta()}"
+                                             disabled="#{dialogProcedimiento.isModoConsulta() || estadoModoConsulta.escrituraRestringida}"
                                              id="btnAbrirUAInstr" pt:aria-label="#{labels['dialogProcedimiento.organoInstructor']}"
                                      >
                                             <p:ajax event="dialogReturn"
@@ -681,7 +696,7 @@
                                                for="txtNombreResp" pt:aria-label="#{labels['dialogProcedimiento.nombreResponsable']}:"/>
                                 <p>
                                     <p:inputText id="txtNombreResp" value="#{dialogProcedimiento.data.responsable}"
-                                                 readonly="#{dialogProcedimiento.isModoConsulta()}"
+                                                 readonly="#{dialogProcedimiento.isModoConsulta() || estadoModoConsulta.escrituraRestringida}"
                                                  required="#{empty param['formDialog:closeButton']}"
                                                  requiredMessage="#{labels['dict.obligatorio.responsable']}"
                                                  maxlength="255" styleClass="w95">
@@ -699,7 +714,7 @@
                                          validatorMessage="#{labels['dict.emailNoValido']}"
                                          update="messagesDialog"
                                          maxlength="100"
-                                         readonly="#{dialogProcedimiento.isModoConsulta()}" styleClass="w90">
+                                         readonly="#{dialogProcedimiento.isModoConsulta() || estadoModoConsulta.escrituraRestringida}" styleClass="w90">
                                 <f:validateRegex
                                         pattern="[\w\.-]*[a-zA-Z0-9_]@[\w\.-]*[a-zA-Z0-9]\.[a-zA-Z][a-zA-Z\.]*[a-zA-Z]"
                                 />
@@ -715,7 +730,7 @@
                                              maxlength="100"
                                              requiredMessage="#{labels['dict.obligatorio.incidenciasEmail']}"
                                              required="#{empty param['formDialog:closeButton']}"
-                                             readonly="#{dialogProcedimiento.isModoConsulta()}" styleClass="w96">
+                                             readonly="#{dialogProcedimiento.isModoConsulta() || estadoModoConsulta.escrituraRestringida}" styleClass="w96">
                                     <f:validateRegex
                                             pattern="[\w\.-]*[a-zA-Z0-9_]@[\w\.-]*[a-zA-Z0-9]\.[a-zA-Z][a-zA-Z\.]*[a-zA-Z]"
                                     />
@@ -739,7 +754,7 @@
                             </p>
                             <my:literalComponent id="txtRespTrat"
                                                  literal="#{dialogProcedimiento.lopdResponsable}"
-                                                 soloLecture="#{dialogProcedimiento.isModoConsulta()}"
+                                                 soloLecture="#{dialogProcedimiento.isModoConsulta() || estadoModoConsulta.escrituraRestringida}"
                                                  rendered="#{!dialogProcedimiento.data.esComun()}"
                                                  idioma="#{dialogProcedimiento.idioma}"
                                                  idiomasObligatorios="#{sessionBean.getIdiomasObligatorios()}"
@@ -780,7 +795,7 @@
                             <p:selectOneMenu id="txtLegitimacion"
                                              value="#{dialogProcedimiento.data.datosPersonalesLegitimacion}"
                                              styleClass="w95" autoWidth="false"
-                                             disabled="#{dialogProcedimiento.isModoConsulta()}"
+                                             disabled="#{dialogProcedimiento.isModoConsulta() || estadoModoConsulta.escrituraRestringida}"
                                              converter="#{tipoLegitimacionConverter}">
                                 <f:selectItem itemLabel="#{labels['dialogProcedimiento.selecciona']}" itemValue="#{null}"/>
                                 <f:selectItems value="#{dialogProcedimiento.listTipoLegitimacion}" var="tipoLegitimacion"
@@ -795,7 +810,7 @@
                                            for="txtLopdDestinatario" pt:aria-label="#{labels['dialogProcedimiento.destinatario']}:"/>
                             <my:literalAreaComponent id="txtLopdDestinatario" styleClass="w95"
                                                      literal="#{dialogProcedimiento.data.lopdDestinatario}"
-                                                     soloLecture="#{dialogProcedimiento.isModoConsulta()}"
+                                                     soloLecture="#{dialogProcedimiento.isModoConsulta() || estadoModoConsulta.escrituraRestringida}"
                                                      idioma="#{dialogProcedimiento.idioma}"
                                                      idiomasObligatorios="#{sessionBean.getIdiomasObligatorios()}"
                                                      idiomasPermitidos="#{sessionBean.getIdiomasPermitidos()}"
@@ -850,14 +865,14 @@
                         </p:dataTable>
                     <f:facet name="acciones">
                         <p:commandButton title="#{labels['dict.nuevo']}" icon="pi pi-plus" styleClass="text-success"
-                                         disabled="#{dialogProcedimiento.isModoConsulta()}" process="@this"
+                                         disabled="#{dialogProcedimiento.isModoConsulta() || estadoModoConsulta.escrituraRestringida}" process="@this"
                                          actionListener="#{dialogProcedimiento.nuevoPubObjEnt()}" pt:aria-label="#{labels['dict.nuevo']}">
                             <p:ajax event="dialogReturn" listener="#{dialogProcedimiento.returnDialogPubObjEnt}"
                                     process="@this"
                                     update=":formDialog:moduloPublico"/>
                         </p:commandButton>
                         <p:commandButton title="#{labels['dict.eliminar']}" icon="pi pi-minus" styleClass="text-danger"
-                                         disabled="#{dialogProcedimiento.isModoConsulta()}"
+                                         disabled="#{dialogProcedimiento.isModoConsulta() || estadoModoConsulta.escrituraRestringida}"
                                          action="#{dialogProcedimiento.borrarPubObjEnt}"
                                          process="@this" update=":formDialog:messagesDialog :formDialog:moduloPublico" pt:aria-label="#{labels['dict.eliminar']}"/>
                     </f:facet>
@@ -871,7 +886,7 @@
                                          styleClass="w100"
                                          autoWidth="false"
                                          pt:aria-label="#{labels['dialogProcedimiento.tipoProcedimiento']}"
-                                         disabled="#{dialogProcedimiento.isModoConsulta()}"
+                                         disabled="#{dialogProcedimiento.isModoConsulta() || estadoModoConsulta.escrituraRestringida}"
                                          converter="#{tipoProcedimientoConverter}">
                             <f:selectItem itemLabel="#{labels['dialogProcedimiento.selecciona']}" itemValue="#{null}"/>
                             <f:selectItems value="#{dialogProcedimiento.listTipoProcedimiento}" var="tipoProcedimiento"
@@ -949,14 +964,14 @@
                         </p:dataTable>
                     <f:facet name="acciones">
                         <p:commandButton title="#{labels['dict.nuevo']}" icon="pi pi-plus" styleClass="text-success"
-                                         disabled="#{dialogProcedimiento.isModoConsulta()}" process="@this"
+                                         disabled="#{dialogProcedimiento.isModoConsulta() || estadoModoConsulta.escrituraRestringida}" process="@this"
                                          actionListener="#{dialogProcedimiento.nuevaNormativa()}" pt:aria-label="#{labels['dict.nuevo']}">
                             <p:ajax event="dialogReturn" listener="#{dialogProcedimiento.returnDialogNormativa}"
                                     process="@this"
                                     update=":formDialog:moduloNormativas"/>
                         </p:commandButton>
                         <p:commandButton title="#{labels['dict.eliminar']}" icon="pi pi-minus" styleClass="text-danger"
-                                         disabled="#{dialogProcedimiento.isModoConsulta()}"
+                                         disabled="#{dialogProcedimiento.isModoConsulta() || estadoModoConsulta.escrituraRestringida}"
                                          action="#{dialogProcedimiento.borrarNormativa}"
                                          process="@this" update=":formDialog:messagesDialog :formDialog:moduloNormativas" pt:aria-label="#{labels['dict.eliminar']}"/>
                         <p:commandButton id="btnConsultarNormativa" title="#{labels['dict.consultar']}" icon="pi pi-eye"
@@ -964,11 +979,11 @@
                                          process="@this" update="dataNormativaProcedimiento :formDialog:messagesDialog" pt:aria-label="#{labels['dict.consultar']}"/>
                         <p:commandButton id="btnSubirNormativa" title="#{labels['dict.subir']}" icon="pi pi-arrow-circle-up"
                                          action="#{dialogProcedimiento.subirNormativa}"
-                                         disabled="#{dialogProcedimiento.isModoConsulta()}"
+                                         disabled="#{dialogProcedimiento.isModoConsulta() || estadoModoConsulta.escrituraRestringida}"
                                          process="@this" update=":formDialog:messagesDialog :formDialog:moduloNormativas" pt:aria-label="#{labels['dict.subir']}"/>
                         <p:commandButton id="btnBajarNormativa" title="#{labels['dict.bajar']}"
                                          icon="pi pi-arrow-circle-down"
-                                         disabled="#{dialogProcedimiento.isModoConsulta()}"
+                                         disabled="#{dialogProcedimiento.isModoConsulta() || estadoModoConsulta.escrituraRestringida}"
                                          action="#{dialogProcedimiento.bajarNormativa}"
                                          process="@this" update=":formDialog:messagesDialog :formDialog:moduloNormativas" pt:aria-label="#{labels['dict.bajar']}"/>
                     </f:facet>
@@ -999,14 +1014,14 @@
                             </p:dataTable>
                         <f:facet name="acciones">
                             <p:commandButton title="#{labels['dict.nuevo']}" icon="pi pi-plus" styleClass="text-success"
-                                             disabled="#{dialogProcedimiento.isModoConsulta()}" process="@this"
+                                             disabled="#{dialogProcedimiento.isModoConsulta() || estadoModoConsulta.escrituraRestringida}" process="@this"
                                              actionListener="#{dialogProcedimiento.nuevaCategoriaPDU()}" pt:aria-label="#{labels['dict.nuevo']}">
                                 <p:ajax event="dialogReturn" listener="#{dialogProcedimiento.returnDialogCategoriaPDU}"
                                         process="@this"
                                         update=":formDialog:moduloCategoriasPDU"/>
                             </p:commandButton>
                             <p:commandButton title="#{labels['dict.eliminar']}" icon="pi pi-minus" styleClass="text-danger"
-                                             disabled="#{dialogProcedimiento.isModoConsulta()}"
+                                             disabled="#{dialogProcedimiento.isModoConsulta() || estadoModoConsulta.escrituraRestringida}"
                                              action="#{dialogProcedimiento.borrarCategoriaPDU}"
                                              process="@this" update=":formDialog:messagesDialog :formDialog:moduloCategoriasPDU" pt:aria-label="#{labels['dict.eliminar']}"/>
                             <p:commandButton id="btnConsultarCategoriaPDU" title="#{labels['dict.consultar']}" icon="pi pi-eye"
@@ -1045,14 +1060,14 @@
                         </p:dataTable>
                     <f:facet name="acciones">
                         <p:commandButton title="#{labels['dict.nuevo']}" icon="pi pi-plus" styleClass="text-success"
-                                         disabled="#{dialogProcedimiento.isModoConsulta()}" process="@this"
+                                         disabled="#{dialogProcedimiento.isModoConsulta() || estadoModoConsulta.escrituraRestringida}" process="@this"
                                          action="#{dialogProcedimiento.nuevoDocumento}" pt:aria-label="#{labels['dict.nuevo']}">
                             <p:ajax event="dialogReturn" listener="#{dialogProcedimiento.returnDialogDocumento}"
                                     process="@this"
                                     update=":formDialog:moduloDocumentos"/>
                         </p:commandButton>
                         <p:commandButton title="#{labels['dict.eliminar']}" icon="pi pi-minus" styleClass="text-danger"
-                                         disabled="#{dialogProcedimiento.isModoConsulta()}"
+                                         disabled="#{dialogProcedimiento.isModoConsulta() || estadoModoConsulta.escrituraRestringida}"
                                          action="#{dialogProcedimiento.borrarDocumento}"
                                          process="@this" update=":formDialog:messagesDialog :formDialog:moduloDocumentos" pt:aria-label="#{labels['dict.eliminar']}"/>
                         <p:commandButton id="btnEditarDoc" title="#{labels['dict.editar']}" icon="pi pi-pencil"
@@ -1065,17 +1080,17 @@
                         </p:commandButton>
                         <p:commandButton id="btnConsultarDoc" title="#{labels['dict.consultar']}" icon="pi pi-eye"
                                          action="#{dialogProcedimiento.consultarDocumento}"
-                                         rendered="#{dialogProcedimiento.isModoConsulta()}"
+                                         rendered="#{dialogProcedimiento.isModoConsulta() || estadoModoConsulta.escrituraRestringida}"
                                          process="@this" update="dataDocumentosRelacionados :formDialog:messagesDialog" pt:aria-label="#{labels['dict.consultar']}">
                         </p:commandButton>
                         <p:commandButton id="btnSubirDocumento" title="#{labels['dict.subir']}" icon="pi pi-arrow-circle-up"
                                          action="#{dialogProcedimiento.subirDocumento}"
-                                         disabled="#{dialogProcedimiento.isModoConsulta()}"
+                                         disabled="#{dialogProcedimiento.isModoConsulta() || estadoModoConsulta.escrituraRestringida}"
                                          process="@this" update=":formDialog:messagesDialog :formDialog:moduloDocumentos" pt:aria-label="#{labels['dict.subir']}"/>
                         <p:commandButton id="btnBajarDocumento" title="#{labels['dict.bajar']}"
                                          icon="pi pi-arrow-circle-down"
                                          action="#{dialogProcedimiento.bajarDocumento}"
-                                         disabled="#{dialogProcedimiento.isModoConsulta()}"
+                                         disabled="#{dialogProcedimiento.isModoConsulta() || estadoModoConsulta.escrituraRestringida}"
                                          process="@this" update=":formDialog:messagesDialog :formDialog:moduloDocumentos" pt:aria-label="#{labels['dict.bajar']}"/>
                     </f:facet>
                 </my:moduloLateral>
@@ -1159,14 +1174,14 @@
                         </p:dataTable>
                     <f:facet name="acciones">
                         <p:commandButton title="#{labels['dict.nuevo']}" icon="pi pi-plus" styleClass="text-success"
-                                         disabled="#{dialogProcedimiento.isModoConsulta()}" process="@this"
+                                         disabled="#{dialogProcedimiento.isModoConsulta() || estadoModoConsulta.escrituraRestringida}" process="@this"
                                          actionListener="#{dialogProcedimiento.nuevoTramite()}" pt:aria-label="#{labels['dict.nuevo']}">
                             <p:ajax event="dialogReturn" listener="#{dialogProcedimiento.returnDialogTramite}"
                                     process="@this"
                                     update=":formDialog:moduloTramites"/>
                         </p:commandButton>
                         <p:commandButton title="#{labels['dict.eliminar']}" icon="pi pi-minus" styleClass="text-danger"
-                                         disabled="#{dialogProcedimiento.isModoConsulta()}"
+                                         disabled="#{dialogProcedimiento.isModoConsulta() || estadoModoConsulta.escrituraRestringida}"
                                          action="#{dialogProcedimiento.borrarTramite}"
                                          process="@this" update=":formDialog:moduloTramites :formDialog:messagesDialog" pt:aria-label="#{labels['dict.eliminar']}"/>
                         <p:commandButton id="btnEditarTramite" title="#{labels['dict.editar']}" icon="pi pi-pencil"
@@ -1179,17 +1194,17 @@
                         </p:commandButton>
                         <p:commandButton id="btnConsultarTramite" title="#{labels['dict.consultar']}" icon="pi pi-eye"
                                          action="#{dialogProcedimiento.consultarTramite}"
-                                         rendered="#{dialogProcedimiento.isModoConsulta()}"
+                                         rendered="#{dialogProcedimiento.isModoConsulta() || estadoModoConsulta.escrituraRestringida}"
                                          process="@this" update="dataTableTramite :formDialog:messagesDialog" pt:aria-label="#{labels['dict.consultar']}">
 
                         </p:commandButton>
                         <p:commandButton id="btnSubirTramite" title="#{labels['dict.subir']}" icon="pi pi-arrow-circle-up"
                                          action="#{dialogProcedimiento.subirTramite}"
-                                         disabled="#{dialogProcedimiento.isModoConsulta()}"
+                                         disabled="#{dialogProcedimiento.isModoConsulta() || estadoModoConsulta.escrituraRestringida}"
                                          process="@this" update=":formDialog:moduloTramites :formDialog:messagesDialog" pt:aria-label="#{labels['dict.subir']}"/>
                         <p:commandButton id="btnBajarTramite" title="#{labels['dict.bajar']}" icon="pi pi-arrow-circle-down"
                                          action="#{dialogProcedimiento.bajarTramite}"
-                                         disabled="#{dialogProcedimiento.isModoConsulta()}"
+                                         disabled="#{dialogProcedimiento.isModoConsulta() || estadoModoConsulta.escrituraRestringida}"
                                          process="@this" update=":formDialog:moduloTramites :formDialog:messagesDialog" pt:aria-label="#{labels['dict.bajar']}"/>
                     </f:facet>
                 </my:moduloLateral>
@@ -1355,20 +1370,22 @@
                          styleClass="wf-field"
                          style="min-width: 250px;"
                          readonly="true" />
-            <p:commandButton id="btnGuardarFlujo" value="#{labels['dialogProcedimiento.seguirFlujo']}"
-                             icon="pi pi-arrow-right"
-                             action="#{dialogProcedimiento.guardarFlujo}"
-                             styleClass="btn-footer"
-                             style="white-space: nowrap;text-align: center;flex:0 0 auto; "
-                             process="@all"
-                             readonly="#{empty dialogProcedimiento.data.codigo}"
-                             update="messagesDialog panelModulosLaterales formDatos formDatosSIA formDatosContacto formDatosLOPD panelDatosPublicacion panelOrganos"
-                             rendered="#{dialogProcedimiento.isMostrarBtnFlujo()}" pt:aria-label="#{labels['dialogProcedimiento.seguirFlujo']}"
-                             oncomplete="checkUAraiz()"
-            >
-                        <p:ajax event="dialogReturn" listener="#{dialogProcedimiento.returnDialogFlujo}" process="@this"
-                                update="messagesDialog panelModulosLaterales formDatosContacto"/>
-            </p:commandButton>
+            <h:panelGroup id="accionFlujo" layout="block">
+                <p:commandButton id="btnGuardarFlujo" value="#{labels['dialogProcedimiento.seguirFlujo']}"
+                                 icon="pi pi-arrow-right"
+                                 action="#{dialogProcedimiento.guardarFlujo}"
+                                 styleClass="btn-footer"
+                                 style="white-space: nowrap;text-align: center;flex:0 0 auto; "
+                                 process="@all"
+                                 readonly="#{empty dialogProcedimiento.data.codigo}"
+                                 update="messagesDialog panelModulosLaterales formDatos formDatosSIA formDatosContacto formDatosLOPD panelDatosPublicacion panelOrganos"
+                                 rendered="#{dialogProcedimiento.isMostrarBtnFlujo()}" pt:aria-label="#{labels['dialogProcedimiento.seguirFlujo']}"
+                                 oncomplete="checkUAraiz()"
+                                 disabled="#{estadoModoConsulta.escrituraRestringida}">
+                            <p:ajax event="dialogReturn" listener="#{dialogProcedimiento.returnDialogFlujo}" process="@this"
+                                    update="messagesDialog panelModulosLaterales formDatosContacto"/>
+                </p:commandButton>
+            </h:panelGroup>
             <p:commandButton value="#{labels['dict.mensajes']}"
                              icon="pi pi-inbox"
                              action="#{dialogProcedimiento.verMensajes}"
@@ -1395,13 +1412,15 @@
         <p:commandButton id="closeButton" action="#{dialogProcedimiento.cerrar}" update="messagesDialog" process="@all"
                          value="#{labels['dict.cerrar']}" oncomplete="stopCargando()" onstart="startCargando()" pt:aria-label="#{labels['dict.cerrar']}">
         </p:commandButton>
-        <p:commandButton id="btnGuardar" action="#{dialogProcedimiento.guardar}"
-                         value="#{labels['dict.guardar']}"
-                         update="messagesDialog formDatos formDatosSIA formDatosContacto formDatosLOPD panelDatosPublicacion panelOrganos panelModulosLaterales"
-                         rendered="#{dialogProcedimiento.mostrarBotonGuardar()}"
-                         process="@all" pt:aria-label="#{labels['dict.guardar']}" oncomplete="checkUAraiz()">
-        </p:commandButton>
-
+        <h:panelGroup id="accionesGuardar" layout="block">
+            <p:commandButton id="btnGuardar" action="#{dialogProcedimiento.guardar}"
+                             value="#{labels['dict.guardar']}"
+                             update="messagesDialog formDatos formDatosSIA formDatosContacto formDatosLOPD panelDatosPublicacion panelOrganos panelModulosLaterales"
+                             rendered="#{dialogProcedimiento.mostrarBotonGuardar()}"
+                             process="@all" pt:aria-label="#{labels['dict.guardar']}" oncomplete="checkUAraiz()"
+                             disabled="#{estadoModoConsulta.escrituraRestringida}">
+            </p:commandButton>
+        </h:panelGroup>
     </ui:define>
 </ui:composition>
 </html>

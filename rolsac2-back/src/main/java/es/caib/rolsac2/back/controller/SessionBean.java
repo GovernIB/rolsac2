@@ -297,6 +297,11 @@ public class SessionBean implements Serializable {
                     }
                 }
                 perfil = TypePerfiles.fromString(sesion.getPerfil());
+
+                if (perfil == TypePerfiles.SUPER_ADMINISTRADOR) {
+                    inicializarEntidadSuperadministrador(sesion);
+                }
+
                 actualizarPerfiles();
                 actualizarEntidades();
                 lang = sesion.getIdioma();
@@ -311,6 +316,9 @@ public class SessionBean implements Serializable {
                 if (perfiles.contains(TypePerfiles.SUPER_ADMINISTRADOR)) {
                     sesionDTO.setPerfil(TypePerfiles.SUPER_ADMINISTRADOR.toString());
                     this.perfil = TypePerfiles.SUPER_ADMINISTRADOR;
+                    inicializarEntidadSuperadministrador(sesionDTO);
+                    actualizarEntidades();
+
                     systemServiceBean.crearSesion(sesionDTO);
                 } else {
                     this.perfil = checkPerfilPosible();
@@ -428,10 +436,10 @@ public class SessionBean implements Serializable {
             lang = getIdiomaByPerfil(perfil);
             current = Locale.forLanguageTag(lang);
 
-            entidad = null;
-            unidadActiva = null;
             setPerfil(perfil);
+            inicializarEntidadSuperadministrador(sesionDTO);
             actualizarPerfiles();
+            actualizarEntidades();
         }
         setUsuario(usuarioPerfil);
         sesionDTO.setPerfil(this.perfil.toString());
@@ -712,6 +720,44 @@ public class SessionBean implements Serializable {
      * @param ent
      */
     public void actualizarEntidad(EntidadGridDTO ent) {
+        if (isSuperAdministrador()) {
+            if (ent == null || ent.getCodigo() == null) {
+                throw new IllegalArgumentException(
+                        "Debe seleccionarse una entidad"
+                );
+            }
+
+            boolean asignadaYActiva = usuario.getEntidades().stream()
+                    .anyMatch(e -> Objects.equals(e.getCodigo(), ent.getCodigo())
+                            && Boolean.TRUE.equals(e.getActiva()));
+
+            if (!asignadaYActiva) {
+                throw new SecurityException(
+                        "La entidad seleccionada no esta activa o no esta asignada al usuario"
+                );
+            }
+
+            SesionDTO sesionDTO = systemServiceBean.findSesionById(usuario.getCodigo());
+            if (sesionDTO == null) {
+                throw new IllegalStateException("No se ha encontrado la sesion");
+            }
+
+            EntidadDTO entidadSeleccionada =
+                    administracionSupServiceFacade.findEntidadById(ent.getCodigo());
+
+            sesionDTO.setIdEntidad(entidadSeleccionada.getCodigo());
+            sesionDTO.setIdUa(null);
+            sesionDTO.setFechaUltimaSesion(new Date());
+
+            systemServiceBean.updateSesion(sesionDTO);
+
+            entidad = entidadSeleccionada;
+            unidadActiva = null;
+
+            reload();
+            return;
+        }
+
         SesionDTO sesionDTO = systemServiceBean.findSesionById(usuario.getCodigo());
         if (ent != null && entidades.contains(ent)) {
             entidad = administracionSupServiceFacade.findEntidadById(ent.getCodigo());
@@ -752,9 +798,11 @@ public class SessionBean implements Serializable {
      */
     public void actualizarEntidades() {
         entidades.clear();
-        for (EntidadGridDTO entidad : usuario.getEntidades()) {
-            if (entidad.getActiva() && tieneRolEntidadRelacionada(entidad)) {
-                entidades.add(entidad);
+        for (EntidadGridDTO entidadUsuario : usuario.getEntidades()) {
+            if (Boolean.TRUE.equals(entidadUsuario.getActiva())
+                    && (isSuperAdministrador()
+                    || tieneRolEntidadRelacionada(entidadUsuario))) {
+                entidades.add(entidadUsuario);
             }
         }
     }
@@ -773,6 +821,35 @@ public class SessionBean implements Serializable {
     public boolean isSuperAdministrador() {
         return this.getPerfil() == TypePerfiles.SUPER_ADMINISTRADOR;
     }
+
+
+    private void inicializarEntidadSuperadministrador(SesionDTO sesionDTO) {
+        Long idGuardado = sesionDTO.getIdEntidad();
+
+        EntidadGridDTO seleccionada = usuario.getEntidades().stream()
+                .filter(e -> Boolean.TRUE.equals(e.getActiva()))
+                .filter(e -> Objects.equals(e.getCodigo(), idGuardado))
+                .findFirst()
+                .orElse(null);
+
+        if (seleccionada == null) {
+            seleccionada = usuario.getEntidades().stream()
+                    .filter(e -> Boolean.TRUE.equals(e.getActiva()))
+                    .min(Comparator.comparing(EntidadGridDTO::getCodigo))
+                    .orElseThrow(() -> new IllegalStateException(
+                            "El superadministrador no tiene entidades activas asignadas"
+                    ));
+        }
+
+        entidad = administracionSupServiceFacade.findEntidadById(
+                seleccionada.getCodigo()
+        );
+        unidadActiva = null;
+
+        sesionDTO.setIdEntidad(seleccionada.getCodigo());
+        sesionDTO.setIdUa(null);
+    }
+
 
     /**************************************************************************************************************************************************
      * FUNCIONES RELACIONADAS CON EL BREADCRUMB

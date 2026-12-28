@@ -1,6 +1,7 @@
 package es.caib.rolsac2.back.controller.maestras;
 
 import es.caib.rolsac2.back.controller.AbstractController;
+import es.caib.rolsac2.back.controller.comun.EstadoModoConsulta;
 import es.caib.rolsac2.back.model.DialogResult;
 import es.caib.rolsac2.back.utils.UtilJSF;
 import es.caib.rolsac2.back.utils.ValidacionTipoUtils;
@@ -18,6 +19,7 @@ import org.slf4j.LoggerFactory;
 
 import javax.ejb.EJB;
 import javax.faces.view.ViewScoped;
+import javax.inject.Inject;
 import javax.inject.Named;
 import java.io.Serializable;
 import java.util.*;
@@ -87,6 +89,9 @@ public class DialogNormativa extends AbstractController implements Serializable 
      */
     private AfectacionDTO afectacionSeleccionada;
 
+    @Inject
+    protected EstadoModoConsulta estadoModoConsulta;
+
     /**
      * Inicialización del bean
      */
@@ -149,6 +154,9 @@ public class DialogNormativa extends AbstractController implements Serializable 
     }
 
     public void guardar() {
+        if (impedirEscrituraPorModoConsulta()) {
+            return;
+        }
         if (!verificarGuardar()) {
             return;
         }
@@ -259,13 +267,21 @@ public class DialogNormativa extends AbstractController implements Serializable 
      *********************************************************************************************************************************/
 
     public void abrirDialogDocumento(TypeModoAcceso modoAcceso) {
+        if (estadoModoConsulta.isEscrituraRestringida()) {
+            if (modoAcceso == TypeModoAcceso.ALTA) {
+                impedirEscrituraPorModoConsulta();
+                return;
+            }
+
+            modoAcceso = TypeModoAcceso.CONSULTA;
+        }
         // Muestra dialogo
         final Map<String, String> params = new HashMap<>();
         params.put(TypeParametroVentana.ID.toString(), data.getCodigo() == null ? "" : data.getCodigo().toString());
         if (!modoAcceso.equals(TypeModoAcceso.ALTA)) {
             UtilJSF.anyadirMochila("documentoNormativa", documentoRelacionadoSeleccionado);
         }
-        params.put("modoAccesoNormativa", this.getModoAcceso());
+        params.put("modoAccesoNormativa", estadoModoConsulta.isEscrituraRestringida() ? TypeModoAcceso.CONSULTA.toString() : this.getModoAcceso().toString());
         UtilJSF.openDialog("dialogDocumentoNormativa", modoAcceso, params, true, 750, 450);
     }
 
@@ -389,6 +405,14 @@ public class DialogNormativa extends AbstractController implements Serializable 
      *********************************************************************************************************************************/
 
     public void abrirDialogAfectacion(TypeModoAcceso modoAcceso) {
+        if (estadoModoConsulta.isEscrituraRestringida()) {
+            if (modoAcceso == TypeModoAcceso.ALTA) {
+                impedirEscrituraPorModoConsulta();
+                return;
+            }
+
+            modoAcceso = TypeModoAcceso.CONSULTA;
+        }
         // Muestra dialogo
         if (TypeModoAcceso.CONSULTA.equals(modoAcceso)) {
             final Map<String, String> params = new HashMap<>();
@@ -403,7 +427,7 @@ public class DialogNormativa extends AbstractController implements Serializable 
         if (this.data.getAfectaciones() != null) {
             UtilJSF.anyadirMochila("afectacionesNormativa", this.data.getAfectaciones());
         }
-        params.put("modoAccesoNormativa", this.getModoAcceso());
+        params.put("modoAccesoNormativa", estadoModoConsulta.isEscrituraRestringida() ? TypeModoAcceso.CONSULTA.toString() : this.getModoAcceso().toString());
         UtilJSF.openDialog("dialogSeleccionNormativaAfectacion", modoAcceso, params, true, 1410, 733);
     }
 

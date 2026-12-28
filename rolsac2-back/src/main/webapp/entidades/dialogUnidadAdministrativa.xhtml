@@ -46,6 +46,18 @@
         </p:commandButton>
     </ui:define>
     <ui:define name="contentDialog">
+        <p:poll interval="30"
+                process="@this"
+                update=":formDialog:avisoModoConsulta :formDialog:accionesGuardar"
+                global="false"/>
+        <h:panelGroup id="avisoModoConsulta" layout="block">
+            <h:panelGroup rendered="#{estadoModoConsulta.escrituraRestringida}"
+                          layout="block"
+                          styleClass="alert alert-warning"
+                          pt:role="alert">
+                <h:outputText value="#{labels['modoConsulta.aviso']}"/>
+            </h:panelGroup>
+        </h:panelGroup>
         <p:growl id="messagesDialog"
                  globalOnly="false"
                  showDetail="false"
@@ -117,7 +129,7 @@
                                            inputStyleClass="w85"
                                          required="#{empty param['formDialog:closeButton']}"
                                          requiredMessage="#{labels['dict.obligatorio.version']}"
-                                         disabled="#{dialogUnidadAdministrativa.isModoConsulta()}"
+                                         disabled="#{dialogUnidadAdministrativa.isModoConsulta() || estadoModoConsulta.escrituraRestringida}"
                                          minValue="0"
                                          maxValue="999"
                                          decimalPlaces="0"/>
@@ -131,7 +143,7 @@
                                          requiredMessage="#{labels['dict.obligatorio.orden']}"
                                          minValue="0"
                                          maxValue="999"
-                                         disabled="#{dialogUnidadAdministrativa.isModoConsulta()}"
+                                         disabled="#{dialogUnidadAdministrativa.isModoConsulta() || estadoModoConsulta.escrituraRestringida}"
                                          decimalPlaces="0" />
 
                         </div>
@@ -143,7 +155,7 @@
                                          requiredMessage="#{labels['dict.obligatorio.identificador']}"
                                          styleClass="w95"
                                          maxlength="50"
-                                         disabled="#{dialogUnidadAdministrativa.isModoConsulta()}"/>
+                                         disabled="#{dialogUnidadAdministrativa.isModoConsulta() || estadoModoConsulta.escrituraRestringida}"/>
                         </div>
                         <div class="form-group col-md-12 sinMarginBottom">
                             <p:outputLabel styleClass="mr-2 mb-1 pt-0" value="#{labels['dict.nombre']}:"
@@ -151,8 +163,7 @@
                             <p>
                                 <my:literalComponent id="txtNombre"
                                                      literal="#{dialogUnidadAdministrativa.data.nombre}"
-                                                     disabled="#{dialogUnidadAdministrativa.isModoConsulta()}"
-                                                     soloLecture="#{dialogUnidadAdministrativa.isModoConsulta()}"
+                                                     soloLecture="#{dialogUnidadAdministrativa.isModoConsulta() || estadoModoConsulta.escrituraRestringida}"
                                                      required="#{empty param['formDialog:closeButton']}"
                                                      idiomasObligatorios="#{sessionBean.getIdiomasObligatorios()}"
                                                      idiomasPermitidos="#{sessionBean.getIdiomasPermitidos()}"
@@ -170,7 +181,7 @@
                                            for="txtCodigoDIR3" pt:aria-label="#{labels['dialogUnidadAdministrativa.codigo.dir3']}:"/>
                             </p>
                             <p:inputText id="txtCodigoDIR3" value="#{dialogUnidadAdministrativa.data.codigoDIR3}"
-                                         styleClass="w95" disabled="#{dialogUnidadAdministrativa.isModoConsulta()}"
+                                         styleClass="w95" disabled="#{dialogUnidadAdministrativa.isModoConsulta() || estadoModoConsulta.escrituraRestringida}"
                                             maxlength="20"
                                          required="#{empty param['formDialog:closeButton']}"/>
                         </div>
@@ -182,7 +193,7 @@
                             </p>
                             <my:literalComponent id="txtAbreviatura"
                                                  literal="#{dialogUnidadAdministrativa.data.abreviatura}"
-                                                 soloLecture="#{dialogUnidadAdministrativa.isModoConsulta()}"
+                                                 soloLecture="#{dialogUnidadAdministrativa.isModoConsulta() || estadoModoConsulta.escrituraRestringida}"
                                                  required="#{empty param['formDialog:closeButton']}"
                                                  idiomasObligatorios="#{sessionBean.getIdiomasObligatorios()}"
                                                  idiomasPermitidos="#{sessionBean.getIdiomasPermitidos()}"
@@ -198,7 +209,7 @@
                             </p>
                             <p:selectOneMenu id="txtTipo" value="#{dialogUnidadAdministrativa.data.tipo}"
                                              styleClass="w95" autoWidth="false"
-                                             disabled="#{dialogUnidadAdministrativa.isModoConsulta()}"
+                                             disabled="#{dialogUnidadAdministrativa.isModoConsulta() || estadoModoConsulta.escrituraRestringida}"
                                              converter="#{tipoUnidadAdministrativaConverter}">
                                 <f:selectItem itemLabel="#{labels['dialogUnidadAdministrativa.selecciona.tipo']}"
                                               itemValue="#{null}"/>
@@ -221,7 +232,7 @@
                                                      idiomasObligatorios="#{sessionBean.getIdiomasObligatorios()}"
                                                      idiomasPermitidos="#{sessionBean.getIdiomasPermitidos()}"
                                                      nombreLiteral="#{labels['dialogUnidadAdministrativa.url']}"
-                                                     disabled="#{dialogUnidadAdministrativa.isModoConsulta()}"/>
+                                                     soloLecture="#{dialogUnidadAdministrativa.isModoConsulta() || estadoModoConsulta.escrituraRestringida}"/>
                             </p>
 
                         </div>
@@ -234,7 +245,7 @@
                             <p>
                                 <my:literalComponent id="txtPresentacion"
                                                      literal="#{dialogUnidadAdministrativa.data.presentacion}"
-                                                     disabled="#{dialogUnidadAdministrativa.isModoConsulta()}"
+                                                     soloLecture="#{dialogUnidadAdministrativa.isModoConsulta() || estadoModoConsulta.escrituraRestringida}"
                                                      idioma="#{dialogUnidadAdministrativa.idioma}"
 
                                                      idiomasObligatorios="#{sessionBean.getIdiomasObligatorios()}"
@@ -263,7 +274,7 @@
                                                                   value="#{dialogUnidadAdministrativa.data.padre}"
                                                                   idioma="#{dialogUnidadAdministrativa.idioma}"
                                                                   ocultarTexto="false" esCabecera="false"
-                                                                  soloLecture="#{dialogUnidadAdministrativa.isModoEdicion() || dialogUnidadAdministrativa.isModoConsulta()}"
+                                                                  soloLecture="#{dialogUnidadAdministrativa.isModoEdicion() || dialogUnidadAdministrativa.isModoConsulta() || estadoModoConsulta.escrituraRestringida}"
                                 />
                             </p>
 
@@ -282,7 +293,7 @@
                                          value="#{dialogUnidadAdministrativa.data.responsableNombre}"
                                          styleClass="w95"
                                          maxlength="255"
-                                         disabled="#{dialogUnidadAdministrativa.isModoConsulta()}"/>
+                                         disabled="#{dialogUnidadAdministrativa.isModoConsulta() || estadoModoConsulta.escrituraRestringida}"/>
                         </div>
                         <div class="form-group col-md-4">
                             <p class="mb-1">
@@ -294,7 +305,7 @@
                                              value="#{dialogUnidadAdministrativa.data.responsableSexo}"
                                              styleClass="w95" autoWidth="false" required="#{empty param['formDialog:closeButton']}"
                                              requiredMessage="#{labels['dict.obligatorio.responsableSexo']}"
-                                             disabled="#{dialogUnidadAdministrativa.isModoConsulta()}"
+                                             disabled="#{dialogUnidadAdministrativa.isModoConsulta() || estadoModoConsulta.escrituraRestringida}"
                                              converter="#{tipoSexoConverter}">
                                 <f:selectItem
                                         itemLabel="#{labels['dialogUnidadAdministrativa.seleccionado.tipoSexo']}"
@@ -314,7 +325,7 @@
                                          value="#{dialogUnidadAdministrativa.data.responsableEmail}"
                                          styleClass="w95"
                                          maxlength="100"
-                                         disabled="#{dialogUnidadAdministrativa.isModoConsulta()}"
+                                         disabled="#{dialogUnidadAdministrativa.isModoConsulta() || estadoModoConsulta.escrituraRestringida}"
                                          validatorMessage="#{labels['dict.emailNoValido']}">
                                 <f:validateRegex
                                         pattern="[\w\.-]*[a-zA-Z0-9_]@[\w\.-]*[a-zA-Z0-9]\.[a-zA-Z][a-zA-Z\.]*[a-zA-Z]" />
@@ -353,7 +364,7 @@
                             <p:inputText id="txtTelefono" value="#{dialogUnidadAdministrativa.data.telefono}"
                                          styleClass="w95"
                                          maxlength="9"
-                                         disabled="#{dialogUnidadAdministrativa.isModoConsulta()}"/>
+                                         disabled="#{dialogUnidadAdministrativa.isModoConsulta() || estadoModoConsulta.escrituraRestringida}"/>
                         </div>
                         <div class="form-group col-md-2">
                             <p class="mb-1">
@@ -361,7 +372,7 @@
                             </p>
                             <p:inputText id="txtFax" value="#{dialogUnidadAdministrativa.data.fax}" styleClass="w95"
                                          maxlength="9"
-                                         disabled="#{dialogUnidadAdministrativa.isModoConsulta()}"
+                                         disabled="#{dialogUnidadAdministrativa.isModoConsulta() || estadoModoConsulta.escrituraRestringida}"
                             />
                         </div>
                         <div class="form-group col-md-4">
@@ -371,7 +382,7 @@
                             <p:inputText id="txtEmail" value="#{dialogUnidadAdministrativa.data.email}"
                                          styleClass="w95"
                                          maxlength="100"
-                                         disabled="#{dialogUnidadAdministrativa.isModoConsulta()}"
+                                         disabled="#{dialogUnidadAdministrativa.isModoConsulta() || estadoModoConsulta.escrituraRestringida}"
                                          validatorMessage="#{labels['dict.emailNoValido']}">
                                 <f:validateRegex
                                     pattern="[\w\.-]*[a-zA-Z0-9_]@[\w\.-]*[a-zA-Z0-9]\.[a-zA-Z][a-zA-Z\.]*[a-zA-Z]" />
@@ -385,7 +396,7 @@
                             <p:inputText id="txtDominio" value="#{dialogUnidadAdministrativa.data.dominio}"
                                          styleClass="w95"
                                          maxlength="255"
-                                         disabled="#{dialogUnidadAdministrativa.isModoConsulta()}"/>
+                                         disabled="#{dialogUnidadAdministrativa.isModoConsulta() || estadoModoConsulta.escrituraRestringida}"/>
                         </div>
                     </div>
                 </p:panel>
@@ -675,11 +686,14 @@
         <p:commandButton action="#{dialogUnidadAdministrativa.cerrar}" id="closeButton"
                          value="#{labels['dict.cerrar']}" update="messagesDialog"
                          process="@all" oncomplete="stopCargando()" onstart="startCargando()" pt:aria-label="#{labels['dict.cerrar']}"/>
-        <p:commandButton action="#{dialogUnidadAdministrativa.guardar}"
+        <h:panelGroup id="accionesGuardar" layout="block">
+            <p:commandButton action="#{dialogUnidadAdministrativa.guardar}"
                          value="#{labels['dict.guardar']}"
                          update="messagesDialog formDatos panel-ro formResponsable formContacto "
                          rendered="#{!dialogUnidadAdministrativa.isModoConsulta()}"
-                         process="@all" pt:aria-label="#{labels['dict.guardar']}"/>
+                         process="@all" pt:aria-label="#{labels['dict.guardar']}"
+                         disabled="#{estadoModoConsulta.escrituraRestringida}"/>
+        </h:panelGroup>
         <p:confirmDialog showEffect="fade" hideEffect="fade" header="#{labels['dict.cerrar.cambiosSinGuardar.titulo']}"
                          update="messagesDialog form" responsive="true" width="458px"
                          message="#{labels['dict.cerrar.cambiosSinGuardar.mensaje']}" widgetVar="confirmCerrar">

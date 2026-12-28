@@ -7,18 +7,17 @@ import es.caib.rolsac2.service.model.Literal;
 import es.caib.rolsac2.service.model.TasaServicioDTO;
 import es.caib.rolsac2.service.model.types.TypeModoAcceso;
 import es.caib.rolsac2.service.model.types.TypeNivelGravedad;
+import org.jsoup.Jsoup;
+import org.primefaces.event.SelectEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import javax.faces.view.ViewScoped;
 import javax.inject.Named;
 import java.io.Serializable;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.HashMap;
-
-import org.jsoup.Jsoup;
-import org.primefaces.event.SelectEvent;
 
 /**
  * Dialogo de tasa de servicio.
@@ -44,6 +43,10 @@ public class DialogTasaServicio extends AbstractController implements Serializab
     }
 
     public void guardar() {
+        if (impedirEscrituraPorModoConsulta()) {
+            return;
+        }
+
         if (!verificarGuardar()) {
             return;
         }
@@ -75,11 +78,11 @@ public class DialogTasaServicio extends AbstractController implements Serializab
                 UtilJSF.addMessageContext(TypeNivelGravedad.ERROR, getLiteral("dict.obligatorio.codigo.idioma", new Object[]{idioma}), true);
                 return false;
             }
-            List<Literal> camposAValidar = java.util.Arrays.asList(data.getDescripcion(),data.getFormaPago(),data.getUrl());
+            List<Literal> camposAValidar = java.util.Arrays.asList(data.getDescripcion(), data.getFormaPago(), data.getUrl());
             for (Literal campo : camposAValidar) {
                 if (tieneValor(campo, idioma)) {
                     String texto = campo.getTraduccion(idioma);
-                    if (!Jsoup.parse(texto).body().children().isEmpty() ) {
+                    if (!Jsoup.parse(texto).body().children().isEmpty()) {
                         UtilJSF.addMessageContext(TypeNivelGravedad.ERROR, getLiteral("dict.error.html.no.permitido", new Object[]{idioma}), true);
                         return false;
                     }

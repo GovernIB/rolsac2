@@ -68,7 +68,9 @@ public class ViewMisAlertas extends AbstractController implements Serializable {
             filtro.setIdUA(sessionBean.getUnidadActiva().getCodigo());
         }
         filtro.setIdioma(sessionBean.getLang());
-        if (sessionBean.getEntidad() != null) {
+
+        if (!sessionBean.isPerfil(TypePerfiles.SUPER_ADMINISTRADOR)
+                && sessionBean.getEntidad() != null) {
             filtro.setIdEntidad(sessionBean.getEntidad().getCodigo());
         }
         filtro.setAscendente(false);

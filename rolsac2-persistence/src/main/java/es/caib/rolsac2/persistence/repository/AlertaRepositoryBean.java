@@ -344,4 +344,10 @@ public class AlertaRepositoryBean extends AbstractCrudRepository<JAlerta, Long> 
         return alertas;
     }
 
+    @Override
+    public Date obtenerFechaActual() {
+        return (Date) entityManager
+                .createNativeQuery("SELECT SYSDATE FROM DUAL")
+                .getSingleResult();
+    }
 }

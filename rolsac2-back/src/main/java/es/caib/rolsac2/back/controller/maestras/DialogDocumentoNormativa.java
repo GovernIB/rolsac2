@@ -90,6 +90,11 @@ public class DialogDocumentoNormativa extends AbstractController implements Seri
     }
 
     public void guardar() {
+
+        if (impedirEscrituraPorModoConsulta()) {
+            return;
+        }
+
         if (!verificarGuardar()) {
             return;
         }

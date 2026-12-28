@@ -36,6 +36,21 @@
         </p:commandButton>
     </ui:define>
     <ui:define name="contentDialog">
+        <p:poll interval="30"
+                process="@this"
+                update=":formDialog:avisoModoConsulta
+                :formDialog:accionesGuardar
+                :formDialog:accionFlujo"
+                global="false"/>
+        <h:panelGroup id="avisoModoConsulta" layout="block">
+            <h:panelGroup rendered="#{estadoModoConsulta.escrituraRestringida}"
+                          layout="block"
+                          styleClass="alert alert-warning"
+                          pt:role="alert">
+                <h:outputText value="#{labels['modoConsulta.aviso']}"/>
+            </h:panelGroup>
+        </h:panelGroup>
+
         <h:outputStylesheet library="css">
             html {
                 overflow: hidden;
@@ -122,20 +137,20 @@
                         <h:panelGroup id="bloqueValTxtFechaPublicacion" layout="block">
                         <p:outputLabel value="#{labels['dialogServicio.fecha.publicacion']}:" for="txtFechaPublicacion" styleClass="mb-1 pt-0 negrita" pt:aria-label="#{labels['dialogServicio.fecha.publicacion']}:"/>
                         <p>
-                            <p:datePicker showIcon="#{dialogServicio.isModoConsulta() ? 'false' : 'true'}" id="txtFechaPublicacion" styleClass="fecha" locale="#{sessionBean.lang}" readonly="#{dialogServicio.isModoConsulta()}" value="#{dialogServicio.data.fechaPublicacion}" pattern="dd/MM/yyyy HH:mm" showTime="true" showOn="button" required="#{empty param['formDialog:closeButton']}" widgetVar="fechaWidget"><p:ajax event="change" process="@this" /></p:datePicker>
+                            <p:datePicker showIcon="#{dialogServicio.isModoConsulta() ? 'false' : 'true'}" id="txtFechaPublicacion" styleClass="fecha" locale="#{sessionBean.lang}" readonly="#{dialogServicio.isModoConsulta() || estadoModoConsulta.escrituraRestringida}" value="#{dialogServicio.data.fechaPublicacion}" pattern="dd/MM/yyyy HH:mm" showTime="true" showOn="button" required="#{empty param['formDialog:closeButton']}" widgetVar="fechaWidget"><p:ajax event="change" process="@this" /></p:datePicker>
                         </p>
                     </h:panelGroup>
                     </div>
                     <div class="form-group col-md-4 col-12 mb0">
                         <p:outputLabel value="#{labels['dialogServicio.fecha.despublicacion']}:" for="txtFechaCaducidad" styleClass="mb-1 pt-0 negrita" pt:aria-label="#{labels['dialogServicio.fecha.despublicacion']}:"/>
                         <p>
-                            <p:datePicker showIcon="#{dialogServicio.isModoConsulta() ? 'false' : 'true'}" id="txtFechaCaducidad" styleClass="fecha" locale="#{sessionBean.lang}" readonly="#{dialogServicio.isModoConsulta()}" value="#{dialogServicio.data.fechaCaducidad}" pattern="dd/MM/yyyy HH:mm" showTime="true" showOn="button" widgetVar="fechaCaducidadWidget"/>
+                            <p:datePicker showIcon="#{dialogServicio.isModoConsulta() ? 'false' : 'true'}" id="txtFechaCaducidad" styleClass="fecha" locale="#{sessionBean.lang}" readonly="#{dialogServicio.isModoConsulta() || estadoModoConsulta.escrituraRestringida}" value="#{dialogServicio.data.fechaCaducidad}" pattern="dd/MM/yyyy HH:mm" showTime="true" showOn="button" widgetVar="fechaCaducidadWidget"/>
                         </p>
                     </div>
                     <div class="form-group col-md-2 col-12 mb0">
                         <p:outputLabel id="labelSelectComun" value="#{labels['dict.tipo']}:" styleClass="pt-0 mb-1 negrita" pt:aria-label="#{labels['dict.tipo']}:"/>
 
-                        <p:selectOneMenu id="selectComun" value="#{dialogServicio.data.comun}" autoWidth="false" styleClass="w100px" disabled="#{dialogServicio.isModoConsulta() or dialogServicio.isGestor()}" converter="javax.faces.Integer">
+                        <p:selectOneMenu id="selectComun" value="#{dialogServicio.data.comun}" autoWidth="false" styleClass="w100px" disabled="#{dialogServicio.isModoConsulta() || dialogServicio.isGestor() || estadoModoConsulta.escrituraRestringida}" converter="javax.faces.Integer">
                             <f:selectItem itemLabel="#{labels['dict.especifico']}" itemValue="0"/>
                             <f:selectItem itemLabel="#{labels['dict.comun']}" itemValue="1"/>
                             <p:ajax event="change" update="formDialog:btnAbrirUA formDialog:txtOrgComp formDialog:panelComun labelComun formDialog:txtRespTrat formDialog:txtRespTratComun formDialog:formDatosLOPD" process="@this"/>
@@ -148,7 +163,7 @@
                     <div class="form-group col-md-12">
                         <h:panelGroup id="bloqueValTxtNombre" layout="block" styleClass="#{dialogServicio.checkValores ? 'bloque-validacion-literal' : ''}">
                         <p:outputLabel styleClass="mr-2 mb-1 pt-0 negrita" value="#{labels['dialogServicio.nombre.procedimiento']}:" for="txtNombre" pt:aria-label="#{labels['dialogServicio.nombre.procedimiento']}:"/>
-                            <my:literalAreaComponent id="txtNombre" value="#{dialogServicio.data.nombreProcedimientoWorkFlow}" readonly="#{dialogServicio.isModoConsulta()}" required="#{empty param['formDialog:closeButton']}" idiomasObligatorios="#{sessionBean.getIdiomasObligatorios()}" idiomasPermitidos="#{sessionBean.getIdiomasPermitidos()}" idioma="#{dialogServicio.idioma}" literal="#{dialogServicio.data.nombreProcedimientoWorkFlow}" maxlength="255" nombreLiteral="#{labels['dialogServicio.nombre.procedimiento']}" checkValores="#{dialogServicio.checkValores}" updateOnBlur=":formDialog:bloqueValTxtNombre">
+                            <my:literalAreaComponent id="txtNombre" value="#{dialogServicio.data.nombreProcedimientoWorkFlow}" soloLecture="#{dialogServicio.isModoConsulta() || estadoModoConsulta.escrituraRestringida}" required="#{empty param['formDialog:closeButton']}" idiomasObligatorios="#{sessionBean.getIdiomasObligatorios()}" idiomasPermitidos="#{sessionBean.getIdiomasPermitidos()}" idioma="#{dialogServicio.idioma}" literal="#{dialogServicio.data.nombreProcedimientoWorkFlow}" maxlength="255" nombreLiteral="#{labels['dialogServicio.nombre.procedimiento']}" checkValores="#{dialogServicio.checkValores}" updateOnBlur=":formDialog:bloqueValTxtNombre">
                                 <f:validator validatorId="es.caib.rolsac2.back.validators.ValidadorLiteral"/>
                             </my:literalAreaComponent>
 
@@ -157,7 +172,7 @@
                     <div class="form-group col-md-12">
                         <h:panelGroup id="bloqueValTxtObjeto" layout="block" styleClass="#{dialogServicio.checkValores ? 'bloque-validacion-literal' : ''}">
                         <p:outputLabel styleClass="mr-2 mb-1 pt-0 negrita" value="#{labels['dialogServicio.objeto']}:" for="txtObjeto" pt:aria-label="#{labels['dialogServicio.objeto']}:"/>
-                            <my:literalAreaComponent id="txtObjeto" styleClass="w95" value="#{dialogServicio.data.objeto}" readonly="#{dialogServicio.isModoConsulta()}" required="#{empty param['formDialog:closeButton']}" idiomasObligatorios="#{sessionBean.getIdiomasObligatorios()}" idiomasPermitidos="#{sessionBean.getIdiomasPermitidos()}" idioma="#{dialogServicio.idioma}" literal="#{dialogServicio.data.objeto}" nombreLiteral="#{labels['dialogServicio.objeto']}" checkValores="#{dialogServicio.checkValores}" updateOnBlur=":formDialog:bloqueValTxtObjeto">
+                            <my:literalAreaComponent id="txtObjeto" styleClass="w95" value="#{dialogServicio.data.objeto}" soloLecture="#{dialogServicio.isModoConsulta() || estadoModoConsulta.escrituraRestringida}" required="#{empty param['formDialog:closeButton']}" idiomasObligatorios="#{sessionBean.getIdiomasObligatorios()}" idiomasPermitidos="#{sessionBean.getIdiomasPermitidos()}" idioma="#{dialogServicio.idioma}" literal="#{dialogServicio.data.objeto}" nombreLiteral="#{labels['dialogServicio.objeto']}" checkValores="#{dialogServicio.checkValores}" updateOnBlur=":formDialog:bloqueValTxtObjeto">
                                 <f:validator validatorId="es.caib.rolsac2.back.validators.ValidadorLiteral"/>
                             </my:literalAreaComponent>
                     </h:panelGroup>
@@ -165,7 +180,7 @@
                     <div class="form-group col-md-12">
                         <h:panelGroup id="bloqueValTxtDestinatarios" layout="block" styleClass="#{dialogServicio.checkValores ? 'bloque-validacion-literal' : ''}">
                         <p:outputLabel styleClass="mr-2 mb-1 pt-0 negrita" value="#{labels['dialogServicio.destinatarios']}:" for="txtDestinatarios" pt:aria-label="#{labels['dialogServicio.destinatarios']}:"/>
-                            <my:literalAreaComponent id="txtDestinatarios" styleClass="w95" value="#{dialogServicio.data.destinatarios}" readonly="#{dialogServicio.isModoConsulta()}" required="#{empty param['formDialog:closeButton']}" idiomasObligatorios="#{sessionBean.getIdiomasObligatorios()}" idiomasPermitidos="#{sessionBean.getIdiomasPermitidos()}" idioma="#{dialogServicio.idioma}" literal="#{dialogServicio.data.destinatarios}" nombreLiteral="#{labels['dialogServicio.destinatarios']}" checkValores="#{dialogServicio.checkValores}" updateOnBlur=":formDialog:bloqueValTxtDestinatarios">
+                            <my:literalAreaComponent id="txtDestinatarios" styleClass="w95" value="#{dialogServicio.data.destinatarios}" soloLecture="#{dialogServicio.isModoConsulta() || estadoModoConsulta.escrituraRestringida}" required="#{empty param['formDialog:closeButton']}" idiomasObligatorios="#{sessionBean.getIdiomasObligatorios()}" idiomasPermitidos="#{sessionBean.getIdiomasPermitidos()}" idioma="#{dialogServicio.idioma}" literal="#{dialogServicio.data.destinatarios}" nombreLiteral="#{labels['dialogServicio.destinatarios']}" checkValores="#{dialogServicio.checkValores}" updateOnBlur=":formDialog:bloqueValTxtDestinatarios">
                                 <f:validator validatorId="es.caib.rolsac2.back.validators.ValidadorLiteral"/>
                             </my:literalAreaComponent>
                     </h:panelGroup>
@@ -173,7 +188,7 @@
                     <div class="form-group col-md-12">
                         <h:panelGroup id="bloqueValTxtrequisitos" layout="block">
                         <p:outputLabel styleClass="mr-2 mb-1 pt-0 negrita" value="#{labels['dict.requisitos']}:" for="txtrequisitos" pt:aria-label="#{labels['dict.requisitos']}:"/>
-                            <my:literalAreaComponent id="txtrequisitos" styleClass="w95" value="#{dialogServicio.data.requisitos}" readonly="#{dialogServicio.isModoConsulta()}" idiomasObligatorios="#{sessionBean.getIdiomasObligatorios()}" idiomasPermitidos="#{sessionBean.getIdiomasPermitidos()}" idioma="#{dialogServicio.idioma}" literal="#{dialogServicio.data.requisitos}" nombreLiteral="#{labels['dict.requisitos']}" checkValores="#{dialogServicio.checkValores}" updateOnBlur=":formDialog:bloqueValTxtrequisitos">
+                            <my:literalAreaComponent id="txtrequisitos" styleClass="w95" value="#{dialogServicio.data.requisitos}" soloLecture="#{dialogServicio.isModoConsulta() || estadoModoConsulta.escrituraRestringida}" idiomasObligatorios="#{sessionBean.getIdiomasObligatorios()}" idiomasPermitidos="#{sessionBean.getIdiomasPermitidos()}" idioma="#{dialogServicio.idioma}" literal="#{dialogServicio.data.requisitos}" nombreLiteral="#{labels['dict.requisitos']}" checkValores="#{dialogServicio.checkValores}" updateOnBlur=":formDialog:bloqueValTxtrequisitos">
                                 <f:validator validatorId="es.caib.rolsac2.back.validators.ValidadorLiteral"/>
                             </my:literalAreaComponent>
                     </h:panelGroup>
@@ -182,13 +197,13 @@
                     <div class="form-group col-md-12">
                         <h:panelGroup id="bloqueValTxtKeywords" layout="block">
                         <p:outputLabel styleClass="mr-2 mb-1 pt-0 negrita" value="#{labels['dialogProcedimiento.keywords']}:" for="txtKeywords" pt:aria-label="#{labels['dialogProcedimiento.keywords']}:"/>
-                            <my:literalComponent id="txtKeywords" styleClass="w95" value="#{dialogServicio.data.keywords}" soloLecture="#{dialogServicio.isModoConsulta()}" idiomasObligatorios="#{sessionBean.getIdiomasObligatorios()}" idiomasPermitidos="#{sessionBean.getIdiomasPermitidos()}" idioma="#{dialogServicio.idioma}" literal="#{dialogServicio.data.keywords}" nombreLiteral="#{labels['dialogProcedimiento.keywords']}" maxlength="500" checkValores="#{dialogServicio.checkValores}" updateOnBlur=":formDialog:bloqueValTxtKeywords"/>
+                            <my:literalComponent id="txtKeywords" styleClass="w95" value="#{dialogServicio.data.keywords}" soloLecture="#{dialogServicio.isModoConsulta() || estadoModoConsulta.escrituraRestringida}" idiomasObligatorios="#{sessionBean.getIdiomasObligatorios()}" idiomasPermitidos="#{sessionBean.getIdiomasPermitidos()}" idioma="#{dialogServicio.idioma}" literal="#{dialogServicio.data.keywords}" nombreLiteral="#{labels['dialogProcedimiento.keywords']}" maxlength="500" checkValores="#{dialogServicio.checkValores}" updateOnBlur=":formDialog:bloqueValTxtKeywords"/>
                     </h:panelGroup>
                     </div>
                     <div class="form-group col-md-12">
                         <h:panelGroup id="bloqueValTxtObservaciones" layout="block">
                         <p:outputLabel styleClass="mr-2 mb-1 pt-0 negrita" value="#{labels['dialogServicio.observaciones']}:" for="txtObservaciones" pt:aria-label="#{labels['dialogServicio.observaciones']}:"/>
-                            <my:literalAreaComponent id="txtObservaciones" styleClass="w95" value="#{dialogServicio.data.observaciones}" readonly="#{dialogServicio.isModoConsulta()}" idiomasObligatorios="#{sessionBean.getIdiomasObligatorios()}" idiomasPermitidos="#{sessionBean.getIdiomasPermitidos()}" idioma="#{dialogServicio.idioma}" literal="#{dialogServicio.data.observaciones}" nombreLiteral="#{labels['dialogServicio.observaciones']}" checkValores="#{dialogServicio.checkValores}" updateOnBlur=":formDialog:bloqueValTxtObservaciones"/>
+                            <my:literalAreaComponent id="txtObservaciones" styleClass="w95" value="#{dialogServicio.data.observaciones}" soloLecture="#{dialogServicio.isModoConsulta() || estadoModoConsulta.escrituraRestringida}" idiomasObligatorios="#{sessionBean.getIdiomasObligatorios()}" idiomasPermitidos="#{sessionBean.getIdiomasPermitidos()}" idioma="#{dialogServicio.idioma}" literal="#{dialogServicio.data.observaciones}" nombreLiteral="#{labels['dialogServicio.observaciones']}" checkValores="#{dialogServicio.checkValores}" updateOnBlur=":formDialog:bloqueValTxtObservaciones"/>
                     </h:panelGroup>
                     </div>
                 </div>
@@ -208,7 +223,7 @@
                                                         <p:inputText id="labelComun" value="#{dialogServicio.comunUA.getTraduccionConValor(dialogServicio.idioma)}" rendered="#{dialogServicio.data.esComun()}" styleClass="w89" readonly="true"/>
                                                         <p:inputText id="txtOrgComp" rendered="#{!dialogServicio.data.esComun()}" value="#{dialogServicio.data.uaInstructor.nombre.getTraduccionConValor(dialogServicio.idioma)}" styleClass="w89 mr-1" readonly="true"/>
                                                         <p:inputText id="txtOrgCompRaiz" styleClass="ocultar" value="#{dialogServicio.uaRaiz}"/>
-                                                        <p:commandButton action="#{dialogServicio.abrirVentanaUAInstr()}" icon="pi pi-sitemap" value=" " styleClass="w35px h30px iconoUAselector" style="position:relative;" process="@this" rendered="#{!dialogServicio.data.esComun()}" disabled="#{dialogServicio.isModoConsulta()}" id="btnAbrirUA" pt:aria-label=" ">
+                                                        <p:commandButton action="#{dialogServicio.abrirVentanaUAInstr()}" icon="pi pi-sitemap" value=" " styleClass="w35px h30px iconoUAselector" style="position:relative;" process="@this" rendered="#{!dialogServicio.data.esComun()}" disabled="#{dialogServicio.isModoConsulta() || estadoModoConsulta.escrituraRestringida}" id="btnAbrirUA" pt:aria-label=" ">
                                                             <p:ajax event="dialogReturn" listener="#{dialogServicio.returnDialogoUA}" process="@this" update="formDialog:txtOrgComp formDialog:txtOrgCompRaiz formDialog:selectComun" oncomplete="checkUAraiz()"/>
                                                         </p:commandButton>
 
@@ -334,7 +349,7 @@
                     <div class="form-group col-md-12">
                         <h:panelGroup id="bloqueValTxtNombreResp" layout="block">
                         <p:outputLabel styleClass="mr-2 mb-1 pt-0 negrita" value="#{labels['dialogServicio.nombreResponsable']}:" for="txtNombreResp" pt:aria-label="#{labels['dialogServicio.nombreResponsable']}:"/>
-                            <p:inputText id="txtNombreResp" value="#{dialogServicio.data.responsable}" readonly="#{dialogServicio.isModoConsulta()}" required="#{empty param['formDialog:closeButton']}" requiredMessage="#{labels['dict.obligatorio.responsable']}" maxlength="255" styleClass="w95"><p:ajax event="blur" process="@this" update=":formDialog:bloqueValTxtNombreResp"/></p:inputText>
+                            <p:inputText id="txtNombreResp" value="#{dialogServicio.data.responsable}" readonly="#{dialogServicio.isModoConsulta() || estadoModoConsulta.escrituraRestringida}" required="#{empty param['formDialog:closeButton']}" requiredMessage="#{labels['dict.obligatorio.responsable']}" maxlength="255" styleClass="w95"><p:ajax event="blur" process="@this" update=":formDialog:bloqueValTxtNombreResp"/></p:inputText>
                     </h:panelGroup>
                     </div>
                     <div class="form-group col-md-6">
@@ -347,13 +362,13 @@
                     </div>
                     <div class="form-group col-md-6">
                          <p:outputLabel styleClass="mb-1 negrita" value="#{labels['dialogServicio.responsableTelefono']}:" for="textResponsableTelf" pt:aria-label="#{labels['dialogServicio.responsableTelefono']}:"/>
-                        <p:inputText id="textResponsableTelf" value="#{dialogServicio.data.responsableTelefono}" readonly="#{dialogServicio.isModoConsulta()}" styleClass="w90" maxlength="25"/>
+                        <p:inputText id="textResponsableTelf" value="#{dialogServicio.data.responsableTelefono}" readonly="#{dialogServicio.isModoConsulta() || estadoModoConsulta.escrituraRestringida}" styleClass="w90" maxlength="25"/>
                     </div>
 
                     <div class="form-group col-md-12">
                         <h:panelGroup id="bloqueValTxtEmailIncidencias" layout="block">
                         <p:outputLabel styleClass="mb-1 pt-0 negrita" value="#{labels['dialogProcedimiento.correoIncidencias']}:" for="txtEmailIncidencias" pt:aria-label="#{labels['dialogProcedimiento.correoIncidencias']}:"/>
-                        <p:inputText id="txtEmailIncidencias" value="#{dialogServicio.data.incidenciasEmail}" validatorMessage="#{labels['dict.emailNoValido']}" update="messagesDialog" maxlength="100" requiredMessage="#{labels['dict.obligatorio.incidenciasEmail']}" required="#{empty param['formDialog:closeButton']}" readonly="#{dialogServicio.isModoConsulta()}" styleClass="w95">
+                        <p:inputText id="txtEmailIncidencias" value="#{dialogServicio.data.incidenciasEmail}" validatorMessage="#{labels['dict.emailNoValido']}" update="messagesDialog" maxlength="100" requiredMessage="#{labels['dict.obligatorio.incidenciasEmail']}" required="#{empty param['formDialog:closeButton']}" readonly="#{dialogServicio.isModoConsulta() || estadoModoConsulta.escrituraRestringida}" styleClass="w95">
                             <f:validateRegex pattern="[\w\.-]*[a-zA-Z0-9_]@[\w\.-]*[a-zA-Z0-9]\.[a-zA-Z][a-zA-Z\.]*[a-zA-Z]"/>
                             <p:ajax partialSubmit="@this" update="messagesDialog :formDialog:bloqueValTxtEmailIncidencias" event="blur" process="@this"/>
                         </p:inputText>
@@ -366,7 +381,7 @@
                 <div class="form-row align-items-center">
                     <div class="form-group col-md-6">
                         <!--Aquí es mapear luego con los bools que tiene tipoTramitacion para ello-->
-                        <p:selectManyCheckbox id="canalesTramitacion" value="#{dialogServicio.canalesSeleccionados}" disabled="#{dialogServicio.isModoConsulta()}">
+                        <p:selectManyCheckbox id="canalesTramitacion" value="#{dialogServicio.canalesSeleccionados}" disabled="#{dialogServicio.isModoConsulta() || estadoModoConsulta.escrituraRestringida}" layout="grid" columns="3" styleClass="w95">
                             <f:selectItem itemLabel="#{labels['dict.telematico']}" itemValue="TEL" id="telematico"/>
                             <f:selectItem itemLabel="#{labels['dict.presencial']}" itemValue="PRE"/>
                             <f:selectItem itemLabel="#{labels['dict.telefonico']}" itemValue="TFN"/>
@@ -377,7 +392,7 @@
                     </div>
                     <div class="form-group col-md-4">
                         <h:panelGroup id="bloqueValTxtOpcionTelematica" layout="block">
-                        <p:selectOneMenu id="txtOpcionTelematica" value="#{dialogServicio.opcionTelematica}" requiredMessage="#{labels['dict.obligatorio.opcionTelematica']}" required="#{empty param['formDialog:closeButton'] and dialogServicio.canalesSeleccionados.contains('TEL')}" disabled="#{dialogServicio.isModoConsulta() ||                                                         !dialogServicio.canalesSeleccionados.contains('TEL')}" autoWidth="false">
+                        <p:selectOneMenu id="txtOpcionTelematica" value="#{dialogServicio.opcionTelematica}" requiredMessage="#{labels['dict.obligatorio.opcionTelematica']}" required="#{empty param['formDialog:closeButton'] and dialogServicio.canalesSeleccionados.contains('TEL')}" disabled="#{dialogServicio.isModoConsulta() || estadoModoConsulta.escrituraRestringida || !dialogServicio.canalesSeleccionados.contains('TEL')}" autoWidth="false">
                             <f:selectItem itemLabel="#{labels['dialogProcedimientoTramite.opcionTelematica.seleccione']}" itemValue="#{null}"/>
                             <f:selectItem itemLabel="#{labels['dialogProcedimientoTramite.opcionTelematica.seleccionePlataforma']}" itemValue="1"/>
                             <f:selectItem itemLabel="#{labels['dialogProcedimientoTramite.opcionTelematica.seleccioneUrl']}" itemValue="2"/>
@@ -396,7 +411,7 @@
                             <div class="form-grup col-md-4">
                         <h:panelGroup id="bloqueValTxtTraId" layout="block">
                                 <p:outputLabel styleClass="mr-2 mb-1 pt-0 negrita" value="#{labels['dict.identificador']}:" for="txtTraId" pt:aria-label="#{labels['dict.identificador']}:"/>
-                                <p:inputText id="txtTraId" readonly="#{dialogServicio.isModoConsulta() ||                                                         !dialogServicio.canalesSeleccionados.contains('TEL')}" value="#{dialogServicio.data.tipoTramitacion.tramiteId}" styleClass="w95" onblur="this.value = this.value.toUpperCase();" requiredMessage="#{labels['dict.obligatorio.identificador']}" required="#{empty param['formDialog:closeButton'] and dialogServicio.isOpcionTelematicaDatos()}" maxlength="255">
+                                <p:inputText id="txtTraId" readonly="#{dialogServicio.isModoConsulta() || estadoModoConsulta.escrituraRestringida || !dialogServicio.canalesSeleccionados.contains('TEL')}" value="#{dialogServicio.data.tipoTramitacion.tramiteId}" styleClass="w95" onblur="this.value = this.value.toUpperCase();" requiredMessage="#{labels['dict.obligatorio.identificador']}" required="#{empty param['formDialog:closeButton'] and dialogServicio.isOpcionTelematicaDatos()}" maxlength="255">
                                     <p:keyFilter regEx="/[0-9_-a-zA-Z\.]/i" preventPaste="false"/>
                                     <f:validateRegex pattern="^[0-9_-a-zA-Z\.]{1,50}$"/>
                                 <p:ajax event="blur" process="@this" update=":formDialog:bloqueValTxtTraId"/></p:inputText>
@@ -407,14 +422,14 @@
                             <div class="form-grup col-md-2">
                         <h:panelGroup id="bloqueValTxtTraVer" layout="block">
                                 <p:outputLabel styleClass="mr-2 mb-1 pt-0 negrita" value="#{labels['dialogServicio.version']}:" for="txtTraVer" pt:aria-label="#{labels['dialogServicio.version']}:"/>
-                                <p:inputText id="txtTraVer" decimalPlaces="0" value="#{dialogServicio.data.tipoTramitacion.tramiteVersion}" readonly="#{dialogServicio.isModoConsulta() ||                                                         !dialogServicio.canalesSeleccionados.contains('TEL')}" required="#{empty param['formDialog:closeButton'] and dialogServicio.isOpcionTelematicaDatos()}" requiredMessage="#{labels['dict.obligatorio.version']}" onkeypress="if(event.which &lt; 48 || event.which &gt; 57) return false;" width="100px" maxlength="10" style="width: 100px !important;"><p:ajax event="blur" process="@this" update=":formDialog:bloqueValTxtTraVer"/></p:inputText>
+                                <p:inputText id="txtTraVer" decimalPlaces="0" value="#{dialogServicio.data.tipoTramitacion.tramiteVersion}" readonly="#{dialogServicio.isModoConsulta() || estadoModoConsulta.escrituraRestringida || !dialogServicio.canalesSeleccionados.contains('TEL')}" required="#{empty param['formDialog:closeButton'] and dialogServicio.isOpcionTelematicaDatos()}" requiredMessage="#{labels['dict.obligatorio.version']}" onkeypress="if(event.which &lt; 48 || event.which &gt; 57) return false;" width="100px" maxlength="10" style="width: 100px !important;"><p:ajax event="blur" process="@this" update=":formDialog:bloqueValTxtTraVer"/></p:inputText>
 
                             </h:panelGroup>
                     </div>
                             <div class="form-group col-md-6">
                         <h:panelGroup id="bloqueValTxtTraPlat" layout="block">
                                 <p:outputLabel styleClass="mr-2 mb-1 pt-0 negrita" value="#{labels['dialogServicio.plataforma']}:" for="txtTraPlat" pt:aria-label="#{labels['dialogServicio.plataforma']}:"/>
-                                <p:selectOneMenu id="txtTraPlat" value="#{dialogServicio.data.tipoTramitacion.codPlatTramitacion}" styleClass="w95" autoWidth="false" required="#{empty param['formDialog:closeButton'] and dialogServicio.isOpcionTelematicaDatos()}" requiredMessage="#{labels['dict.obligatorio.plataformaTramitacion']}" disabled="#{dialogServicio.isModoConsulta() ||                                                         !dialogServicio.canalesSeleccionados.contains('TEL')}" converter="#{platTramitElectronicaConverter}">
+                                <p:selectOneMenu id="txtTraPlat" value="#{dialogServicio.data.tipoTramitacion.codPlatTramitacion}" styleClass="w95" autoWidth="false" required="#{empty param['formDialog:closeButton'] and dialogServicio.isOpcionTelematicaDatos()}" requiredMessage="#{labels['dict.obligatorio.plataformaTramitacion']}" disabled="#{dialogServicio.isModoConsulta() || estadoModoConsulta.escrituraRestringida || !dialogServicio.canalesSeleccionados.contains('TEL')}" converter="#{platTramitElectronicaConverter}">
                                     <f:selectItem itemLabel="#{labels['dialogUnidadAdministrativa.selecciona.tipo']}" itemValue="#{null}"/>
                                     <f:selectItems value="#{dialogServicio.platTramitElectronica}" var="plataforma" itemLabel="#{plataforma.identificador}" itemValue="#{plataforma}"/>
                                 <p:ajax event="change" process="@this" update=":formDialog:bloqueValTxtTraPlat"/></p:selectOneMenu>
@@ -434,7 +449,7 @@
                         <h:panelGroup id="bloqueValTxtTraUrl" layout="block" styleClass="#{dialogServicio.checkValores ? 'bloque-validacion-literal' : ''}">
                                 <p:outputLabel styleClass="mr-2 mb-1 pt-0 negrita" value="#{labels['dialogServicio.url']}:" for="txtTraUrl" pt:aria-label="#{labels['dialogServicio.url']}:"/>
                                 <my:literalComponent id="txtTraUrl" styleClass="w95" value="#{dialogServicio.data.tipoTramitacion.url}" required="#{dialogServicio.isOpcionTelematicaUrl()}" soloLecture="#{dialogServicio.isModoConsulta()}" idiomasObligatorios="#{sessionBean.getIdiomasObligatorios()}" idiomasPermitidos="#{sessionBean.getIdiomasPermitidos()}" idioma="#{dialogServicio.idioma}" literal="#{dialogServicio.data.tipoTramitacion.url}" nombreLiteral="#{labels['dialogServicio.url']}" maxlength="512" checkValores="#{dialogServicio.checkValores}" updateOnBlur=":formDialog:bloqueValTxtTraUrl">
-                                    <f:validator validatorId="es.caib.rolsac2.back.validators.ValidadorLiteral" readonly="#{dialogServicio.isModoConsulta() or  !dialogServicio.isOpcionTelematicaUrl()}"/>
+                                    <f:validator validatorId="es.caib.rolsac2.back.validators.ValidadorLiteral" readonly="#{dialogServicio.isModoConsulta() || estadoModoConsulta.escrituraRestringida || !dialogServicio.isOpcionTelematicaUrl()}"/>
                                 </my:literalComponent>
 
                             </h:panelGroup>
@@ -450,7 +465,7 @@
                 <div class="mt-2">
                     <div class="form-group col-md-12">
                         <p:outputLabel styleClass="mr-2 mb-1 pt-0 negrita" value="#{labels['dialogServicio.lopd.activo']}:" for="txtActivoLOPD" pt:aria-label="#{labels['dialogServicio.lopd.activo']}:"/>
-                        <p:selectBooleanCheckbox id="txtActivoLOPD" value="#{dialogServicio.data.activoLOPD}" readonly="#{dialogServicio.isModoConsulta()}">
+                        <p:selectBooleanCheckbox id="txtActivoLOPD" value="#{dialogServicio.data.activoLOPD}" readonly="#{dialogServicio.isModoConsulta() || estadoModoConsulta.escrituraRestringida}">
                             <p:ajax event="change" oncomplete="checkActivoLOPD();" update=":formDialog:panelDocumentoLOPD"/>
                         </p:selectBooleanCheckbox>
                     </div>
@@ -470,7 +485,7 @@
                     <div class="form-group col-md-12">
                         <h:panelGroup id="bloqueValTxtLopdFinalidad" layout="block">
                         <p:outputLabel styleClass="mr-2  pt-0 negrita" value="#{labels['dialogServicio.finalidad']}:" for="txtLopdFinalidad" pt:aria-label="#{labels['dialogServicio.finalidad']}:"/>
-                        <my:literalAreaComponent id="txtLopdFinalidad" literal="#{dialogServicio.data.lopdFinalidad}" soloLecture="#{dialogServicio.isModoConsulta()}" idioma="#{dialogServicio.idioma}" idiomasObligatorios="#{sessionBean.getIdiomasObligatorios()}" idiomasPermitidos="#{sessionBean.getIdiomasPermitidos()}" nombreLiteral="#{labels['dialogServicio.finalidad']}" checkValores="#{dialogServicio.checkValores}" updateOnBlur=":formDialog:bloqueValTxtLopdFinalidad">
+                        <my:literalAreaComponent id="txtLopdFinalidad" literal="#{dialogServicio.data.lopdFinalidad}" soloLecture="#{dialogServicio.isModoConsulta() || estadoModoConsulta.escrituraRestringida}" idioma="#{dialogServicio.idioma}" idiomasObligatorios="#{sessionBean.getIdiomasObligatorios()}" idiomasPermitidos="#{sessionBean.getIdiomasPermitidos()}" nombreLiteral="#{labels['dialogServicio.finalidad']}" checkValores="#{dialogServicio.checkValores}" updateOnBlur=":formDialog:bloqueValTxtLopdFinalidad">
                             <f:validator validatorId="es.caib.rolsac2.back.validators.ValidadorLiteral"/>
                         </my:literalAreaComponent>
                     </h:panelGroup>
@@ -479,7 +494,7 @@
                 <div id="filaLOPDLegitimacion" class="form-row">
                     <div class="form-group col-md-12">
                         <p:outputLabel styleClass="mr-2 mb-1 pt-0 negrita" value="#{labels['dialogServicio.legitimacion']}:" for="txtLegitimacion" pt:aria-label="#{labels['dialogServicio.legitimacion']}:"/>
-                        <p:selectOneMenu id="txtLegitimacion" value="#{dialogServicio.data.datosPersonalesLegitimacion}" styleClass="w95" autoWidth="false" disabled="#{dialogServicio.isModoConsulta()}" converter="#{tipoLegitimacionConverter}">
+                        <p:selectOneMenu id="txtLegitimacion" value="#{dialogServicio.data.datosPersonalesLegitimacion}" styleClass="w95" autoWidth="false" disabled="#{dialogServicio.isModoConsulta() || estadoModoConsulta.escrituraRestringida}" converter="#{tipoLegitimacionConverter}">
                             <f:selectItem itemLabel="#{labels['dialogServicio.selecciona']}" itemValue="#{null}"/>
                             <f:selectItems value="#{dialogServicio.listTipoLegitimacion}" var="tipoLegitimacion" itemLabel="#{tipoLegitimacion.descripcion.getTraduccionConValor(dialogServicio.idioma)}" itemValue="#{tipoLegitimacion}"/>
                         </p:selectOneMenu>
@@ -489,7 +504,7 @@
                     <div class="form-group col-md-12">
                         <h:panelGroup id="bloqueValTxtLopdDestinatario" layout="block">
                         <p:outputLabel styleClass="mr-2  pt-0 negrita" value="#{labels['dialogServicio.destinatario']}:" for="txtLopdDestinatario" pt:aria-label="#{labels['dialogServicio.destinatario']}:"/>
-                            <my:literalAreaComponent id="txtLopdDestinatario" styleClass="w95" literal="#{dialogServicio.data.lopdDestinatario}" soloLecture="#{dialogServicio.isModoConsulta()}" idioma="#{dialogServicio.idioma}" idiomasObligatorios="#{sessionBean.getIdiomasObligatorios()}" idiomasPermitidos="#{sessionBean.getIdiomasPermitidos()}" nombreLiteral="#{labels['dialogServicio.finalidad']}" checkValores="#{dialogServicio.checkValores}" updateOnBlur=":formDialog:bloqueValTxtLopdDestinatario">
+                            <my:literalAreaComponent id="txtLopdDestinatario" styleClass="w95" literal="#{dialogServicio.data.lopdDestinatario}" soloLecture="#{dialogServicio.isModoConsulta() || estadoModoConsulta.escrituraRestringida}" idioma="#{dialogServicio.idioma}" idiomasObligatorios="#{sessionBean.getIdiomasObligatorios()}" idiomasPermitidos="#{sessionBean.getIdiomasPermitidos()}" nombreLiteral="#{labels['dialogServicio.finalidad']}" checkValores="#{dialogServicio.checkValores}" updateOnBlur=":formDialog:bloqueValTxtLopdDestinatario">
                                 <f:validator validatorId="es.caib.rolsac2.back.validators.ValidadorLiteral"/>
                             </my:literalAreaComponent>
                     </h:panelGroup>
@@ -535,7 +550,7 @@
                 <f:facet name="acciones">
                     <p:commandButton title="#{labels['dict.nuevo']}" icon="pi pi-plus"
                                      styleClass="text-success"
-                                     disabled="#{dialogServicio.isModoConsulta()}"
+                                     disabled="#{dialogServicio.isModoConsulta() || estadoModoConsulta.escrituraRestringida}"
                                      process="@this"
                                      actionListener="#{dialogServicio.nuevoPubObjEnt()}"
                                      pt:aria-label="#{labels['dict.nuevo']}">
@@ -545,7 +560,7 @@
                     </p:commandButton>
                     <p:commandButton title="#{labels['dict.eliminar']}" icon="pi pi-minus"
                                      styleClass="text-danger"
-                                     disabled="#{dialogServicio.isModoConsulta()}"
+                                     disabled="#{dialogServicio.isModoConsulta() || estadoModoConsulta.escrituraRestringida}"
                                      action="#{dialogServicio.borrarPubObjEnt}"
                                      process="@this"
                                      update=":formDialog:messagesDialog :formDialog:moduloPublico"
@@ -618,13 +633,13 @@
                     </p:dataTable>
                 </div>
                 <div id="divNormativasBtns" class="col-2 p-1 d-flex flex-column align-content-center align-items-center">
-                    <p:commandButton title="#{labels['dict.nuevo']}" icon="pi pi-plus" styleClass="text-success" disabled="#{dialogServicio.isModoConsulta()}" process="@this" actionListener="#{dialogServicio.nuevaNormativa()}" pt:aria-label="#{labels['dict.nuevo']}">
+                    <p:commandButton title="#{labels['dict.nuevo']}" icon="pi pi-plus" styleClass="text-success" disabled="#{dialogServicio.isModoConsulta() || estadoModoConsulta.escrituraRestringida}" process="@this" actionListener="#{dialogServicio.nuevaNormativa()}" pt:aria-label="#{labels['dict.nuevo']}">
                         <p:ajax event="dialogReturn" listener="#{dialogServicio.returnDialogNormativa}" process="@this" update="dataNormativaProcedimiento"/>
                     </p:commandButton>
-                    <p:commandButton title="#{labels['dict.eliminar']}" icon="pi pi-minus" styleClass="text-danger" disabled="#{dialogServicio.isModoConsulta()}" action="#{dialogServicio.borrarNormativa}" process="@this" update="dataNormativaProcedimiento messagesDialog" pt:aria-label="#{labels['dict.eliminar']}"/>
+                    <p:commandButton title="#{labels['dict.eliminar']}" icon="pi pi-minus" styleClass="text-danger" disabled="#{dialogServicio.isModoConsulta() || estadoModoConsulta.escrituraRestringida}" action="#{dialogServicio.borrarNormativa}" process="@this" update="dataNormativaProcedimiento messagesDialog" pt:aria-label="#{labels['dict.eliminar']}"/>
                     <p:commandButton id="btnConsultarNormativa" title="#{labels['dict.consultar']}" icon="pi pi-eye" action="#{dialogServicio.consultarNormativa}" process="@this" update="dataNormativaProcedimiento messagesDialog" pt:aria-label="#{labels['dict.consultar']}"/>
-                    <p:commandButton id="btnSubirNormativa" title="#{labels['dict.subir']}" icon="pi pi-arrow-circle-up" action="#{dialogServicio.subirNormativa}" disabled="#{dialogServicio.isModoConsulta()}" process="@this" update="dataNormativaProcedimiento messagesDialog" pt:aria-label="#{labels['dict.subir']}"/>
-                    <p:commandButton id="btnBajarNormativa" title="#{labels['dict.bajar']}" icon="pi pi-arrow-circle-down" action="#{dialogServicio.bajarNormativa}" disabled="#{dialogServicio.isModoConsulta()}" process="@this" update="dataNormativaProcedimiento messagesDialog" pt:aria-label="#{labels['dict.bajar']}"/>
+                    <p:commandButton id="btnSubirNormativa" title="#{labels['dict.subir']}" icon="pi pi-arrow-circle-up" action="#{dialogServicio.subirNormativa}" disabled="#{dialogServicio.isModoConsulta() || estadoModoConsulta.escrituraRestringida}" process="@this" update="dataNormativaProcedimiento messagesDialog" pt:aria-label="#{labels['dict.subir']}"/>
+                    <p:commandButton id="btnBajarNormativa" title="#{labels['dict.bajar']}" icon="pi pi-arrow-circle-down" action="#{dialogServicio.bajarNormativa}" disabled="#{dialogServicio.isModoConsulta() || estadoModoConsulta.escrituraRestringida}" process="@this" update="dataNormativaProcedimiento messagesDialog" pt:aria-label="#{labels['dict.bajar']}"/>
                 </div>
             </div>
             <div class="row left-container mx-0 mb-2">
@@ -642,11 +657,11 @@
                     </p:dataTable>
                 </div>
                 <div class="col-2 p-1 d-flex flex-column align-content-center justify-content-center align-items-center">
-                        <p:commandButton id="btnAnadirTasaServicio" title="#{labels['dict.nuevo']}" icon="pi pi-plus" styleClass="text-success" disabled="#{dialogServicio.isModoConsulta() or dialogServicio.data.tasaServicio != null}" process="@this" actionListener="#{dialogServicio.nuevaTasaServicio()}" pt:aria-label="#{labels['dict.nuevo']}">
+                        <p:commandButton id="btnAnadirTasaServicio" title="#{labels['dict.nuevo']}" icon="pi pi-plus" styleClass="text-success" disabled="#{dialogServicio.isModoConsulta() || estadoModoConsulta.escrituraRestringida || dialogServicio.data.tasaServicio != null}" process="@this" actionListener="#{dialogServicio.nuevaTasaServicio()}" pt:aria-label="#{labels['dict.nuevo']}">
                         <p:ajax event="dialogReturn" listener="#{dialogServicio.returnDialogTasaServicio}" process="@this" update="dataTasaServicio btnAnadirTasaServicio"/>
                         </p:commandButton>
-                    <p:commandButton title="#{labels['dict.eliminar']}" icon="pi pi-minus" styleClass="text-danger" disabled="#{dialogServicio.isModoConsulta()}" action="#{dialogServicio.borrarTasaServicio}" process="@this" update="dataTasaServicio messagesDialog btnAnadirTasaServicio" pt:aria-label="#{labels['dict.eliminar']}"/>
-                    <p:commandButton title="#{labels['dict.editar']}" icon="pi pi-pencil" id="btnEditarTasaServicio" action="#{dialogServicio.editarTasaServicio}" rendered="#{!dialogServicio.isModoConsulta()}" disabled="#{dialogServicio.isModoConsulta()}" process="@this" update="dataTasaServicio messagesDialog" pt:aria-label="#{labels['dict.editar']}">
+                    <p:commandButton title="#{labels['dict.eliminar']}" icon="pi pi-minus" styleClass="text-danger" disabled="#{dialogServicio.isModoConsulta()||estadoModoConsulta.escrituraRestringida}" action="#{dialogServicio.borrarTasaServicio}" process="@this" update="dataTasaServicio messagesDialog btnAnadirTasaServicio" pt:aria-label="#{labels['dict.eliminar']}"/>
+                    <p:commandButton title="#{labels['dict.editar']}" icon="pi pi-pencil" id="btnEditarTasaServicio" action="#{dialogServicio.editarTasaServicio}" rendered="#{!dialogServicio.isModoConsulta()}" disabled="#{dialogServicio.isModoConsulta() || estadoModoConsulta.escrituraRestringida}" process="@this" update="dataTasaServicio messagesDialog" pt:aria-label="#{labels['dict.editar']}">
                         <p:ajax event="dialogReturn" listener="#{dialogServicio.returnDialogTasaServicio}" process="@this" update="dataTasaServicio"/>
                     </p:commandButton>
                     <p:commandButton title="#{labels['dict.consultar']}" icon="pi pi-eye" id="btnConsultarTasaServicio" action="#{dialogServicio.consultarTasaServicio}" rendered="#{dialogServicio.isModoConsulta()}" process="@this" update="dataTasaServicio messagesDialog" pt:aria-label="#{labels['dict.consultar']}">
@@ -680,17 +695,17 @@
                     </p:dataTable>
                 </div>
                 <div id="divDocsRelBtns" class="col-2 p-1 d-flex flex-column align-content-center align-items-center">
-                    <p:commandButton title="#{labels['dict.nuevo']}" icon="pi pi-plus" styleClass="text-success" disabled="#{dialogServicio.isModoConsulta()}" process="@this" actionListener="#{dialogServicio.nuevoDocumento()}" pt:aria-label="#{labels['dict.nuevo']}">
+                    <p:commandButton title="#{labels['dict.nuevo']}" icon="pi pi-plus" styleClass="text-success" disabled="#{dialogServicio.isModoConsulta() || estadoModoConsulta.escrituraRestringida}" process="@this" actionListener="#{dialogServicio.nuevoDocumento()}" pt:aria-label="#{labels['dict.nuevo']}">
                         <p:ajax event="dialogReturn" listener="#{dialogServicio.returnDialogDocumento}" process="@this" update="dataDocumentosRelacionados"/>
                     </p:commandButton>
-                    <p:commandButton title="#{labels['dict.eliminar']}" icon="pi pi-minus" styleClass="text-danger" disabled="#{dialogServicio.isModoConsulta()}" action="#{dialogServicio.borrarDocumento}" process="@this" update="dataDocumentosRelacionados messagesDialog" pt:aria-label="#{labels['dict.eliminar']}"/>
+                    <p:commandButton title="#{labels['dict.eliminar']}" icon="pi pi-minus" styleClass="text-danger" disabled="#{dialogServicio.isModoConsulta() || estadoModoConsulta}" action="#{dialogServicio.borrarDocumento}" process="@this" update="dataDocumentosRelacionados messagesDialog" pt:aria-label="#{labels['dict.eliminar']}"/>
                     <p:commandButton id="btnEditarDoc" title="#{labels['dict.editar']}" icon="pi pi-pencil" action="#{dialogServicio.editarDocumento}" rendered="#{!dialogServicio.isModoConsulta()}" process="@this" update="dataDocumentosRelacionados messagesDialog" pt:aria-label="#{labels['dict.editar']}">
                         <p:ajax event="dialogReturn" listener="#{dialogServicio.returnDialogDocumento}" process="@this" update="dataDocumentosRelacionados"/>
                     </p:commandButton>
-                    <p:commandButton id="btnConsultarDoc" title="#{labels['dict.consultar']}" icon="pi pi-eye" action="#{dialogServicio.consultarDocumento}" rendered="#{dialogServicio.isModoConsulta()}" process="@this" update="dataDocumentosRelacionados messagesDialog" pt:aria-label="#{labels['dict.consultar']}">
+                    <p:commandButton id="btnConsultarDoc" title="#{labels['dict.consultar']}" icon="pi pi-eye" action="#{dialogServicio.consultarDocumento}" rendered="#{dialogServicio.isModoConsulta() }" process="@this" update="dataDocumentosRelacionados messagesDialog" pt:aria-label="#{labels['dict.consultar']}">
                     </p:commandButton>
-                    <p:commandButton id="btnSubirDocumento" title="#{labels['dict.subir']}" icon="pi pi-arrow-circle-up" action="#{dialogServicio.subirDocumento}" disabled="#{dialogServicio.isModoConsulta()}" process="@this" update="dataDocumentosRelacionados messagesDialog" pt:aria-label="#{labels['dict.subir']}"/>
-                    <p:commandButton id="btnBajarDocumento" title="#{labels['dict.bajar']}" icon="pi pi-arrow-circle-down" action="#{dialogServicio.bajarDocumento}" disabled="#{dialogServicio.isModoConsulta()}" process="@this" update="dataDocumentosRelacionados messagesDialog" pt:aria-label="#{labels['dict.bajar']}"/>
+                    <p:commandButton id="btnSubirDocumento" title="#{labels['dict.subir']}" icon="pi pi-arrow-circle-up" action="#{dialogServicio.subirDocumento}" disabled="#{dialogServicio.isModoConsulta() || estadoModoConsulta.escrituraRestringida}" process="@this" update="dataDocumentosRelacionados messagesDialog" pt:aria-label="#{labels['dict.subir']}"/>
+                    <p:commandButton id="btnBajarDocumento" title="#{labels['dict.bajar']}" icon="pi pi-arrow-circle-down" action="#{dialogServicio.bajarDocumento}" disabled="#{dialogServicio.isModoConsulta() || estadoModoConsulta.escrituraRestringida}" process="@this" update="dataDocumentosRelacionados messagesDialog" pt:aria-label="#{labels['dict.bajar']}"/>
                 </div>
             </div>
             <!-- Componente lateral unificado: el LOPD solo es obligatorio para Mover flujo. -->
@@ -720,7 +735,7 @@
                     <f:facet name="acciones">
                         <p:commandButton id="btnNuevoDocLOPD" title="#{labels['dict.nuevo']}"
                                          icon="pi pi-plus" styleClass="text-success"
-                                         disabled="#{dialogServicio.isModoConsulta() or not empty dialogServicio.data.documentosLOPD}"
+                                         disabled="#{dialogServicio.isModoConsulta() || estadoModoConsulta.escrituraRestringida || not empty dialogServicio.data.documentosLOPD}"
                                          process="@this" actionListener="#{dialogServicio.nuevoDocumentoLOPD()}"
                                          pt:aria-label="#{labels['dict.nuevo']}">
                             <p:ajax event="dialogReturn" listener="#{dialogServicio.returnDialogDocumentoLOPD}"
@@ -728,7 +743,7 @@
                         </p:commandButton>
                         <p:commandButton id="btnEliminarDocLOPD" title="#{labels['dict.eliminar']}"
                                          icon="pi pi-minus" styleClass="text-danger"
-                                         disabled="#{dialogServicio.isModoConsulta() or empty dialogServicio.data.documentosLOPD}"
+                                         disabled="#{dialogServicio.isModoConsulta() || estadoModoConsulta.escrituraRestringida || empty dialogServicio.data.documentosLOPD}"
                                          action="#{dialogServicio.borrarDocumentoLOPD}" process="@this"
                                          update=":formDialog:panelDocumentoLOPD :formDialog:messagesDialog"
                                          pt:aria-label="#{labels['dict.eliminar']}"/>
@@ -737,7 +752,7 @@
                                          process="@this"
                                          update="dataDocumentosLopd :formDialog:messagesDialog"
                                          rendered="#{not dialogServicio.isModoConsulta()}"
-                                         disabled="#{dialogServicio.isModoConsulta() or empty dialogServicio.data.documentosLOPD}"
+                                         disabled="#{dialogServicio.isModoConsulta() || estadoModoConsulta.escrituraRestringida || empty dialogServicio.data.documentosLOPD}"
                                          pt:aria-label="#{labels['dict.editar']}">
                             <p:ajax event="dialogReturn" listener="#{dialogServicio.returnDialogDocumentoLOPD}"
                                     process="@this" update=":formDialog:panelDocumentoLOPD"/>
@@ -899,9 +914,14 @@
         <div class="d-flex flex-column flex-sm-row align-items-center mb-2 mb-sm-0" style="gap: 5px;">
             <p:outputLabel value="#{labels['dialogServicio.estado']}:" for="txtWorkFlow" pt:aria-label="#{labels['dialogServicio.estado']}:"/>
             <p:inputText id="txtWorkFlow" value="#{empty dialogServicio.estadoProcedimiento ? '' : labels['TypeProcedimientoEstado.' += dialogServicio.estadoProcedimiento.toString()]}" styleClass="wf-field" style="min-width: 250px;" readonly="true"/>
-            <p:commandButton value="#{labels['dialogServicio.seguirFlujo']}" icon="pi pi-arrow-right" action="#{dialogServicio.guardarFlujo}" styleClass="btn-footer" style="white-space: nowrap;text-align: center;" process="@all" readonly="#{empty dialogServicio.data.codigo}" update="messagesDialog formDatos formDatosPublicacion formDatosContacto panelOrganos panelCanales formDatosLOPD :formDialog:moduloPublico :formDialog:panelDocumentoLOPD :formDialog:panelTemas" rendered="#{dialogServicio.mostrarBtnFlujo}" pt:aria-label="#{labels['dialogServicio.seguirFlujo']}" id="btnGuardarFlujo" oncomplete="checkUAraiz()">
-                <p:ajax event="dialogReturn" listener="#{dialogServicio.returnDialogFlujo}" process="@this" update="messagesDialog formDatosContacto"/>
-            </p:commandButton>
+            <h:panelGroup id="accionFlujo" layout="block">
+                <p:commandButton value="#{labels['dialogServicio.seguirFlujo']}" icon="pi pi-arrow-right" action="#{dialogServicio.guardarFlujo}" styleClass="btn-footer" style="white-space: nowrap;text-align: center;" process="@all" readonly="#{empty dialogServicio.data.codigo}"
+                                 update="messagesDialog formDatos formDatosPublicacion formDatosContacto panelOrganos panelCanales formDatosLOPD :formDialog:moduloPublico :formDialog:panelDocumentoLOPD :formDialog:panelTemas"
+                                 rendered="#{dialogServicio.mostrarBtnFlujo}"
+                                 pt:aria-label="#{labels['dialogServicio.seguirFlujo']}" id="btnGuardarFlujo" oncomplete="checkUAraiz()" disabled="#{estadoModoConsulta.escrituraRestringida}">
+                    <p:ajax event="dialogReturn" listener="#{dialogServicio.returnDialogFlujo}" process="@this" update="messagesDialog formDatosContacto"/>
+                </p:commandButton>
+            </h:panelGroup>
             <p:commandButton value="#{labels['dict.mensajes']}" icon="pi pi-inbox" action="#{dialogServicio.verMensajes}" styleClass="btn-footer" process="@this" readonly="#{empty dialogServicio.data.codigo}" update="messagesDialog" rendered="#{dialogServicio.mostrarBtnMensajes}" pt:aria-label="#{labels['dict.mensajes']}">
                 <p:ajax event="dialogReturn" listener="#{dialogServicio.returnDialogMensajes}" process="@this"/>
             </p:commandButton>
@@ -926,8 +946,13 @@
     </ui:define>
     <ui:define name="contentFooterDialogRight">
         <p:commandButton id="closeButton" action="#{dialogServicio.cerrar}" value="#{labels['dict.cerrar']}" process="@this" pt:aria-label="#{labels['dict.cerrar']}"/>
-        <p:commandButton action="#{dialogServicio.guardar}" value="#{labels['dict.guardar']}" update="messagesDialog formDatos panelOrganos panelDatosPublicacion formDatosSIA formDatosContacto panelCanales formDatosLOPD :formDialog:moduloPublico :formDialog:panelDocumentoLOPD :formDialog:panelTemas" rendered="#{dialogServicio.mostrarBotonGuardar()}" process="@all" pt:aria-label="#{labels['dict.guardar']}" id="btnGuardar" oncomplete="checkUAraiz()"/>
-
+        <h:panelGroup id="accionesGuardar" layout="block">
+          <p:commandButton action="#{dialogServicio.guardar}"
+                value="#{labels['dict.guardar']}"
+                update="messagesDialog formDatos panelOrganos panelDatosPublicacion formDatosSIA formDatosContacto panelCanales formDatosLOPD :formDialog:moduloPublico :formDialog:panelDocumentoLOPD :formDialog:panelTemas" rendered="#{dialogServicio.mostrarBotonGuardar()}" process="@all"
+                pt:aria-label="#{labels['dict.guardar']}" id="btnGuardar" oncomplete="checkUAraiz()"
+                disabled="#{estadoModoConsulta.escrituraRestringida}"/>
+        </h:panelGroup>
     </ui:define>
 </ui:composition>
 </html>

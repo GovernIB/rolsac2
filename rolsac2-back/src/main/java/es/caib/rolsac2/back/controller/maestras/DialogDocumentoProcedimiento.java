@@ -136,6 +136,10 @@ public class DialogDocumentoProcedimiento extends AbstractController implements 
 
     public void guardar() {
 
+        if (impedirEscrituraPorModoConsulta()) {
+            return;
+        }
+
         if (!verificarGuardar()) {
             return;
         }

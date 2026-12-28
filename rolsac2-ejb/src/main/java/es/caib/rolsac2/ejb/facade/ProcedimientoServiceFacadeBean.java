@@ -20,11 +20,8 @@ import es.caib.rolsac2.persistence.model.*;
 import es.caib.rolsac2.persistence.model.traduccion.JProcedimientoTasaTraduccion;
 import es.caib.rolsac2.persistence.model.traduccion.JProcedimientoWorkflowTraduccion;
 import es.caib.rolsac2.persistence.repository.*;
-import es.caib.rolsac2.service.exception.AuditoriaException;
-import es.caib.rolsac2.service.exception.DatoDuplicadoException;
-import es.caib.rolsac2.service.exception.RecursoNoEncontradoException;
-import es.caib.rolsac2.service.exception.SeccionResponsablePendienteException;
-import es.caib.rolsac2.service.exception.SeccionResponsableCaducadaException;
+import es.caib.rolsac2.service.exception.*;
+import es.caib.rolsac2.service.facade.ModoConsultaServiceFacade;
 import es.caib.rolsac2.service.facade.ProcedimientoServiceFacade;
 import es.caib.rolsac2.service.facade.SeccionResponsableServiceFacade;
 import es.caib.rolsac2.service.model.*;
@@ -151,9 +148,13 @@ public class ProcedimientoServiceFacadeBean implements ProcedimientoServiceFacad
     @Inject
     SeccionResponsableConverter seccionResponsableConverter;
 
+    @Inject
+    ModoConsultaServiceFacade modoConsultaServiceFacade;
+
     @Override
     @RolesAllowed({TypePerfiles.ADMINISTRADOR_CONTENIDOS_VALOR, TypePerfiles.ADMINISTRADOR_ENTIDAD_VALOR, TypePerfiles.SUPER_ADMINISTRADOR_VALOR, TypePerfiles.GESTOR_VALOR, TypePerfiles.INFORMADOR_VALOR})
     public Long create(ProcedimientoBaseDTO dto, TypePerfiles perfil, String ruta) throws RecursoNoEncontradoException, DatoDuplicadoException {
+        modoConsultaServiceFacade.comprobarEscrituraPermitida();
         return create(dto, perfil, true, ruta);
     }
 
@@ -281,7 +282,7 @@ public class ProcedimientoServiceFacadeBean implements ProcedimientoServiceFacad
         if (seccionActual != null
                 && TypeEstadoSeccionResp.PENDIENTE.getCode().equals(seccionActual.getEstado())
                 && (propuesta != null || dto.getSeccionResponsable() == null
-                    || !Objects.equals(seccionActual.getCodigo(), dto.getSeccionResponsable().getCodigo()))) {
+                || !Objects.equals(seccionActual.getCodigo(), dto.getSeccionResponsable().getCodigo()))) {
             throw new SeccionResponsablePendienteException();
         }
 
@@ -395,6 +396,7 @@ public class ProcedimientoServiceFacadeBean implements ProcedimientoServiceFacad
     @Override
     @RolesAllowed({TypePerfiles.ADMINISTRADOR_CONTENIDOS_VALOR, TypePerfiles.ADMINISTRADOR_ENTIDAD_VALOR, TypePerfiles.SUPER_ADMINISTRADOR_VALOR, TypePerfiles.GESTOR_VALOR, TypePerfiles.INFORMADOR_VALOR})
     public void update(ProcedimientoBaseDTO dto, ProcedimientoBaseDTO dtoAntiguo, TypePerfiles perfil, Long idEntidad, String ruta) throws RecursoNoEncontradoException {
+        modoConsultaServiceFacade.comprobarEscrituraPermitida();
         JProcedimientoWorkflow jProcWF = procedimientoRepository.getWF(dto.getCodigo(), dto.getWorkflow().getValor());
         this.updateWF(dto, jProcWF, ruta);
         TypeIndexacion tipo = (dto instanceof ProcedimientoDTO) ? TypeIndexacion.PROCEDIMIENTO : TypeIndexacion.SERVICIO;
@@ -514,6 +516,7 @@ public class ProcedimientoServiceFacadeBean implements ProcedimientoServiceFacad
     @Override
     @RolesAllowed({TypePerfiles.ADMINISTRADOR_CONTENIDOS_VALOR, TypePerfiles.ADMINISTRADOR_ENTIDAD_VALOR, TypePerfiles.SUPER_ADMINISTRADOR_VALOR, TypePerfiles.GESTOR_VALOR, TypePerfiles.INFORMADOR_VALOR})
     public void deleteWF(Long idWF, String usuario, TypePerfiles perfil) throws RecursoNoEncontradoException {
+        modoConsultaServiceFacade.comprobarEscrituraPermitida();
         JProcedimientoWorkflow jprocWF = procedimientoRepository.getWFByCodigoWF(idWF);
 
         // cuando un procedimiento este publicado o cerrado no se puede borrar el estado
@@ -545,6 +548,8 @@ public class ProcedimientoServiceFacadeBean implements ProcedimientoServiceFacad
     @RolesAllowed({TypePerfiles.ADMINISTRADOR_CONTENIDOS_VALOR, TypePerfiles.ADMINISTRADOR_ENTIDAD_VALOR, TypePerfiles.SUPER_ADMINISTRADOR_VALOR, TypePerfiles.GESTOR_VALOR, TypePerfiles.INFORMADOR_VALOR})
     public void deleteProcedimientoCompleto(Long id) {
 
+        modoConsultaServiceFacade.comprobarEscrituraPermitida();
+
         // Primero borramos las auditorias asociadas al procedimiento
         auditoriaRepository.borrarAuditoriasByIdProcedimiento(id);
         // Borramos los workflows asociados
@@ -554,6 +559,7 @@ public class ProcedimientoServiceFacadeBean implements ProcedimientoServiceFacad
     @Override
     @RolesAllowed({TypePerfiles.ADMINISTRADOR_CONTENIDOS_VALOR, TypePerfiles.ADMINISTRADOR_ENTIDAD_VALOR, TypePerfiles.SUPER_ADMINISTRADOR_VALOR, TypePerfiles.GESTOR_VALOR, TypePerfiles.INFORMADOR_VALOR})
     public Long generarModificacion(Long codigoWFPub, String usuario, TypePerfiles perfil, String ruta) {
+        modoConsultaServiceFacade.comprobarEscrituraPermitida();
         ProcedimientoBaseDTO procPublicado = getProcedimientoDTOByCodigoWF(codigoWFPub);
         Literal urlPDU = procPublicado.getUrlPdu(); // Se guarda la URL PDU para el procedimiento publicado
         ProcedimientoBaseDTO procModificar = limpiar(procPublicado, ruta);
@@ -1317,6 +1323,7 @@ public class ProcedimientoServiceFacadeBean implements ProcedimientoServiceFacad
     @Override
     @RolesAllowed({TypePerfiles.ADMINISTRADOR_CONTENIDOS_VALOR, TypePerfiles.ADMINISTRADOR_ENTIDAD_VALOR, TypePerfiles.SUPER_ADMINISTRADOR_VALOR, TypePerfiles.GESTOR_VALOR, TypePerfiles.INFORMADOR_VALOR})
     public Long createProcedimientoTramite(ProcedimientoTramiteDTO dto) throws RecursoNoEncontradoException, DatoDuplicadoException {
+        modoConsultaServiceFacade.comprobarEscrituraPermitida();
         // Comprovam que el codiSia no existeix ja (
         if (dto.getCodigo() != null) { // .isPresent()) {
             throw new DatoDuplicadoException(dto.getCodigo());
@@ -1329,6 +1336,7 @@ public class ProcedimientoServiceFacadeBean implements ProcedimientoServiceFacad
     @Override
     @RolesAllowed({TypePerfiles.ADMINISTRADOR_CONTENIDOS_VALOR, TypePerfiles.ADMINISTRADOR_ENTIDAD_VALOR, TypePerfiles.SUPER_ADMINISTRADOR_VALOR, TypePerfiles.GESTOR_VALOR, TypePerfiles.INFORMADOR_VALOR})
     public void updateProcedimientoTramite(ProcedimientoTramiteDTO dto) throws RecursoNoEncontradoException {
+        modoConsultaServiceFacade.comprobarEscrituraPermitida();
         JProcedimientoTramite entidad = procedimientoTramiteRepository.getReference(dto.getCodigo());
         procedimientoTramiteConverter.mergeEntity(entidad, dto);
         procedimientoTramiteRepository.update(entidad);
@@ -1337,6 +1345,7 @@ public class ProcedimientoServiceFacadeBean implements ProcedimientoServiceFacad
     @Override
     @RolesAllowed({TypePerfiles.ADMINISTRADOR_CONTENIDOS_VALOR, TypePerfiles.ADMINISTRADOR_ENTIDAD_VALOR, TypePerfiles.SUPER_ADMINISTRADOR_VALOR, TypePerfiles.GESTOR_VALOR, TypePerfiles.INFORMADOR_VALOR})
     public void deleteProcedimientoTramite(Long id) throws RecursoNoEncontradoException {
+        modoConsultaServiceFacade.comprobarEscrituraPermitida();
         JProcedimientoTramite entidad = procedimientoTramiteRepository.getReference(id);
         procedimientoTramiteRepository.delete(entidad);
     }
@@ -1345,6 +1354,7 @@ public class ProcedimientoServiceFacadeBean implements ProcedimientoServiceFacad
     @RolesAllowed({TypePerfiles.ADMINISTRADOR_CONTENIDOS_VALOR, TypePerfiles.ADMINISTRADOR_ENTIDAD_VALOR, TypePerfiles.SUPER_ADMINISTRADOR_VALOR, TypePerfiles.GESTOR_VALOR, TypePerfiles.INFORMADOR_VALOR})
     public void guardarFlujo(ProcedimientoBaseDTO data, ProcedimientoBaseDTO dataDefinitivo, TypeProcedimientoEstado estadoDestino, String mensajes, TypePerfiles perfil, boolean pendienteMensajeSupervisor, boolean pendienteMensajesGestor, Long idEntidad, String ruta) throws SeccionResponsablePendienteException {
 
+        modoConsultaServiceFacade.comprobarEscrituraPermitida();
         validarSeccionResponsableParaFlujo(data);
         final TypeProcedimientoEstado estadoAnterior = data.getEstado();
 

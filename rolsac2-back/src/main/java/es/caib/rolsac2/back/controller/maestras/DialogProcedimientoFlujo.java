@@ -208,6 +208,9 @@ public class DialogProcedimientoFlujo extends AbstractController implements Seri
     }
 
     public void guardarOEnviarMail() {
+        if (impedirEscrituraPorModoConsulta()) {
+            return;
+        }
         if (!isAdministradorContenidos()) {
             checkMail = false;
         }
@@ -354,6 +357,10 @@ public class DialogProcedimientoFlujo extends AbstractController implements Seri
     }
 
     public void guardar(boolean emailEnviado) {
+
+        if (impedirEscrituraPorModoConsulta()) {
+            return;
+        }
 
         final DialogResult result = new DialogResult();
         if (mostrarEstados && estadoSeleccionado == null) {

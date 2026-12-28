@@ -2,6 +2,7 @@ package es.caib.rolsac2.back.controller.maestras;
 
 
 import es.caib.rolsac2.back.controller.AbstractController;
+import es.caib.rolsac2.back.controller.comun.EstadoModoConsulta;
 import es.caib.rolsac2.back.controller.comun.UtilsArbolTemas;
 import es.caib.rolsac2.back.model.DialogResult;
 import es.caib.rolsac2.back.model.RespuestaFlujo;
@@ -28,6 +29,7 @@ import org.slf4j.LoggerFactory;
 import javax.ejb.EJB;
 import javax.faces.context.FacesContext;
 import javax.faces.view.ViewScoped;
+import javax.inject.Inject;
 import javax.inject.Named;
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
@@ -77,6 +79,9 @@ public class ViewServicios extends AbstractController implements Serializable {
     private List<TemaGridDTO> temasPadre;
     private List<String> canalesSeleccionadosDetalle = new ArrayList<>();
     private Integer opcionTelematica = null;
+
+    @Inject
+    private EstadoModoConsulta estadoModoConsulta;
 
     //private List<Long> codigosUaDescendientesGestor;
 
@@ -332,20 +337,32 @@ public class ViewServicios extends AbstractController implements Serializable {
             return;
         }
 
+        if (estadoModoConsulta.isEscrituraRestringida()) {
+            if (mostrarConsultar(datoSeleccionado)
+                    || mostrarEditar(datoSeleccionado)) {
+                consultarProcedimiento();
+            }
+            return;
+        }
+
         if (mostrarConsultar(datoSeleccionado) && mostrarEditar(datoSeleccionado)) {
             return;
-        } else {
-            if (mostrarConsultar(datoSeleccionado)) {
-                consultarProcedimiento();
-            } else if (mostrarEditar(datoSeleccionado)) {
-                editarProcedimiento();
-            } else {
-                return;
-            }
+        }
+
+        if (mostrarConsultar(datoSeleccionado)) {
+            consultarProcedimiento();
+        } else if (mostrarEditar(datoSeleccionado)) {
+            editarProcedimiento();
         }
     }
 
     public void editarProcedimiento() {
+
+        if (estadoModoConsulta.isEscrituraRestringida()) {
+            consultarProcedimiento();
+            return;
+        }
+
         if (datoSeleccionado == null) {
             UtilJSF.addMessageContext(TypeNivelGravedad.INFO, getLiteral("dict.info"), getLiteral("msg.seleccioneElemento"));
         } else {
@@ -386,6 +403,15 @@ public class ViewServicios extends AbstractController implements Serializable {
      * para no depender del estado interno de datoSeleccionado.
      */
     public void editarServicioSinPreguntar(Long codigoServ, Long idProcMod, Long idProcPub, Boolean comun) {
+
+        if (estadoModoConsulta.isEscrituraRestringida()) {
+            limpiarPendiente();
+            UtilJSF.addMessageContext(
+                    TypeNivelGravedad.WARNING,
+                    getLiteral("modoConsulta.aviso")
+            );
+            return;
+        }
         if (codigoServ == null && idProcMod == null && idProcPub == null) {
             UtilJSF.addMessageContext(TypeNivelGravedad.INFO, getLiteral("dict.info"), getLiteral("msg.seleccioneElemento"));
             return;

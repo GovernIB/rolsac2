@@ -49,7 +49,7 @@ public class JAlerta extends BaseEntity {
     /**
      * UA cuando ambito es UA.
      */
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @ManyToOne(fetch = FetchType.LAZY, optional = true)
     @JoinColumn(name = "ALER_CODUNA", nullable = true)
     private JUnidadAdministrativa unidadAdministrativa;
 

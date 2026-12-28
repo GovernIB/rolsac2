@@ -84,6 +84,10 @@ public class DialogDocumentoProcedimientoLOPD extends AbstractController impleme
     }
 
     public void guardar() {
+        if (impedirEscrituraPorModoConsulta()) {
+            return;
+        }
+
         if (!verificarGuardar()) {
             return;
         }

@@ -1,6 +1,7 @@
 package es.caib.rolsac2.back.controller.maestras;
 
 import es.caib.rolsac2.back.controller.AbstractController;
+import es.caib.rolsac2.back.controller.comun.EstadoModoConsulta;
 import es.caib.rolsac2.back.model.DialogResult;
 import es.caib.rolsac2.back.utils.UtilJSF;
 import es.caib.rolsac2.service.facade.MaestrasSupServiceFacade;
@@ -17,6 +18,7 @@ import org.slf4j.LoggerFactory;
 
 import javax.ejb.EJB;
 import javax.faces.view.ViewScoped;
+import javax.inject.Inject;
 import javax.inject.Named;
 import java.io.Serializable;
 import java.util.*;
@@ -75,6 +77,9 @@ public class DialogProcedimientoTramite extends AbstractController implements Se
     private Literal comunUA;
 
     boolean procedimientoComun;
+
+    @Inject
+    protected EstadoModoConsulta estadoModoConsulta;
 
     public boolean isCheckValores() {
         // En JSF, si falla un required, el metodo action puede no ejecutarse.
@@ -274,6 +279,9 @@ public class DialogProcedimientoTramite extends AbstractController implements Se
     }
 
     public void guardar() {
+        if (impedirEscrituraPorModoConsulta()) {
+            return;
+        }
         checkValores = true;
 
         this.data.setTramitPresencial(canalesSeleccionados.contains("PRE"));
@@ -386,6 +394,14 @@ public class DialogProcedimientoTramite extends AbstractController implements Se
 
 
     public void abrirDialogDocumento(TypeModoAcceso modoAcceso) {
+        if (estadoModoConsulta.isEscrituraRestringida()) {
+            if (modoAcceso == TypeModoAcceso.ALTA) {
+                impedirEscrituraPorModoConsulta();
+                return;
+            }
+
+            modoAcceso = TypeModoAcceso.CONSULTA;
+        }
         final Map<String, String> params = new HashMap<>();
         params.put(TypeParametroVentana.ID.toString(), data.getCodigo() == null ? "" : data.getCodigo().toString());
         if (modoAcceso == TypeModoAcceso.CONSULTA || modoAcceso == TypeModoAcceso.EDICION) {
@@ -487,6 +503,14 @@ public class DialogProcedimientoTramite extends AbstractController implements Se
 
 
     public void abrirDialogModelo(TypeModoAcceso modoAcceso) {
+        if (estadoModoConsulta.isEscrituraRestringida()) {
+            if (modoAcceso == TypeModoAcceso.ALTA) {
+                impedirEscrituraPorModoConsulta();
+                return;
+            }
+
+            modoAcceso = TypeModoAcceso.CONSULTA;
+        }
         final Map<String, String> params = new HashMap<>();
         params.put(TypeParametroVentana.ID.toString(), data.getCodigo() == null ? "" : data.getCodigo().toString());
         if (modoAcceso == TypeModoAcceso.CONSULTA || modoAcceso == TypeModoAcceso.EDICION) {
@@ -585,6 +609,14 @@ public class DialogProcedimientoTramite extends AbstractController implements Se
     }
 
     public void abrirDialogTasa(TypeModoAcceso modoAcceso) {
+        if (estadoModoConsulta.isEscrituraRestringida()) {
+            if (modoAcceso == TypeModoAcceso.ALTA) {
+                impedirEscrituraPorModoConsulta();
+                return;
+            }
+
+            modoAcceso = TypeModoAcceso.CONSULTA;
+        }
         final Map<String, String> params = new HashMap<>();
         params.put(TypeParametroVentana.ID.toString(), data.getCodigo() == null ? "" : data.getCodigo().toString());
         if (modoAcceso == TypeModoAcceso.CONSULTA || modoAcceso == TypeModoAcceso.EDICION) {

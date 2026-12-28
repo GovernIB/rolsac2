@@ -206,7 +206,8 @@ Pàgina amb el llistat de normativas
                                              iconPos="top"
                                              aria-label="#{labels['dialogTraspasoBOIB.titulo']}"
                                              actionListener="#{viewNormativa.abrirTraspaso}"
-                                             process="@this" styleClass="mr-2" rendered="#{!viewNormativa.isModoConsulta()}">
+                                             process="@this" styleClass="mr-2" rendered="#{!viewNormativa.isModoConsulta()}"
+                                             disabled="#{estadoModoConsulta.escrituraRestringida}">
                                 <p:ajax event="dialogReturn" listener="#{viewNormativa.returnDialogoTraspaso}"
                                         update="messages"/>
                             </p:commandButton>
@@ -214,7 +215,8 @@ Pàgina amb el llistat de normativas
                                              iconPos="top" styleClass="mr-2"
                                              aria-label="#{labels['dict.nuevo']}"
                                              actionListener="#{viewNormativa.nuevaNormativa}"
-                                             process="@this" rendered="#{!viewNormativa.isModoConsulta()}">
+                                             process="@this" rendered="#{!viewNormativa.isModoConsulta()}"
+                                             disabled="#{estadoModoConsulta.escrituraRestringida}">
                                 <p:ajax event="dialogReturn" listener="#{viewNormativa.returnDialogo}"
                                         update="messages dataTable"/>
                             </p:commandButton>
@@ -222,20 +224,20 @@ Pàgina amb el llistat de normativas
                                              aria-label="#{labels['dict.editar']}"
                                              actionListener="#{viewNormativa.editarNormativa}" styleClass="mr-2"
                                              process="@form" update="messages" rendered="#{!viewNormativa.isModoConsulta()}"
-                                             disabled="#{viewNormativa.datoSeleccionado == null}">
+                                             disabled="#{viewNormativa.datoSeleccionado == null || estadoModoConsulta.escrituraRestringida}">
                                 <p:ajax event="dialogReturn" listener="#{viewNormativa.returnDialogo}"
                                         update="messages dataTable"/>
                             </p:commandButton>
                             <p:commandButton id="btnConsultar" value="#{labels['dict.consultar']}" icon="pi pi-pencil" iconPos="top"
                                              aria-label="#{labels['dict.consultar']}"
                                              actionListener="#{viewNormativa.consultarNormativa()}" styleClass="mr-2"
-                                             process="@form" update="messages" rendered="#{viewNormativa.isModoConsulta()}">
+                                             process="@form" update="messages" rendered="#{viewNormativa.isModoConsulta() || estadoModoConsulta.escrituraRestringida}">
                             </p:commandButton>
                             <p:commandButton id="btnBorrar" value="#{labels['dict.borrar']}" icon="pi pi-trash" iconPos="top"
                                              aria-label="#{labels['dict.borrar']}"
                                              action="#{viewNormativa.borrarNormativa}" styleClass="mr-2"
                                              process="@form" update="messages dataTable"
-                                             disabled="#{viewNormativa.datoSeleccionado == null}">
+                                             disabled="#{viewNormativa.datoSeleccionado == null || estadoModoConsulta.escrituraRestringida}">
                                 <p:confirm message="#{labels['msg.eliminarRegistro']}"/>
                             </p:commandButton>
                         </div>

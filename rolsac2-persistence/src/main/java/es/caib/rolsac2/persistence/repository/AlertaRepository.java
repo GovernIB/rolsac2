@@ -5,6 +5,7 @@ import es.caib.rolsac2.service.model.AlertaDTO;
 import es.caib.rolsac2.service.model.AlertaGridDTO;
 import es.caib.rolsac2.service.model.filtro.AlertaFiltro;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
@@ -80,4 +81,12 @@ public interface AlertaRepository extends CrudRepository<JAlerta, Long> {
      * @param identificadorUsuario
      */
     void marcarAlertaLeida(Long codigo, String identificadorUsuario);
+
+
+    /**
+     * Obtener fecha actual
+     *
+     * @return fecha actual
+     */
+    Date obtenerFechaActual();
 }

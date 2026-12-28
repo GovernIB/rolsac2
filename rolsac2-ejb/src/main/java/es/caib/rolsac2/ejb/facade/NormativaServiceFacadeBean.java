@@ -14,6 +14,7 @@ import es.caib.rolsac2.persistence.model.*;
 import es.caib.rolsac2.persistence.repository.*;
 import es.caib.rolsac2.service.exception.DatoDuplicadoException;
 import es.caib.rolsac2.service.exception.RecursoNoEncontradoException;
+import es.caib.rolsac2.service.facade.ModoConsultaServiceFacade;
 import es.caib.rolsac2.service.facade.NormativaServiceFacade;
 import es.caib.rolsac2.service.model.*;
 import es.caib.rolsac2.service.model.exportar.ExportarDatos;
@@ -85,9 +86,14 @@ public class NormativaServiceFacadeBean implements NormativaServiceFacade {
     @Inject
     TipoAfectacionConverter tipoAfectacionConverter;
 
+    @Inject
+    private ModoConsultaServiceFacade modoConsultaServiceFacade;
+
     @Override
     @RolesAllowed({TypePerfiles.ADMINISTRADOR_CONTENIDOS_VALOR, TypePerfiles.ADMINISTRADOR_ENTIDAD_VALOR, TypePerfiles.SUPER_ADMINISTRADOR_VALOR, TypePerfiles.GESTOR_VALOR, TypePerfiles.INFORMADOR_VALOR})
     public Long create(NormativaDTO dto, String path) {
+        modoConsultaServiceFacade.comprobarEscrituraPermitida();
+
         if (dto.getCodigo() != null) {
             throw new DatoDuplicadoException(dto.getCodigo());
         }
@@ -158,6 +164,8 @@ public class NormativaServiceFacadeBean implements NormativaServiceFacade {
     @Override
     @RolesAllowed({TypePerfiles.ADMINISTRADOR_CONTENIDOS_VALOR, TypePerfiles.ADMINISTRADOR_ENTIDAD_VALOR, TypePerfiles.SUPER_ADMINISTRADOR_VALOR, TypePerfiles.GESTOR_VALOR, TypePerfiles.INFORMADOR_VALOR})
     public void update(NormativaDTO dto, String path) throws RecursoNoEncontradoException {
+        modoConsultaServiceFacade.comprobarEscrituraPermitida();
+
         JTipoBoletin jBoletinOficial = dto.getBoletinOficial() != null ? tipoBoletinRepository.findById(dto.getBoletinOficial().getCodigo()) : null;
         JTipoNormativa jTipoNormativa = dto.getTipoNormativa() != null ? tipoNormativaRepository.getReference(dto.getTipoNormativa().getCodigo()) : null;
         JEntidad jEntidad = entidadRepository.getReference(dto.getEntidad().getCodigo());
@@ -196,6 +204,8 @@ public class NormativaServiceFacadeBean implements NormativaServiceFacade {
     @Override
     @RolesAllowed({TypePerfiles.ADMINISTRADOR_CONTENIDOS_VALOR, TypePerfiles.ADMINISTRADOR_ENTIDAD_VALOR, TypePerfiles.SUPER_ADMINISTRADOR_VALOR, TypePerfiles.GESTOR_VALOR, TypePerfiles.INFORMADOR_VALOR})
     public void delete(Long id) throws RecursoNoEncontradoException {
+        modoConsultaServiceFacade.comprobarEscrituraPermitida();
+
         JNormativa jNormativa = normativaRepository.getReference(id);
         List<JUnidadAdministrativa> jUnidadesAdministrativas = unidadAdministrativaRepository.getUnidadesAdministrativaByNormativa(id);
         for (JUnidadAdministrativa jUnidadAdministrativa : jUnidadesAdministrativas) {
@@ -339,6 +349,7 @@ public class NormativaServiceFacadeBean implements NormativaServiceFacade {
     @Override
     @RolesAllowed({TypePerfiles.ADMINISTRADOR_CONTENIDOS_VALOR, TypePerfiles.ADMINISTRADOR_ENTIDAD_VALOR, TypePerfiles.SUPER_ADMINISTRADOR_VALOR, TypePerfiles.GESTOR_VALOR, TypePerfiles.INFORMADOR_VALOR})
     public Long createDocumentoNormativa(DocumentoNormativaDTO dto, String path) {
+        modoConsultaServiceFacade.comprobarEscrituraPermitida();
         if (dto.getCodigo() != null) {
             throw new DatoDuplicadoException(dto.getCodigo());
         }
@@ -361,6 +372,7 @@ public class NormativaServiceFacadeBean implements NormativaServiceFacade {
     @Override
     @RolesAllowed({TypePerfiles.ADMINISTRADOR_CONTENIDOS_VALOR, TypePerfiles.ADMINISTRADOR_ENTIDAD_VALOR, TypePerfiles.SUPER_ADMINISTRADOR_VALOR, TypePerfiles.GESTOR_VALOR, TypePerfiles.INFORMADOR_VALOR})
     public void updateDocumentoNormativa(DocumentoNormativaDTO dto, String path) {
+        modoConsultaServiceFacade.comprobarEscrituraPermitida();
         JDocumentoNormativa jDocumentoNormativa = documentoNormativaRepository.getReference(dto.getCodigo());
         if (dto.getDocumentos() != null) {
             for (String idioma : dto.getDocumentos().getIdiomas()) {
@@ -376,6 +388,7 @@ public class NormativaServiceFacadeBean implements NormativaServiceFacade {
     @Override
     @RolesAllowed({TypePerfiles.ADMINISTRADOR_CONTENIDOS_VALOR, TypePerfiles.ADMINISTRADOR_ENTIDAD_VALOR, TypePerfiles.SUPER_ADMINISTRADOR_VALOR, TypePerfiles.GESTOR_VALOR, TypePerfiles.INFORMADOR_VALOR})
     public void deleteDocumentoNormativa(Long id) throws RecursoNoEncontradoException {
+        modoConsultaServiceFacade.comprobarEscrituraPermitida();
         JDocumentoNormativa jDocumentoNormativa = documentoNormativaRepository.getReference(id);
         documentoNormativaRepository.delete(jDocumentoNormativa);
     }
@@ -432,6 +445,7 @@ public class NormativaServiceFacadeBean implements NormativaServiceFacade {
     @Override
     @RolesAllowed({TypePerfiles.ADMINISTRADOR_CONTENIDOS_VALOR, TypePerfiles.ADMINISTRADOR_ENTIDAD_VALOR, TypePerfiles.SUPER_ADMINISTRADOR_VALOR, TypePerfiles.GESTOR_VALOR, TypePerfiles.INFORMADOR_VALOR})
     public Long createAfectacion(AfectacionDTO afectacionDTO) {
+        modoConsultaServiceFacade.comprobarEscrituraPermitida();
         if (afectacionDTO != null) {
             JAfectacion jAfectacion = new JAfectacion();
             jAfectacion.setTipoAfectacion(tipoAfectacionConverter.createEntity(afectacionDTO.getTipo()));
@@ -446,6 +460,7 @@ public class NormativaServiceFacadeBean implements NormativaServiceFacade {
     @Override
     @RolesAllowed({TypePerfiles.ADMINISTRADOR_CONTENIDOS_VALOR, TypePerfiles.ADMINISTRADOR_ENTIDAD_VALOR, TypePerfiles.SUPER_ADMINISTRADOR_VALOR, TypePerfiles.GESTOR_VALOR, TypePerfiles.INFORMADOR_VALOR})
     public void updateAfectacion(AfectacionDTO afectacionDTO) {
+        modoConsultaServiceFacade.comprobarEscrituraPermitida();
         JAfectacion jAfectacion = afectacionRepository.findById(afectacionDTO.getCodigo());
         if (afectacionDTO.getTipo().getCodigo().equals(jAfectacion.getTipoAfectacion().getCodigo())) {
             jAfectacion.setTipoAfectacion(tipoAfectacionConverter.createEntity(afectacionDTO.getTipo()));
@@ -462,6 +477,7 @@ public class NormativaServiceFacadeBean implements NormativaServiceFacade {
     @Override
     @RolesAllowed({TypePerfiles.ADMINISTRADOR_CONTENIDOS_VALOR, TypePerfiles.ADMINISTRADOR_ENTIDAD_VALOR, TypePerfiles.SUPER_ADMINISTRADOR_VALOR, TypePerfiles.GESTOR_VALOR, TypePerfiles.INFORMADOR_VALOR})
     public void deleteAfectacion(Long idAfectacion) {
+        modoConsultaServiceFacade.comprobarEscrituraPermitida();
         JAfectacion jAfectacion = afectacionRepository.findById(idAfectacion);
         afectacionRepository.delete(jAfectacion);
     }

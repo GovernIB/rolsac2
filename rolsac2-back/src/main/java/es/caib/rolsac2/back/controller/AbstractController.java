@@ -1,5 +1,6 @@
 package es.caib.rolsac2.back.controller;
 
+import es.caib.rolsac2.back.controller.comun.EstadoModoConsulta;
 import es.caib.rolsac2.back.controller.maestras.*;
 import es.caib.rolsac2.back.controller.maestras.tipo.*;
 import es.caib.rolsac2.back.exception.GestorSinUAExcepcion;
@@ -29,6 +30,9 @@ public abstract class AbstractController {
     protected SessionBean sessionBean;
     @Inject
     private AdministracionEntServiceFacade administracionEntServiceFacade;
+
+    @Inject
+    private EstadoModoConsulta estadoModoConsulta;
 
     private String idioma;
 
@@ -71,7 +75,7 @@ public abstract class AbstractController {
         if (!(clase != null && (isSuperadministrador() && (clase.equals(ViewEntidades.class) || clase.equals(ViewConfiguracionesGlobales.class) || clase.equals(ViewTipoAfectacion.class) ||
                 clase.equals(ViewTipoMateriaSIA.class) || clase.equals(ViewTipoFormaInicio.class) || clase.equals(ViewTipoNormativa.class) || clase.equals(ViewTipoSexo.class) || clase.equals(ViewTipoBoletin.class)
                 || clase.equals(ViewTipoVia.class) || clase.equals(ViewTipoPublicoObjetivo.class) || clase.equals(ViewTipoSilencioAdministrativo.class) || clase.equals(ViewTipoLegitimacion.class)
-                || clase.equals(ViewUsuario.class)) || isAdministradorEntidad() && (clase.equals(ViewConfiguracionEntidad.class) || clase.equals(ViewPlugins.class) ||
+                || clase.equals(ViewUsuario.class) || clase.equals(ViewModoConsulta.class)) || isAdministradorEntidad() && (clase.equals(ViewConfiguracionEntidad.class) || clase.equals(ViewPlugins.class) ||
                 clase.equals(ViewUsuario.class) || clase.equals(ViewEntidadRaiz.class) || clase.equals(ViewRoles.class) || clase.equals(ViewTipoUnidadAdministrativa.class) || clase.equals(ViewEntidades.class)
                 || clase.equals(ViewCategoriasPDU.class) || clase.equals(ViewPlatTramitElectronica.class) || clase.equals(ViewTipoTramitacion.class) || clase.equals(ViewTipoProcedimiento.class) || clase.equals(ViewTema.class) ||
                 clase.equals(ViewPublicoObjetivoEntidad.class) || clase.equals(ViewConfiguracionesAlertas.class) || clase.equals(ViewEventosPlat.class) || clase.equals(ViewProcesos.class) ||
@@ -248,6 +252,19 @@ public abstract class AbstractController {
 
     public void actualizadoComponente() {
         this.actualizadoSinGuardar = true;
+    }
+
+    protected boolean impedirEscrituraPorModoConsulta() {
+        if (!estadoModoConsulta.isEscrituraRestringida()) {
+            return false;
+        }
+
+        UtilJSF.addMessageContext(
+                TypeNivelGravedad.WARNING,
+                getLiteral("modoConsulta.aviso")
+        );
+
+        return true;
     }
 
 }

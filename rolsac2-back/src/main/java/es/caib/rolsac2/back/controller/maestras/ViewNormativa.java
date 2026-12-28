@@ -1,6 +1,7 @@
 package es.caib.rolsac2.back.controller.maestras;
 
 import es.caib.rolsac2.back.controller.AbstractController;
+import es.caib.rolsac2.back.controller.comun.EstadoModoConsulta;
 import es.caib.rolsac2.back.model.DialogResult;
 import es.caib.rolsac2.back.utils.UtilExport;
 import es.caib.rolsac2.back.utils.UtilJSF;
@@ -32,6 +33,7 @@ import org.slf4j.LoggerFactory;
 
 import javax.ejb.EJB;
 import javax.faces.view.ViewScoped;
+import javax.inject.Inject;
 import javax.inject.Named;
 import java.awt.*;
 import java.io.ByteArrayInputStream;
@@ -60,6 +62,9 @@ public class ViewNormativa extends AbstractController implements Serializable {
 
     @EJB
     private SystemServiceFacade systemServiceFacade;
+
+    @Inject
+    private EstadoModoConsulta estadoModoConsulta;
 
     private LazyDataModel<NormativaGridDTO> lazyModel;
 
@@ -234,6 +239,12 @@ public class ViewNormativa extends AbstractController implements Serializable {
      * Abre la ventana de normativa en modo edición.
      */
     public void editarNormativa() {
+
+        if (estadoModoConsulta.isEscrituraRestringida()) {
+            consultarNormativa();
+            return;
+        }
+
         if (datoSeleccionado == null) {
             UtilJSF.addMessageContext(TypeNivelGravedad.INFO, getLiteral("msg.seleccioneElemento"));
         } else {
@@ -254,10 +265,10 @@ public class ViewNormativa extends AbstractController implements Serializable {
      * Abre la ventana de normativa a partir de un doble click y su perfil. Si es informador, se abre en modo consulta.
      */
     public void dobleClickNormativa() {
-        if (isInformador()) {
-            this.consultarNormativa();
+        if (isInformador() || estadoModoConsulta.isEscrituraRestringida()) {
+            consultarNormativa();
         } else {
-            this.editarNormativa();
+            editarNormativa();
         }
     }
 

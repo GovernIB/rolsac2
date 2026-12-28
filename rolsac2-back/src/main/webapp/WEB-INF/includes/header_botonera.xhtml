@@ -14,7 +14,7 @@
         <!-- Logo i nom aplicació -->
         <div class="collapse navbar-collapse" id="navbarCollapse">
             <ul class="navbar-nav mobil">
-                    <c:if test="#{sessionBean.getPerfil() != TypePerfiles.SUPER_ADMINISTRADOR}">
+                   <!--<c:if test="#{sessionBean.getPerfil() != TypePerfiles.SUPER_ADMINISTRADOR}">-->
                         <li class="nav-item dropdown">
                             <a class="nav-link dropdown mobil" title="#{labels['dict.entidades']}" href="#" id="entidades"
                                data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
@@ -32,7 +32,7 @@
                                 </ui:repeat>
                             </div>
                         </li>
-                    </c:if>
+                  <!--</c:if>-->
                     <li class="nav-item dropdown">
                         <a class="nav-link dropdown mobil" title="Unidades" href="#" id="perfiles"
                            data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
@@ -205,11 +205,17 @@
                                             title="#{labels['viewTipoVia.titulo']}">
                                         <span class="mb-0 float-right ">#{labels['viewTipoVia.titulo']}</span>
                                     </p:link>
-                                    <p:link id="viewTipoLegitimacion" styleClass="pb-5 dropdown-item mobil"
+                                    <p:link id="viewTipoLegitimacion" styleClass="pb-4 dropdown-item mobil"
                                             outcome="/maestras/tipo/viewTipoLegitimacion.xhtml"
                                             title="#{labels['viewTipoLegitimacion.titulo']}">
                                         <span class="mb-0 float-right">#{labels['viewTipoLegitimacion.titulo']}</span>
                                     </p:link>
+                                    <p:link id="viewModoConsulta" styleClass="pb-5 dropdown-item mobil"
+                                       outcome="/superadministrador/viewModoConsulta.xhtml"
+                                       title="#{labels['viewModoConsulta.titulo']}">
+                                        <span class="mb-0 float-right"> #{labels['viewModoConsulta.titulo']} </span>
+                                    </p:link>
+
                                 </div>
                             </div>
                         </c:when>

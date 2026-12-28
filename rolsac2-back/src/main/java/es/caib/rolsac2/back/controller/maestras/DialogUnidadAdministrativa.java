@@ -1,6 +1,7 @@
 package es.caib.rolsac2.back.controller.maestras;
 
 import es.caib.rolsac2.back.controller.AbstractController;
+import es.caib.rolsac2.back.controller.comun.EstadoModoConsulta;
 import es.caib.rolsac2.back.controller.comun.UtilsArbolTemas;
 import es.caib.rolsac2.back.model.DialogResult;
 import es.caib.rolsac2.back.utils.UtilJSF;
@@ -21,6 +22,7 @@ import org.slf4j.LoggerFactory;
 import javax.ejb.EJB;
 import javax.faces.context.FacesContext;
 import javax.faces.view.ViewScoped;
+import javax.inject.Inject;
 import javax.inject.Named;
 import java.io.Serializable;
 import java.util.*;
@@ -94,6 +96,9 @@ public class DialogUnidadAdministrativa extends AbstractController implements Se
 
     @EJB
     private SystemServiceFacade systemServiceFacade;
+
+    @Inject
+    protected EstadoModoConsulta estadoModoConsulta;
 
 
     public void load() {
@@ -266,6 +271,9 @@ public class DialogUnidadAdministrativa extends AbstractController implements Se
     }
 
     public void guardar() {
+        if (impedirEscrituraPorModoConsulta()) {
+            return;
+        }
         if (!verificarGuardar()) {
             return;
         }
@@ -378,6 +386,14 @@ public class DialogUnidadAdministrativa extends AbstractController implements Se
      * Abrir dialogo de Selección de Usuarios
      */
     public void abrirDialogUsuarios(TypeModoAcceso modoAcceso) {
+        if (estadoModoConsulta.isEscrituraRestringida()) {
+            if (modoAcceso == TypeModoAcceso.ALTA) {
+                impedirEscrituraPorModoConsulta();
+                return;
+            }
+
+            modoAcceso = TypeModoAcceso.CONSULTA;
+        }
 
         if (TypeModoAcceso.CONSULTA.equals(modoAcceso)) {
             final Map<String, String> params = new HashMap<>();
@@ -441,6 +457,14 @@ public class DialogUnidadAdministrativa extends AbstractController implements Se
 
 
     public void abrirSeleccionTematica(TemaGridDTO temaPadre, TypeModoAcceso modoAcceso) {
+        if (estadoModoConsulta.isEscrituraRestringida()) {
+            if (modoAcceso == TypeModoAcceso.ALTA) {
+                impedirEscrituraPorModoConsulta();
+                return;
+            }
+
+            modoAcceso = TypeModoAcceso.CONSULTA;
+        }
         final Map<String, String> params = new HashMap<>();
         UtilJSF.anyadirMochila("temaPadre", temaPadre);
         UtilJSF.anyadirMochila("temasRelacionados", new ArrayList<>(data.getTemas()));

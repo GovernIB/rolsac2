@@ -18,6 +18,7 @@ import es.caib.rolsac2.service.exception.AuditoriaException;
 import es.caib.rolsac2.service.exception.BorradoConReferenciasException;
 import es.caib.rolsac2.service.exception.DatoDuplicadoException;
 import es.caib.rolsac2.service.exception.RecursoNoEncontradoException;
+import es.caib.rolsac2.service.facade.ModoConsultaServiceFacade;
 import es.caib.rolsac2.service.facade.UnidadAdministrativaServiceFacade;
 import es.caib.rolsac2.service.model.*;
 import es.caib.rolsac2.service.model.auditoria.AuditoriaCambio;
@@ -108,6 +109,9 @@ public class UnidadAdministrativaServiceFacadeBean implements UnidadAdministrati
     @Inject
     UnidadAdministrativaConverter unidadAdministrativaConverter;
 
+    @Inject
+    ModoConsultaServiceFacade modoConsultaServiceFacade;
+
 
     @Override
     @RolesAllowed({TypePerfiles.ADMINISTRADOR_CONTENIDOS_VALOR, TypePerfiles.ADMINISTRADOR_ENTIDAD_VALOR, TypePerfiles.SUPER_ADMINISTRADOR_VALOR, TypePerfiles.GESTOR_VALOR, TypePerfiles.INFORMADOR_VALOR})
@@ -174,6 +178,8 @@ public class UnidadAdministrativaServiceFacadeBean implements UnidadAdministrati
     @Override
     @RolesAllowed({TypePerfiles.ADMINISTRADOR_CONTENIDOS_VALOR, TypePerfiles.ADMINISTRADOR_ENTIDAD_VALOR, TypePerfiles.SUPER_ADMINISTRADOR_VALOR, TypePerfiles.GESTOR_VALOR, TypePerfiles.INFORMADOR_VALOR})
     public Long create(UnidadAdministrativaDTO dto, TypePerfiles perfil) throws RecursoNoEncontradoException, DatoDuplicadoException {
+        modoConsultaServiceFacade.comprobarEscrituraPermitida();
+
         if (dto.getCodigo() != null) {
             throw new DatoDuplicadoException(dto.getCodigo());
         }
@@ -216,6 +222,8 @@ public class UnidadAdministrativaServiceFacadeBean implements UnidadAdministrati
     @Override
     @RolesAllowed({TypePerfiles.ADMINISTRADOR_CONTENIDOS_VALOR, TypePerfiles.ADMINISTRADOR_ENTIDAD_VALOR, TypePerfiles.SUPER_ADMINISTRADOR_VALOR, TypePerfiles.GESTOR_VALOR, TypePerfiles.INFORMADOR_VALOR})
     public void update(UnidadAdministrativaDTO dto, UnidadAdministrativaDTO dtoAntiguo, TypePerfiles perfil) throws RecursoNoEncontradoException {
+        modoConsultaServiceFacade.comprobarEscrituraPermitida();
+
         JEntidad jEntidad = entidadRepository.getReference(dto.getEntidad().getCodigo());
         JTipoUnidadAdministrativa jTipoUnidadAdministrativa = null;
         if (dto.getTipo() != null) {
@@ -267,6 +275,7 @@ public class UnidadAdministrativaServiceFacadeBean implements UnidadAdministrati
     @Override
     @RolesAllowed({TypePerfiles.ADMINISTRADOR_CONTENIDOS_VALOR, TypePerfiles.ADMINISTRADOR_ENTIDAD_VALOR, TypePerfiles.SUPER_ADMINISTRADOR_VALOR, TypePerfiles.GESTOR_VALOR, TypePerfiles.INFORMADOR_VALOR})
     public void delete(Long id) throws RecursoNoEncontradoException {
+        modoConsultaServiceFacade.comprobarEscrituraPermitida();
         JUnidadAdministrativa jUnidadAdministrativa = unidadAdministrativaRepository.getReference(id);
         //Marcar para borrar
         indexacionRepository.guardarIndexar(jUnidadAdministrativa.getCodigo(), TypeIndexacion.UNIDAD_ADMINISTRATIVA, jUnidadAdministrativa.getEntidad().getCodigo(), 2);

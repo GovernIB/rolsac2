@@ -1,12 +1,13 @@
 package es.caib.rolsac2.back.controller.maestras;
 
 import es.caib.rolsac2.back.controller.AbstractController;
+import es.caib.rolsac2.back.controller.comun.EstadoModoConsulta;
 import es.caib.rolsac2.back.controller.comun.UtilsArbolTemas;
 import es.caib.rolsac2.back.model.DialogResult;
 import es.caib.rolsac2.back.model.RespuestaFlujo;
 import es.caib.rolsac2.back.utils.UtilJSF;
-import es.caib.rolsac2.service.exception.SeccionResponsablePendienteException;
 import es.caib.rolsac2.service.exception.SeccionResponsableCaducadaException;
+import es.caib.rolsac2.service.exception.SeccionResponsablePendienteException;
 import es.caib.rolsac2.service.facade.*;
 import es.caib.rolsac2.service.model.*;
 import es.caib.rolsac2.service.model.filtro.SeccionResponsableFiltro;
@@ -24,6 +25,7 @@ import javax.ejb.EJB;
 import javax.faces.context.FacesContext;
 import javax.faces.event.ComponentSystemEvent;
 import javax.faces.view.ViewScoped;
+import javax.inject.Inject;
 import javax.inject.Named;
 import java.io.Serializable;
 import java.util.*;
@@ -139,6 +141,8 @@ public class DialogServicio extends AbstractController implements Serializable {
     private Integer opcionTelematica = null;
     private boolean mostrarRefreshSIA = false;
 
+    @Inject
+    protected EstadoModoConsulta estadoModoConsulta;
 
     public boolean isCheckValores() {
         // En JSF, si falla un required, el metodo action puede no ejecutarse.
@@ -360,6 +364,9 @@ public class DialogServicio extends AbstractController implements Serializable {
      * Enviado a SIA para que se indexe.
      */
     public void enviarSIA() {
+        if (impedirEscrituraPorModoConsulta()) {
+            return;
+        }
         if (data.getCodigo() != null && data.getCodigoSIA() == null) {
             if (this.data.compareTo(this.dataOriginal) != 0) {
                 PrimeFaces.current().executeScript("PF('cdSalirSinGuardarSIA').show();");
@@ -372,6 +379,9 @@ public class DialogServicio extends AbstractController implements Serializable {
 
     public void enviarSIAsincomprobar() {
         try {
+            if (impedirEscrituraPorModoConsulta()) {
+                return;
+            }
             if (!checkObligatorio()) {
                 return;
             }
@@ -495,6 +505,9 @@ public class DialogServicio extends AbstractController implements Serializable {
 
 
     public void guardarFlujo() {
+        if (impedirEscrituraPorModoConsulta()) {
+            return;
+        }
 
         if (isPropuestaSeccionSinGuardar()) {
             UtilJSF.addMessageContext(TypeNivelGravedad.WARNING, getLiteral("seccionResponsable.validacionNecesaria"));
@@ -565,6 +578,10 @@ public class DialogServicio extends AbstractController implements Serializable {
     }
 
     public void guardarFlujoSinCheck() {
+        if (impedirEscrituraPorModoConsulta()) {
+            return;
+        }
+
         if (!comprobarCaducidadSeccionParaFlujo()) {
             return;
         }
@@ -626,6 +643,9 @@ public class DialogServicio extends AbstractController implements Serializable {
     }
 
     public void returnDialogFlujo(final SelectEvent event) {
+        if (impedirEscrituraPorModoConsulta()) {
+            return;
+        }
         final DialogResult respuesta = (DialogResult) event.getObject();
         if (!respuesta.isCanceled()) {
             RespuestaFlujo respuestaFlujo = (RespuestaFlujo) respuesta.getResult();
@@ -684,6 +704,9 @@ public class DialogServicio extends AbstractController implements Serializable {
     }
 
     public void returnDialogMensajes(final SelectEvent event) {
+        if (impedirEscrituraPorModoConsulta()) {
+            return;
+        }
         final DialogResult respuesta = (DialogResult) event.getObject();
         RespuestaFlujo respuestaFlujo = (RespuestaFlujo) respuesta.getResult();
         if (!respuesta.isCanceled()) {
@@ -696,6 +719,9 @@ public class DialogServicio extends AbstractController implements Serializable {
     }
 
     public void guardar() {
+        if (impedirEscrituraPorModoConsulta()) {
+            return;
+        }
         checkValores = true;
         validarDocumentosLopdFlujo = false;
 
@@ -739,6 +765,9 @@ public class DialogServicio extends AbstractController implements Serializable {
     }
 
     public void accionSin() {
+        if (impedirEscrituraPorModoConsulta()) {
+            return;
+        }
         if (esSoloGuardar) {
             guardarSinCheck(true);
         } else {
@@ -983,6 +1012,14 @@ public class DialogServicio extends AbstractController implements Serializable {
 
 
     public void abrirDialogNormativa(TypeModoAcceso modoAcceso) {
+        if (estadoModoConsulta.isEscrituraRestringida()) {
+            if (modoAcceso == TypeModoAcceso.ALTA) {
+                impedirEscrituraPorModoConsulta();
+                return;
+            }
+
+            modoAcceso = TypeModoAcceso.CONSULTA;
+        }
         if (TypeModoAcceso.CONSULTA.equals(modoAcceso)) {
             final Map<String, String> params = new HashMap<>();
             params.put("ID", normativaGridSeleccionada.getCodigo().toString());
@@ -1068,6 +1105,14 @@ public class DialogServicio extends AbstractController implements Serializable {
 
 
     public void abrirDialogDocumento(TypeModoAcceso modoAcceso) {
+        if (estadoModoConsulta.isEscrituraRestringida()) {
+            if (modoAcceso == TypeModoAcceso.ALTA) {
+                impedirEscrituraPorModoConsulta();
+                return;
+            }
+
+            modoAcceso = TypeModoAcceso.CONSULTA;
+        }
         final Map<String, String> params = new HashMap<>();
         params.put(TypeParametroVentana.ID.toString(), data.getCodigo() == null ? "" : data.getCodigoWF().toString());
         if (modoAcceso == TypeModoAcceso.CONSULTA || modoAcceso == TypeModoAcceso.EDICION) {
@@ -1155,6 +1200,14 @@ public class DialogServicio extends AbstractController implements Serializable {
     }
 
     public void abrirDialogTasaServicio(TypeModoAcceso modoAcceso) {
+        if (estadoModoConsulta.isEscrituraRestringida()) {
+            if (modoAcceso == TypeModoAcceso.ALTA) {
+                impedirEscrituraPorModoConsulta();
+                return;
+            }
+
+            modoAcceso = TypeModoAcceso.CONSULTA;
+        }
         final Map<String, String> params = new HashMap<>();
         params.put(TypeParametroVentana.ID.toString(), data.getCodigo() == null ? "" : data.getCodigo().toString());
         if (modoAcceso == TypeModoAcceso.CONSULTA || modoAcceso == TypeModoAcceso.EDICION) {
@@ -1209,6 +1262,14 @@ public class DialogServicio extends AbstractController implements Serializable {
     }
 
     public void abrirDialogDocumentoLOPD(TypeModoAcceso modoAcceso) {
+        if (estadoModoConsulta.isEscrituraRestringida()) {
+            if (modoAcceso == TypeModoAcceso.ALTA) {
+                impedirEscrituraPorModoConsulta();
+                return;
+            }
+
+            modoAcceso = TypeModoAcceso.CONSULTA;
+        }
         final Map<String, String> params = new HashMap<>();
         params.put("ID", data.getCodigo() == null ? "" : data.getCodigo().toString());
         if (modoAcceso == TypeModoAcceso.CONSULTA || modoAcceso == TypeModoAcceso.EDICION) {

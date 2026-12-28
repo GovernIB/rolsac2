@@ -170,7 +170,16 @@ PÃ gina amb el llistat de procedimiento d'una unitat administrativa.
     </ui:define>
     <ui:define name="content">
         <h:form id="form">
+            <h:panelGroup id="avisoModoConsulta" layout="block">
+                <h:panelGroup
+                        rendered="#{estadoModoConsulta.escrituraRestringida}"
+                        layout="block"
+                        styleClass="alert alert-warning"
+                        role="alert">
 
+                    <h:outputText value="#{labels['modoConsulta.aviso']}"/>
+                </h:panelGroup>
+            </h:panelGroup>
             <script>
                 //<![CDATA[
                 function start() {
@@ -247,7 +256,8 @@ PÃ gina amb el llistat de procedimiento d'una unitat administrativa.
                         <p:commandButton value="#{labels['dict.nuevo']}" styleClass="mr-2" icon="pi pi-file-o"
                                          aria-label="#{labels['dict.nuevo']}"
                                          iconPos="top" actionListener="#{viewProcedimientos.nuevoProcedimiento}"
-                                         process="@this" rendered="#{!viewProcedimientos.isModoConsulta()}">
+                                         process="@this" rendered="#{!viewProcedimientos.isModoConsulta()}"
+                                         disabled="#{estadoModoConsulta.escrituraRestringida}">
                             <p:ajax event="dialogReturn" listener="#{viewProcedimientos.returnDialogo}"
                                     onstart="startCargando()" oncomplete="stopCargando()"
                                     update="messages dataTable"/>
@@ -867,12 +877,13 @@ PÃ gina amb el llistat de procedimiento d'una unitat administrativa.
                         <p:commandButton icon="pi pi-copy" title="#{labels['dict.clonar']}" styleClass="mr-1"
                                          rendered="#{viewProcedimientos.mostrarClonar(procedimiento)}"
                                          actionListener="#{viewProcedimientos.clonarProcedimiento(procedimiento)}"
-                                         process="@this" pt:aria-label="#{labels['dict.clonar']}">
+                                         process="@this" pt:aria-label="#{labels['dict.clonar']}"
+                                         disabled="#{estadoModoConsulta.escrituraRestringida}">
                             <p:ajax event="dialogReturn" listener="#{viewProcedimientos.returnDialogoClonar}"
                                     update="messages dataTable"/>
                         </p:commandButton>
                         <p:commandButton icon="pi pi-eye" title="#{labels['dict.consultar']}" styleClass="mr-1"
-                                         rendered="#{viewProcedimientos.mostrarConsultar(procedimiento)}"
+                                         rendered="#{viewProcedimientos.mostrarConsultar(procedimiento) or (estadoModoConsulta.escrituraRestringida and viewProcedimientos.mostrarEditar(procedimiento))}"
                                          actionListener="#{viewProcedimientos.consultarProcedimiento(procedimiento)}"
                                          process="@this"
                                          onstart="startCargando()" oncomplete="stopCargando()" pt:aria-label="#{labels['dict.consultar']}">
@@ -883,7 +894,8 @@ PÃ gina amb el llistat de procedimiento d'una unitat administrativa.
                                          rendered="#{viewProcedimientos.mostrarEditar(procedimiento) and procedimiento.codigoWFMod != null}"
                                          actionListener="#{viewProcedimientos.editarProcedimiento(procedimiento)}"
                                          process="@this"
-                                         onstart="startCargando()" oncomplete="stopCargando()" pt:aria-label="#{labels['dict.editar']}">
+                                         onstart="startCargando()" oncomplete="stopCargando()" pt:aria-label="#{labels['dict.editar']}"
+                                         disabled="#{estadoModoConsulta.escrituraRestringida}">
                             <p:ajax event="dialogReturn" listener="#{viewProcedimientos.returnDialogo}"
                                     update="messages dataTable"/>
                         </p:commandButton>
@@ -891,7 +903,8 @@ PÃ gina amb el llistat de procedimiento d'una unitat administrativa.
                                          rendered="#{viewProcedimientos.mostrarEditar(procedimiento) and procedimiento.codigoWFMod == null}"
                                          actionListener="#{viewProcedimientos.editarProcedimientoSinPreguntar(procedimiento.codigo, null, procedimiento.codigoWFPub, procedimiento.comun)}"
                                          process="@this" update="messages"
-                                         onstart="startCargando()" oncomplete="stopCargando()" pt:aria-label="#{labels['dict.editar']}">
+                                         onstart="startCargando()" oncomplete="stopCargando()" pt:aria-label="#{labels['dict.editar']}"
+                                         disabled="#{estadoModoConsulta.escrituraRestringida}">
                             <p:confirm header="#{labels['dict.aviso']}"
                                        message="#{labels['viewProcedimientos.aviso.noExisteModif']}"
                                        icon="pi pi-exclamation-triangle"/>
@@ -902,7 +915,8 @@ PÃ gina amb el llistat de procedimiento d'una unitat administrativa.
                         <p:commandButton icon="pi pi-trash" title="#{labels['dict.borrar']}" styleClass="mr-1"
                                          rendered="#{viewProcedimientos.mostrarBorrar(procedimiento)}"
                                          actionListener="#{viewProcedimientos.borrarProcedimiento(procedimiento.codigo, procedimiento.codigoWFMod, procedimiento.codigoWFPub)}"
-                                         process="@this" update="messages dataTable" pt:aria-label="#{labels['dict.borrar']}">
+                                         process="@this" update="messages dataTable" pt:aria-label="#{labels['dict.borrar']}"
+                                         disabled="#{estadoModoConsulta.escrituraRestringida}">
                             <p:confirm header="#{labels['msg.aviso']}"
                                        message="#{labels['msg.eliminarRegistro']}"
                                        icon="pi pi-exclamation-triangle"/>
@@ -941,7 +955,7 @@ PÃ gina amb el llistat de procedimiento d'una unitat administrativa.
                         <h:panelGroup class="d-flex flex-nowrap align-items-center">
                             <p:commandButton icon="pi pi-eye" title="#{labels['dict.consultar']}"
                                              styleClass="mr-1 btnConsultarBorradorExpansion"
-                                             rendered="#{viewProcedimientos.mostrarConsultarBorrador(procedimiento)}"
+                                             rendered="#{viewProcedimientos.mostrarConsultarBorrador(procedimiento) or (estadoModoConsulta.escrituraRestringida and viewProcedimientos.mostrarEditarBorrador(procedimiento))}"
                                              actionListener="#{viewProcedimientos.consultarBorrador(procedimiento)}"
                                              process="@this" update="messages dataTable"
                                              onstart="startCargando()" oncomplete="stopCargando()" pt:aria-label="#{labels['dict.consultar']}">
@@ -953,14 +967,16 @@ PÃ gina amb el llistat de procedimiento d'una unitat administrativa.
                                              rendered="#{viewProcedimientos.mostrarEditarBorrador(procedimiento)}"
                                              actionListener="#{viewProcedimientos.editarProcedimiento(procedimiento)}"
                                              process="@this" update="messages dataTable"
-                                             onstart="startCargando()" oncomplete="stopCargando()" pt:aria-label="#{labels['dict.editar']}">
+                                             onstart="startCargando()" oncomplete="stopCargando()" pt:aria-label="#{labels['dict.editar']}"
+                                             disabled="#{estadoModoConsulta.escrituraRestringida}">
                                 <p:ajax event="dialogReturn" listener="#{viewProcedimientos.returnDialogo}"
                                         update="messages dataTable"/>
                             </p:commandButton>
                             <p:commandButton icon="pi pi-trash" title="#{labels['dict.borrar']}" styleClass="mr-1"
                                              rendered="#{viewProcedimientos.mostrarBorrarBorrador(procedimiento)}"
                                              actionListener="#{viewProcedimientos.borrarProcedimiento(procedimiento.codigo, procedimiento.codigoWFMod, procedimiento.codigoWFPub)}"
-                                             process="@this" update="messages dataTable" pt:aria-label="#{labels['dict.borrar']}">
+                                             process="@this" update="messages dataTable" pt:aria-label="#{labels['dict.borrar']}"
+                                             disabled="#{estadoModoConsulta.escrituraRestringida}">
                                 <p:confirm header="#{labels['msg.aviso']}"
                                            message="#{labels['msg.eliminarRegistro']}"
                                            icon="pi pi-exclamation-triangle"/>
@@ -981,9 +997,12 @@ PÃ gina amb el llistat de procedimiento d'una unitat administrativa.
                     }
 
                     var actionButton = $(rowElement).find(
-                            '.btnEditarBorradorExpansion, .btnConsultarBorradorExpansion'
-                    ).filter(':visible').first();
-                    if (actionButton.length && !actionButton.hasClass('ui-state-disabled')) {
+                    '.btnEditarBorradorExpansion, .btnConsultarBorradorExpansion').filter(':visible')
+                    .filter(function () {
+                        return !this.disabled && !$(this).hasClass('ui-state-disabled');
+                    }).first();
+
+                    if (actionButton.length) {
                         actionButton.trigger('click');
                     }
                 }

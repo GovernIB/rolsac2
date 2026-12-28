@@ -244,7 +244,8 @@ Pàgina amb el llistat de procedimiento d'una unitat administrativa.
                         <p:commandButton value="#{labels['dict.nuevo']}" styleClass="mr-2" icon="pi pi-file-o"
                                          aria-label="#{labels['dict.nuevo']}"
                                          iconPos="top" actionListener="#{viewServicios.nuevoProcedimiento}"
-                                         process="@this" rendered="#{!viewServicios.isModoConsulta()}">
+                                         process="@this" rendered="#{!viewServicios.isModoConsulta()}"
+                                         disabled="#{estadoModoConsulta.escrituraRestringida}">
                             <p:ajax event="dialogReturn" listener="#{viewServicios.returnDialogo}"
                                     onstart="startCargando()" oncomplete="stopCargando()"
                                     update="messages dataTable"/>
@@ -670,12 +671,13 @@ Pàgina amb el llistat de procedimiento d'una unitat administrativa.
                         <p:commandButton icon="pi pi-copy" title="#{labels['dict.clonar']}" styleClass="mr-1"
                                          rendered="#{viewServicios.mostrarClonar(servicio)}"
                                          actionListener="#{viewServicios.clonarServicio(servicio)}"
-                                         process="@this" pt:aria-label="#{labels['dict.clonar']}">
+                                         process="@this" pt:aria-label="#{labels['dict.clonar']}"
+                                         disabled="#{estadoModoConsulta.escrituraRestringida}">
                             <p:ajax event="dialogReturn" listener="#{viewServicios.returnDialogoClonar}"
                                     update="messages dataTable"/>
                         </p:commandButton>
                         <p:commandButton icon="pi pi-eye" title="#{labels['dict.consultar']}" styleClass="mr-1"
-                                         rendered="#{viewServicios.mostrarConsultar(servicio)}"
+                                         rendered="#{viewServicios.mostrarConsultar(servicio) || (estadoModoConsulta.escrituraRestringida and viewServicios.mostrarEditar(servicio))}"
                                          actionListener="#{viewServicios.consultarServicio(servicio)}"
                                          process="@this"
                                          onstart="startCargando()" oncomplete="stopCargando()" pt:aria-label="#{labels['dict.consultar']}">
@@ -699,7 +701,8 @@ Pàgina amb el llistat de procedimiento d'una unitat administrativa.
                                          rendered="#{viewServicios.mostrarEditar(servicio) and servicio.codigoWFMod != null}"
                                          actionListener="#{viewServicios.editarServicio(servicio)}"
                                          process="@this"
-                                         onstart="startCargando()" oncomplete="stopCargando()" pt:aria-label="#{labels['dict.editar']}">
+                                         onstart="startCargando()" oncomplete="stopCargando()" pt:aria-label="#{labels['dict.editar']}"
+                                         disabled="#{estadoModoConsulta.escrituraRestringida}">
                             <p:ajax event="dialogReturn" listener="#{viewServicios.returnDialogo}"
                                     update="messages dataTable"/>
                         </p:commandButton>
@@ -719,7 +722,8 @@ Pàgina amb el llistat de procedimiento d'una unitat administrativa.
                         <p:commandButton icon="pi pi-trash" title="#{labels['dict.borrar']}" styleClass="mr-1"
                                          rendered="#{viewServicios.mostrarBorrar(servicio)}"
                                          actionListener="#{viewServicios.borrarServicio(servicio.codigo, servicio.codigoWFMod,servicio.codigoWFPub)}"
-                                         process="@this" update="messages dataTable" pt:aria-label="#{labels['dict.borrar']}">
+                                         process="@this" update="messages dataTable" pt:aria-label="#{labels['dict.borrar']}"
+                                         disabled="#{estadoModoConsulta.escrituraRestringida}">
                             <p:confirm header="#{labels['msg.aviso']}"
                                        message="#{labels['msg.eliminarRegistro']}"
                                        icon="pi pi-exclamation-triangle"/>
@@ -756,8 +760,8 @@ Pàgina amb el llistat de procedimiento d'una unitat administrativa.
                         <h:panelGroup class="d-flex flex-nowrap align-items-center">
                             <p:commandButton icon="pi pi-eye" title="#{labels['dict.consultar']}"
                                              styleClass="mr-1 btnConsultarBorradorExpansion"
-                                             rendered="#{viewServicios.mostrarConsultarBorrador(servicio)}"
-                                             actionListener="#{viewServicios.consultarServicio(servicio)}"
+                                             rendered="#{viewServicios.mostrarConsultarBorrador(servicio) or (estadoModoConsulta.escrituraRestringida and viewServicios.mostrarEditarBorrador(servicio))}"
+                                             actionListener="#{viewServicios.consultarBorrador(servicio)}"
                                              process="@this" update="messages dataTable"
                                              onstart="startCargando()" oncomplete="stopCargando()" pt:aria-label="#{labels['dict.consultar']}">
                                 <p:ajax event="dialogReturn" listener="#{viewServicios.returnDialogo}"
@@ -768,14 +772,16 @@ Pàgina amb el llistat de procedimiento d'una unitat administrativa.
                                              rendered="#{viewServicios.mostrarEditarBorrador(servicio)}"
                                              actionListener="#{viewServicios.editarServicio(servicio)}"
                                              process="@this" update="messages dataTable"
-                                             onstart="startCargando()" oncomplete="stopCargando()" pt:aria-label="#{labels['dict.editar']}">
+                                             onstart="startCargando()" oncomplete="stopCargando()" pt:aria-label="#{labels['dict.editar']}"
+                                             disabled="#{estadoModoConsulta.escrituraRestringida}">
                                 <p:ajax event="dialogReturn" listener="#{viewServicios.returnDialogo}"
                                         update="messages dataTable"/>
                             </p:commandButton>
                             <p:commandButton icon="pi pi-trash" title="#{labels['dict.borrar']}" styleClass="mr-1"
                                              rendered="#{viewServicios.mostrarBorrarBorrador(servicio)}"
                                              actionListener="#{viewServicios.borrarServicio(servicio.codigo, servicio.codigoWFMod, servicio.codigoWFPub)}"
-                                             process="@this" update="messages dataTable" pt:aria-label="#{labels['dict.borrar']}">
+                                             process="@this" update="messages dataTable" pt:aria-label="#{labels['dict.borrar']}"
+                                             disabled="#{estadoModoConsulta.escrituraRestringida}">
                                 <p:confirm header="#{labels['msg.aviso']}"
                                            message="#{labels['msg.eliminarRegistro']}"
                                            icon="pi pi-exclamation-triangle"/>
@@ -934,7 +940,8 @@ Pàgina amb el llistat de procedimiento d'una unitat administrativa.
                 <p:commandButton value="#{labels['dict.si']}" onclick="PF('cdDeseaCrearEditar').hide()"
                                  styleClass="font15pxi"
                                  action="#{viewServicios.editarServicioSinPreguntar()}"
-                                 update="messages" pt:aria-label="#{labels['dict.si']}"/>
+                                 update="messages" pt:aria-label="#{labels['dict.si']}"
+                                 disabled="#{estadoModoConsulta.escrituraRestringida}"/>
                 <p:commandButton value="#{labels['dict.no']}" onclick="PF('cdDeseaCrearEditar').hide()"
                                  styleClass="font15pxi" pt:aria-label="#{labels['dict.no']}"/>
             </p:confirmDialog>
