@@ -1,1 +1,1 @@
-INSERT INTO RS2_CNFGLO(CFG_CODIGO, CFG_PROP,CFG_VALOR,CFG_DESCR,CFG_NOMOD) VALUES (RS2_CNFGLO_SEQ.NEXTVAL, 'modo.solo.consulta', false, 'Indica si los perfiles gestor y administrador de contenido solo acceden en modo consulta', 1); 
+INSERT INTO RS2_CNFGLO(CFG_CODIGO, CFG_PROP,CFG_VALOR,CFG_DESCR,CFG_NOMOD) VALUES (RS2_CNFGLO_SEQ.NEXTVAL, 'modo.solo.consulta', 'false', 'Indica si los perfiles gestor y administrador de contenido solo acceden en modo consulta', 1); 
