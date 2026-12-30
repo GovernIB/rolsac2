@@ -2,6 +2,10 @@ package es.caib.rolsac2.back.controller.maestras;
 
 import es.caib.rolsac2.back.controller.AbstractController;
 import es.caib.rolsac2.back.utils.UtilJSF;
+import es.caib.rolsac2.commons.organigrama.RevisionOrganigramaFacade;
+import es.caib.rolsac2.service.model.types.TypeModoAcceso;
+import es.caib.rolsac2.service.model.types.TypeParametroVentana;
+import org.primefaces.event.SelectEvent;
 import es.caib.rolsac2.commons.plugins.dir3.api.Dir3ErrorException;
 import es.caib.rolsac2.commons.plugins.dir3.api.model.ParametrosDir3;
 import es.caib.rolsac2.service.facade.ProcesoLogServiceFacade;
@@ -47,6 +51,16 @@ public class ViewOrganigramaDir3 extends AbstractController implements Serializa
     private ProcesoTimerServiceFacade procesoTimerServiceFacade;
 
     private TreeNode rootRolsac;
+    private TreeNode arbolRolsacCompleto;
+    private Map<Long, String> pendientesRevision = Collections.emptyMap();
+    private Map<String, UnidadOrganicaDTO> unidadesDir3Vigentes = Collections.emptyMap();
+    private boolean soloPendientes;
+    private UnidadOrganicaDTO unidadConsultada;
+    private UnidadOrganicaDTO destinoConsultado;
+    private boolean confirmarFinalizacion;
+
+    @EJB
+    private RevisionOrganigramaFacade revisionOrganigramaFacade;
 
     private TreeNode rootDir3;
 
@@ -78,10 +92,18 @@ public class ViewOrganigramaDir3 extends AbstractController implements Serializa
         try {
             UnidadOrganicaDTO unidadRaizDir3 = uaService.obtenerUnidadRaizDir3(sessionBean.getEntidad().getCodigo());
             UnidadOrganicaDTO unidadRaizRolsac = uaService.obtenerUnidadRaizRolsac(sessionBean.getEntidad().getCodigo());
+            if (unidadRaizDir3 == null || unidadRaizRolsac == null) {
+                throw new IllegalStateException("No se ha podido obtener la raíz del organigrama");
+            }
             rootDir3 = new DefaultTreeNode(unidadRaizDir3, null);
             construirArbolDesdeRaizDir3(rootDir3, unidadRaizDir3);
-            rootRolsac = new DefaultTreeNode(unidadRaizRolsac, null);
-            construirArbolDesdeRaizRolsac(rootRolsac, unidadRaizRolsac);
+            Map<String, UnidadOrganicaDTO> unidadesActuales = new HashMap<>();
+            indexarDir3(rootDir3, unidadesActuales);
+            unidadesDir3Vigentes = unidadesActuales;
+            arbolRolsacCompleto = new DefaultTreeNode(unidadRaizRolsac, null);
+            construirArbolDesdeRaizRolsac(arbolRolsacCompleto, unidadRaizRolsac);
+            pendientesRevision = revisionOrganigramaFacade.obtenerPendientes(sessionBean.getEntidad().getCodigo());
+            aplicarFiltroPendientes();
             cargaArbol = Boolean.TRUE;
         } catch (Exception e) {
             LOG.error("Error al cargar el arbol de unidades administrativas", e);
@@ -90,10 +112,10 @@ public class ViewOrganigramaDir3 extends AbstractController implements Serializa
 
     public void construirArbolDesdeRaizDir3(TreeNode raiz, UnidadOrganicaDTO padre) {
         List<UnidadOrganicaDTO> unidadesHijas = uaService.obtenerUnidadesHijasDir3(padre.getCodigoDir3(), sessionBean.getEntidad().getCodigo(), sessionBean.getLang());
-        Collections.sort(unidadesHijas);
         if (unidadesHijas == null || unidadesHijas.isEmpty()) {
             return;
         } else {
+            Collections.sort(unidadesHijas);
             if (padre.getEstado() == null && unidadesHijas.stream().anyMatch(u -> u.getEstado() != null)) {
                 padre.setEstado(TypeEstadoDir3.PADRE_CAMBIO);
             }
@@ -106,10 +128,10 @@ public class ViewOrganigramaDir3 extends AbstractController implements Serializa
 
     public void construirArbolDesdeRaizRolsac(TreeNode raiz, UnidadOrganicaDTO padre) {
         List<UnidadOrganicaDTO> unidadesHijas = uaService.obtenerUnidadesHijasRolsac(padre.getCodigoDir3(), sessionBean.getEntidad().getCodigo(), sessionBean.getLang());
-        Collections.sort(unidadesHijas);
         if (unidadesHijas == null || unidadesHijas.isEmpty()) {
             return;
         } else {
+            Collections.sort(unidadesHijas);
             for (UnidadOrganicaDTO unidad : unidadesHijas) {
                 TreeNode node = new DefaultTreeNode(unidad, raiz);
                 construirArbolDesdeRaizRolsac(node, unidad);
@@ -134,10 +156,9 @@ public class ViewOrganigramaDir3 extends AbstractController implements Serializa
             arbolHistoricos.setExpanded(true);
             construirArbolHistoricos(arbolHistoricos, unidadesHistorico);
             showHistorico = Boolean.TRUE;
-            PrimeFaces.current().ajax().update(":form:arbolHistoricos");
-        } else {
-            UtilJSF.addMessageContext(TypeNivelGravedad.INFO, getLiteral("viewOrganigramaDir3.sinHistorico"));
+            PrimeFaces.current().ajax().update(":form:historico");
         }
+        // Sin evolución histórica, consultarUnidad muestra la comparación simple.
     }
 
     private void construirArbolHistoricos(TreeNode raiz, List<UnidadOrganicaDTO> unidadesHistorico) {
@@ -161,10 +182,12 @@ public class ViewOrganigramaDir3 extends AbstractController implements Serializa
 
     public void filtrarDir3() {
         String script = "document.getElementById('form:dataTable1:dir3Col:filter').value='";
-        if (datosSeleccionadosDir3.length > 0) {
+        if (datosSeleccionadosDir3 != null && datosSeleccionadosDir3.length > 0) {
             for (TreeNode dato : datosSeleccionadosDir3) {
-                if (!((UnidadOrganicaDTO) dato.getData()).getAplicacion().equals("ROLSAC2")) {
-                    script += ((UnidadOrganicaDTO) dato.getData()).getCodigoDir3() + ";";
+                UnidadOrganicaDTO seleccion = (UnidadOrganicaDTO) dato.getData();
+                // El nodo informativo "sin destino" no debe añadir un filtro inexistente.
+                if (!"ROLSAC2".equals(seleccion.getAplicacion()) && seleccion.getCodigoDir3() != null) {
+                    script += seleccion.getCodigoDir3() + ";";
                 }
             }
             script += "';";
@@ -212,6 +235,161 @@ public class ViewOrganigramaDir3 extends AbstractController implements Serializa
         listaPropiedades.addPropiedad("codigoDir3", "A04003003");
 
         procesoTimerServiceFacade.procesadoManual(TypeTipoProceso.DIR3.toString(), listaPropiedades, sessionBean.getEntidad().getCodigo());
+    }
+
+    /**
+     * El organigrama DIR3 guardado localmente representa la última fotografía descargada.
+     * Su ausencia indica un problema o falta de vigencia que deberá validarse en DIR3CAIB.
+     */
+    private void indexarDir3(TreeNode nodo, Map<String, UnidadOrganicaDTO> index) {
+        UnidadOrganicaDTO unidad = (UnidadOrganicaDTO) nodo.getData();
+        if (unidad != null && unidad.getCodigoDir3() != null) {
+            index.put(unidad.getCodigoDir3(), unidad);
+        }
+        for (Object hijo : nodo.getChildren()) {
+            indexarDir3((TreeNode) hijo, index);
+        }
+    }
+
+    /** Conserva antecesores para que los pendientes (incluso de baja) sigan siendo navegables. */
+    private TreeNode copiarPendientes(TreeNode origen, TreeNode padre) {
+        TreeNode copia = new DefaultTreeNode(origen.getData(), padre);
+        boolean incluir = esPendienteRevision((UnidadOrganicaDTO) origen.getData());
+        for (Object hijo : origen.getChildren()) {
+            if (copiarPendientes((TreeNode) hijo, copia) != null) {
+                incluir = true;
+            }
+        }
+        if (!incluir && padre != null) {
+            padre.getChildren().remove(copia);
+            return null;
+        }
+        copia.setExpanded(true);
+        return copia;
+    }
+
+    public void aplicarFiltroPendientes() {
+        if (arbolRolsacCompleto == null) {
+            return;
+        }
+        rootRolsac = soloPendientes ? copiarPendientes(arbolRolsacCompleto, null) : arbolRolsacCompleto;
+    }
+
+    public boolean esPendienteRevision(UnidadOrganicaDTO unidad) {
+        return unidad != null && unidad.getCodigo() != null && pendientesRevision.containsKey(unidad.getCodigo());
+    }
+
+    public String getMotivoRevision(UnidadOrganicaDTO unidad) {
+        String motivo = unidad == null ? null : pendientesRevision.get(unidad.getCodigo());
+        return motivo == null || motivo.trim().isEmpty()
+            ? getLiteral("viewOrganigramaDir3.sinMotivoRevision") : motivo;
+    }
+
+    public void mostrarInformacion(UnidadOrganicaDTO unidad) {
+        unidadConsultada = unidad;
+        destinoConsultado = unidad == null ? null : unidadesDir3Vigentes.get(unidad.getCodigoDir3());
+        confirmarFinalizacion = false;
+    }
+
+    /**
+     * Mantiene el árbol histórico original y el filtrado por destinos de DIR3.
+     * Si no hay evoluciones históricas muestra igualmente la comparación visual:
+     * la unidad ROLSAC2 y su equivalente en la última copia de DIR3CAIB (aunque
+     * tengan los mismos datos). Si no hay destino, se indica en el nodo derecho.
+     */
+    public void consultarUnidad(UnidadOrganicaDTO unidad) {
+        mostrarInformacion(unidad);
+        showHistorico = Boolean.FALSE;
+        arbolHistoricos = null;
+        datosSeleccionadosDir3 = null;
+        if (unidad == null) {
+            return;
+        }
+        if (TypeEstadoDir3.ELIMINADO.equals(unidad.getEstado())) {
+            consultarHistorico(unidad);
+        }
+        if (arbolHistoricos == null) {
+            construirComparacionHistorico(unidad);
+        }
+    }
+
+    /** Vista horizontal idéntica a la original cuando la consulta no tiene sucesores. */
+    private void construirComparacionHistorico(UnidadOrganicaDTO origen) {
+        origen.setAplicacion("ROLSAC2");
+        arbolHistoricos = new DefaultTreeNode(origen, null);
+        arbolHistoricos.setExpanded(true);
+        UnidadOrganicaDTO destino = destinoConsultado;
+        if (destino == null) {
+            destino = new UnidadOrganicaDTO();
+            destino.setDenominacion(getLiteral("viewOrganigramaDir3.sinDestinoDir3"));
+        }
+        destino.setAplicacion("DIR3CAIB");
+        new DefaultTreeNode(destino, arbolHistoricos);
+        showHistorico = Boolean.TRUE;
+    }
+
+    public boolean isPuedeEvolucionar() {
+        return isAdministradorEntidad() || isSuperadministrador();
+    }
+
+    public boolean puedeEvolucionar(UnidadOrganicaDTO unidad) {
+        return isPuedeEvolucionar() && unidad != null && unidad.getCodigo() != null;
+    }
+
+    public void evolucionarUnidad(UnidadOrganicaDTO unidad) {
+        if (!puedeEvolucionar(unidad)) {
+            throw new SecurityException("No tiene permisos para evolucionar la unidad");
+        }
+        final Map<String, String> params = new HashMap<>();
+        params.put(TypeParametroVentana.ID.toString(), unidad.getCodigo().toString());
+        UtilJSF.openDialog("dialogEvolucionUnidadAdministrativa", TypeModoAcceso.EDICION, params, true, 775, 485);
+    }
+
+    /** Recarga datos después de la operación individual: nunca finaliza revisiones implícitamente. */
+    public void volverDeEvolucion(SelectEvent evento) {
+        cargarArbol();
+    }
+
+    /** Solo una confirmación expresa permite retirar la marca de pendiente. */
+    public void finalizarRevision() {
+        if (!isPuedeEvolucionar() || !confirmarFinalizacion || unidadConsultada == null
+                || !esPendienteRevision(unidadConsultada)) {
+            UtilJSF.addMessageContext(TypeNivelGravedad.WARNING, getLiteral("viewOrganigramaDir3.confirmarRevision"));
+            return;
+        }
+        revisionOrganigramaFacade.marcarFinalizada(sessionBean.getEntidad().getCodigo(), unidadConsultada.getCodigo());
+        confirmarFinalizacion = false;
+        pendientesRevision = revisionOrganigramaFacade.obtenerPendientes(sessionBean.getEntidad().getCodigo());
+        aplicarFiltroPendientes();
+        UtilJSF.addMessageContext(TypeNivelGravedad.INFO, getLiteral("viewOrganigramaDir3.revisionFinalizada"));
+    }
+
+    public boolean isSoloPendientes() {
+        return soloPendientes;
+    }
+
+    public void setSoloPendientes(boolean soloPendientes) {
+        this.soloPendientes = soloPendientes;
+    }
+
+    public UnidadOrganicaDTO getUnidadConsultada() {
+        return unidadConsultada;
+    }
+
+    public UnidadOrganicaDTO getDestinoConsultado() {
+        return destinoConsultado;
+    }
+
+    public boolean isConfirmarFinalizacion() {
+        return confirmarFinalizacion;
+    }
+
+    public void setConfirmarFinalizacion(boolean confirmarFinalizacion) {
+        this.confirmarFinalizacion = confirmarFinalizacion;
+    }
+
+    public int getNumeroPendientes() {
+        return pendientesRevision.size();
     }
 
     public TreeNode getRootRolsac() {

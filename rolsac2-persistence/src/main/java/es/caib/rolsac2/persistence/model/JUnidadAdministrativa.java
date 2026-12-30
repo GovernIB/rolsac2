@@ -111,6 +111,32 @@ public class JUnidadAdministrativa extends BaseEntity {
     @Column(name = "UNAD_FECBAJ")
     private Date fechaBaja;
 
+    /** Marca temporalmente la unidad para revisión tras una evolución global.
+     * Se conserva incluso si la unidad está de baja.
+     */
+    @Column(name = "UNAD_PENDREV", nullable = false)
+    private boolean pendienteRevision;
+
+    @Column(name = "UNAD_MOTREV", length = 1000)
+    private String motivoRevision;
+
+
+    public boolean isPendienteRevision() {
+        return pendienteRevision;
+    }
+
+    public void setPendienteRevision(boolean pendienteRevision) {
+        this.pendienteRevision = pendienteRevision;
+    }
+
+    public String getMotivoRevision() {
+        return motivoRevision;
+    }
+
+    public void setMotivoRevision(String motivoRevision) {
+        this.motivoRevision = motivoRevision;
+    }
+
     public Long getCodigo() {
         return codigo;
     }

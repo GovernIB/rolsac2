@@ -869,7 +869,7 @@ public class UnidadAdministrativaRepositoryBean extends AbstractCrudRepository<J
 
     @Override
     public UnidadOrganicaDTO obtenerUnidadRaiz(Long idEntidad) {
-        String sql = "SELECT p.codigoDIR3, t.nombre FROM JUnidadAdministrativa p LEFT OUTER JOIN p.traducciones t ON t.idioma = :idioma " + "WHERE p.padre is null AND p.entidad.codigo = :idEntidad";
+        String sql = "SELECT p.codigoDIR3, t.nombre, p.codigo, p.version FROM JUnidadAdministrativa p LEFT OUTER JOIN p.traducciones t ON t.idioma = :idioma " + "WHERE p.padre is null AND p.entidad.codigo = :idEntidad";
         Query query = entityManager.createQuery(sql);
         //Lo recuperamos en catalán ya que el organigrama DIR3 viene en catalán también
         query.setParameter("idioma", "ca");
@@ -878,12 +878,17 @@ public class UnidadAdministrativaRepositoryBean extends AbstractCrudRepository<J
         UnidadOrganicaDTO unidadOrganicaDTO = new UnidadOrganicaDTO();
         unidadOrganicaDTO.setCodigoDir3((String) resultado[0]);
         unidadOrganicaDTO.setDenominacion((String) resultado[1]);
+        unidadOrganicaDTO.setDenominacionCooficial((String) resultado[1]);
+        unidadOrganicaDTO.setCodigo((Long) resultado[2]);
+        unidadOrganicaDTO.setVersion((Integer) resultado[3]);
+        unidadOrganicaDTO.setDenominacionDir3(unidadOrganicaDTO.getDenominacion() + " (" + unidadOrganicaDTO.getCodigoDir3() + ", v" + unidadOrganicaDTO.getVersion() + ")");
+        unidadOrganicaDTO.setDenominacionCooficialDir3(unidadOrganicaDTO.getDenominacionDir3());
         return unidadOrganicaDTO;
     }
 
     @Override
     public List<UnidadOrganicaDTO> obtenerUnidadesHijas(String codigoDir3, Long idEntidad) {
-        String sql = "SELECT p.codigoDIR3, p.padre.codigoDIR3, t.nombre, t2.nombre, p.version FROM JUnidadAdministrativa p LEFT OUTER JOIN p.traducciones t ON t.idioma = 'es'  LEFT OUTER JOIN p.traducciones t2 ON t2.idioma = 'ca'  WHERE p.padre.codigoDIR3 = :codigoDir3 AND p.entidad.codigo=:idEntidad";
+        String sql = "SELECT p.codigoDIR3, p.padre.codigoDIR3, t.nombre, t2.nombre, p.version, p.codigo FROM JUnidadAdministrativa p LEFT OUTER JOIN p.traducciones t ON t.idioma = 'es'  LEFT OUTER JOIN p.traducciones t2 ON t2.idioma = 'ca'  WHERE p.padre.codigoDIR3 = :codigoDir3 AND p.entidad.codigo=:idEntidad";
         Query query = entityManager.createQuery(sql);
         ///query.setParameter("idioma", idioma);
         query.setParameter("codigoDir3", codigoDir3);
@@ -897,6 +902,7 @@ public class UnidadAdministrativaRepositoryBean extends AbstractCrudRepository<J
             unidad.setDenominacion((String) result[2]);
             unidad.setDenominacionCooficial((String) result[3]);
             unidad.setVersion((Integer) result[4]);
+            unidad.setCodigo((Long) result[5]);
             unidad.setDenominacionDir3(unidad.getDenominacion() + " (" + unidad.getCodigoDir3() + ", v" + unidad.getVersion() + ")");
             unidad.setDenominacionCooficialDir3(unidad.getDenominacionCooficial() + " (" + unidad.getCodigoDir3() + ", v" + unidad.getVersion() + ")");
             unidades.add(unidad);

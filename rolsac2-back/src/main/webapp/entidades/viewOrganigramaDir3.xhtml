@@ -20,6 +20,7 @@
     <ui:define name="content">
         <h:form id="form">
             <p:importConstants type="es.caib.rolsac2.service.model.types.TypeEstadoDir3" var="TypeEstadoDir3"/>
+            <p:messages id="messages" showDetail="true"/>
             <p:remoteCommand name="rc" update="dataTable @form" process="@this"/>
             <p:commandButton value="#{labels['viewUnidadAdministrativa.actualizar']}" id="actualizarBusqueda"
                              widgetVar="actualizarBusqueda"
@@ -55,21 +56,70 @@
                                 selectionMode="multiple">
                             <p:treeNode>
                                 <p class="text-center mb-0">#{evol.aplicacion}</p>
-                                <ul class="mb-0 pl-2">
-                                    <li>
-                                        <h:outputText value="#{evol.codigoDir3} - v#{evol.version}"/>
-                                    </li>
-                                    <li>
-                                        <h:outputText value="#{evol.denominacion}"/>
-                                    </li>
-                                </ul>
+                                <h:panelGroup rendered="#{not empty evol.codigoDir3}">
+                                    <ul class="mb-0 pl-2">
+                                        <li>
+                                            <h:outputText value="#{evol.codigoDir3} - v#{evol.version}"/>
+                                        </li>
+                                        <li>
+                                            <h:outputText value="#{evol.denominacion}"/>
+                                        </li>
+                                    </ul>
+                                </h:panelGroup>
+                                <h:outputText rendered="#{empty evol.codigoDir3}"
+                                              value="#{evol.denominacion}"
+                                              styleClass="text-danger font-weight-bold"/>
                             </p:treeNode>
                             <p:ajax event="select" listener="#{viewOrganigramaDir3.filtrarDir3()}" update="form:dataTable1"></p:ajax>
                         </p:tree>
                     </div>
+                    <!-- La revisión manual solo aparece si esta UA tiene un aviso pendiente. -->
+                    <h:panelGroup layout="block"
+                                  rendered="#{not empty viewOrganigramaDir3.unidadConsultada and viewOrganigramaDir3.esPendienteRevision(viewOrganigramaDir3.unidadConsultada)}">
+                        <div class="alert alert-danger d-flex align-items-center" role="alert"
+                             style="border-left: 4px solid #b71c1c;">
+                            <i class="pi pi-exclamation-triangle mr-2" aria-hidden="true"
+                               style="color: #b71c1c; font-size: 1.3rem;"></i>
+                            <h:outputText value="#{viewOrganigramaDir3.getMotivoRevision(viewOrganigramaDir3.unidadConsultada)}"
+                                          styleClass="font-weight-bold"/>
+                        </div>
+                        <h:panelGroup layout="block" rendered="#{viewOrganigramaDir3.puedeEvolucionar}">
+                            <p:selectBooleanCheckbox id="checkFinalizar"
+                                                     value="#{viewOrganigramaDir3.confirmarFinalizacion}"/>
+                            <p:outputLabel for="checkFinalizar"
+                                           value="#{labels['viewOrganigramaDir3.confirmarRevision']}"
+                                           styleClass="ml-2"/>
+                            <p class="mt-2">
+                                <p:commandButton value="#{labels['viewOrganigramaDir3.finalizarRevision']}"
+                                                 actionListener="#{viewOrganigramaDir3.finalizarRevision}"
+                                                 process="@this checkFinalizar"
+                                                 update=":form:organigramas :form:historico :form:messages"/>
+                            </p>
+                        </h:panelGroup>
+                    </h:panelGroup>
                 </p:panel>
             </h:panelGroup>
 
+            <div class="row mb-2 align-items-center">
+                <div class="col-12 col-md-8">
+                    <p:selectBooleanCheckbox id="soloPendientes"
+                                             value="#{viewOrganigramaDir3.soloPendientes}">
+                        <p:ajax listener="#{viewOrganigramaDir3.aplicarFiltroPendientes}"
+                                process="@this" update="organigramas"/>
+                    </p:selectBooleanCheckbox>
+                    <p:outputLabel for="soloPendientes"
+                                   value="#{labels['viewOrganigramaDir3.mostrarPendientes']} (#{viewOrganigramaDir3.numeroPendientes})"
+                                   styleClass="ml-2"/>
+                </div>
+                <div class="col-12 col-md-4 text-right">
+                    <h:outputLink value="#{request.contextPath}/entidades/viewEvolucionGlobal.xhtml"
+                                  target="_blank"
+                                  rendered="#{viewOrganigramaDir3.puedeEvolucionar}"
+                                  styleClass="ui-button ui-widget ui-state-default ui-corner-all ui-button-text-only">
+                        <span class="ui-button-text ui-c">#{labels['viewOrganigramaDir3.evolucionGlobal']}</span>
+                    </h:outputLink>
+                </div>
+            </div>
             <h:panelGroup id="organigramas" styleClass="org-panel">
                 <div class="org-panel-btn">
                     <p:commandButton id="btnCarga" widgetVar="btnCarga" title="#{labels['viewOrganigrama.cargarOrganigrama']}"
@@ -95,15 +145,33 @@
                                       filterBy="#{unidad.denominacionDir3}"
                                       filterMatchMode="contains"
                                       filterStyleClass="mt-2"
-                                      styleClass="w100 h35px #{unidad.estado.equals(TypeEstadoDir3.ELIMINADO) ? 'org-eliminada' :
-                                      unidad.estado.equals(TypeEstadoDir3.EXISTE_MODIFICADA) ? 'org-descr-nueva' : ''}">
+                                      styleClass="w100 h35px #{unidad.estado eq TypeEstadoDir3.ELIMINADO ? 'org-eliminada' :
+                                      unidad.estado eq TypeEstadoDir3.EXISTE_MODIFICADA ? 'org-descr-nueva' : ''}">
                                 <f:facet name="header"/>
+                                <h:panelGroup rendered="#{viewOrganigramaDir3.esPendienteRevision(unidad)}">
+                                    <span title="#{viewOrganigramaDir3.getMotivoRevision(unidad)}"
+                                          style="display: inline-block; margin-right: 0.45rem; color: #b71c1c; font-size: 1.25em; font-weight: bold;"
+                                          role="img" aria-label="#{viewOrganigramaDir3.getMotivoRevision(unidad)}">
+                                        <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
+                                    </span>
+                                </h:panelGroup>
                                 <h:outputText value="#{unidad.denominacionCooficialDir3}"/>
                                 <p:commandButton icon="pi pi-eye" styleClass="float-right"
-                                                 actionListener="#{viewOrganigramaDir3.consultarHistorico(unidad)}"
-                                                 process="@this" update="messages form:historico"
-                                                 title="#{labels['viewOrganigrama.consultarHistorico']}"
-                                                 rendered="#{unidad.estado.equals(TypeEstadoDir3.ELIMINADO)}" pt:aria-label="#{labels['viewOrganigrama.consultarHistorico']}"/>
+                                                 actionListener="#{viewOrganigramaDir3.consultarUnidad(unidad)}"
+                                                 process="@this" update=":form:historico :form:messages"
+                                                 oncomplete="document.getElementById('form:historico').scrollIntoView();"
+                                                 title="#{labels['viewOrganigramaDir3.consultarUnidad']}"
+                                                 pt:aria-label="#{labels['viewOrganigramaDir3.consultarUnidad']}"/>
+                                <p:commandButton icon="pi pi-directions" styleClass="float-right"
+                                                 actionListener="#{viewOrganigramaDir3.evolucionarUnidad(unidad)}"
+                                                 process="@this" update="messages"
+                                                 rendered="#{viewOrganigramaDir3.puedeEvolucionar(unidad)}"
+                                                 title="#{labels['viewOrganigramaDir3.evolucionIndividual']}"
+                                                 pt:aria-label="#{labels['viewOrganigramaDir3.evolucionIndividual']}">
+                                    <p:ajax event="dialogReturn"
+                                            listener="#{viewOrganigramaDir3.volverDeEvolucion}"
+                                            update=":form:organigramas :form:historico :form:messages"/>
+                                </p:commandButton>
                             </p:column>
 
                         </p:treeTable>
@@ -124,8 +192,8 @@
                                       filterBy="#{unidad.denominacionDir3}"
                                       filterFunction="#{viewOrganigramaDir3.filtroDir3Tree}"
                                       filterStyleClass="mt-2"
-                                      styleClass="w100 h35px #{unidad.estado.equals(TypeEstadoDir3.NUEVO) ? 'org-nuevo' :
-                                      unidad.estado.equals(TypeEstadoDir3.EXISTE_MODIFICADA) ? 'org-descr-nueva' : ''}">
+                                      styleClass="w100 h35px #{unidad.estado eq TypeEstadoDir3.NUEVO ? 'org-nuevo' :
+                                      unidad.estado eq TypeEstadoDir3.EXISTE_MODIFICADA ? 'org-descr-nueva' : ''}">
                                 <f:facet name="header"/>
                                 <h:outputText value="#{unidad.denominacionCooficialDir3}"/>
                             </p:column>
