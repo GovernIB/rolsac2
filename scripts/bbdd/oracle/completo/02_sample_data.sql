@@ -929,6 +929,7 @@ INSERT INTO RS2_CNFGLO(CFG_CODIGO, CFG_PROP,CFG_VALOR,CFG_DESCR,CFG_NOMOD) VALUE
 INSERT INTO RS2_CNFGLO(CFG_CODIGO, CFG_PROP,CFG_VALOR,CFG_DESCR,CFG_NOMOD) VALUES (RS2_CNFGLO_SEQ.NEXTVAL, 'pdu.urlServ', 'https://www.caib.es/seucaib/%s/200/persones/tramites/tramite/%d', 'Indica la url para abrir un procedimiento al enviarse a PDU', 1);
 INSERT INTO RS2_CNFGLO(CFG_CODIGO, CFG_PROP,CFG_VALOR,CFG_DESCR,CFG_NOMOD) VALUES (RS2_CNFGLO_SEQ.NEXTVAL, 'debug.activar', 'N','Para activar un modo debug en java y xhtml',0);
 INSERT INTO RS2_CNFGLO(CFG_CODIGO, CFG_PROP,CFG_VALOR,CFG_DESCR,CFG_NOMOD) VALUES (RS2_CNFGLO_SEQ.NEXTVAL, 'api.max.limit', '0','Límite máximo de elementos devueltos por la API interna. 0 = Sin límite',0);
+INSERT INTO RS2_CNFGLO(CFG_CODIGO, CFG_PROP,CFG_VALOR,CFG_DESCR,CFG_NOMOD) VALUES (RS2_CNFGLO_SEQ.NEXTVAL, 'modo.solo.consulta', 'false', 'Indica si los perfiles gestor y administrador de contenido solo acceden en modo consulta', 1);
 
 -- A1
 INSERT INTO RS2_CATPDU (CPDU_CODIGO, CPDU_IDENTIF, CPDU_CODENTI) VALUES (RS2_CATPDU_SEQ.NEXTVAL, 'A1',1);

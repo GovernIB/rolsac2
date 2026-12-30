@@ -166,7 +166,32 @@ Pàgina amb el llistat de procedimiento d'una unitat administrativa.
         </h:panelGroup>
     </ui:define>
     <ui:define name="content">
+        <style type="text/css">
+            /* Acciones: mismo tamano y separacion en Servicios y Procedimientos. */
+            .acciones-tabla-homogeneas {
+                display: flex;
+                flex-wrap: nowrap;
+                align-items: center;
+                gap: 4px;
+            }
+            .acciones-tabla-homogeneas .ui-button {
+                box-sizing: border-box;
+                flex: 0 0 40px;
+                width: 40px;
+                min-width: 40px;
+                height: 40px;
+                padding: 0;
+                margin: 0 !important;
+            }
+        </style>
         <h:form id="form">
+            <h:panelGroup id="avisoModoConsulta" layout="block">
+                <h:panelGroup rendered="#{estadoModoConsulta.escrituraRestringida}"
+                              layout="block" styleClass="alert alert-warning" role="alert">
+                    <h:outputText value="#{labels['modoConsulta.aviso']}"/>
+                </h:panelGroup>
+            </h:panelGroup>
+
 
             <script>
                 //<![CDATA[
@@ -665,9 +690,9 @@ Pàgina amb el llistat de procedimiento d'una unitat administrativa.
 
                 </p:column>
 
-                <p:column headerText="#{labels['dict.acciones']}" styleClass="w150px">
+                <p:column headerText="#{labels['dict.acciones']}" styleClass="w190px">
                     <f:facet name="header"/>
-                    <div class="d-flex flex-nowrap align-items-center">
+                    <div class="d-flex flex-nowrap align-items-center acciones-tabla-homogeneas">
                         <p:commandButton icon="pi pi-copy" title="#{labels['dict.clonar']}" styleClass="mr-1"
                                          rendered="#{viewServicios.mostrarClonar(servicio)}"
                                          actionListener="#{viewServicios.clonarServicio(servicio)}"
@@ -710,7 +735,8 @@ Pàgina amb el llistat de procedimiento d'una unitat administrativa.
                                          rendered="#{viewServicios.mostrarEditar(servicio) and servicio.codigoWFMod == null}"
                                          actionListener="#{viewServicios.editarServicioSinPreguntar(servicio.codigo, null, servicio.codigoWFPub, servicio.comun)}"
                                          process="@this" update="messages"
-                                         onstart="startCargando()" oncomplete="stopCargando()" pt:aria-label="#{labels['dict.editar']}">
+                                         onstart="startCargando()" oncomplete="stopCargando()" pt:aria-label="#{labels['dict.editar']}"
+                                         disabled="#{estadoModoConsulta.escrituraRestringida}">
                             <p:confirm header="#{labels['dict.aviso']}"
                                        message="#{labels['viewServicios.aviso.noExisteModif']}"
                                        icon="pi pi-exclamation-triangle"/>
@@ -738,7 +764,7 @@ Pàgina amb el llistat de procedimiento d'una unitat administrativa.
 
                 <p:rowExpansion rendered="#{servicio.tieneBorrador()}">
                     <ui:param name="borrador" value="#{viewServicios.getBorrador(servicio)}"/>
-                    <h:panelGrid columns="8"
+                    <h:panelGrid columns="6"
                                  styleClass="table table-sm table-bordered mb-0 table-row-expansion w-100 expansion-dblclick"
                                  style="table-layout:fixed; width:100%;"
                                  columnClasses="align-middle w290px bordeTabla2,
@@ -757,7 +783,7 @@ Pàgina amb el llistat de procedimiento d'una unitat administrativa.
                              <f:convertDateTime pattern="dd/MM/yyyy HH:mm"/>
                          </h:outputText>-->
                         <h:outputText value=""/>
-                        <h:panelGroup class="d-flex flex-nowrap align-items-center">
+                        <h:panelGroup class="d-flex flex-nowrap align-items-center acciones-tabla-homogeneas">
                             <p:commandButton icon="pi pi-eye" title="#{labels['dict.consultar']}"
                                              styleClass="mr-1 btnConsultarBorradorExpansion"
                                              rendered="#{viewServicios.mostrarConsultarBorrador(servicio) or (estadoModoConsulta.escrituraRestringida and viewServicios.mostrarEditarBorrador(servicio))}"

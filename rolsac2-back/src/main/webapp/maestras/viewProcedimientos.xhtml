@@ -169,6 +169,24 @@ PÃ gina amb el llistat de procedimiento d'una unitat administrativa.
         </h:panelGroup>
     </ui:define>
     <ui:define name="content">
+        <style type="text/css">
+            /* Acciones: mismo tamano y separacion en Servicios y Procedimientos. */
+            .acciones-tabla-homogeneas {
+                display: flex;
+                flex-wrap: nowrap;
+                align-items: center;
+                gap: 4px;
+            }
+            .acciones-tabla-homogeneas .ui-button {
+                box-sizing: border-box;
+                flex: 0 0 40px;
+                width: 40px;
+                min-width: 40px;
+                height: 40px;
+                padding: 0;
+                margin: 0 !important;
+            }
+        </style>
         <h:form id="form">
             <h:panelGroup id="avisoModoConsulta" layout="block">
                 <h:panelGroup
@@ -871,9 +889,9 @@ PÃ gina amb el llistat de procedimiento d'una unitat administrativa.
                     </p:commandLink>
 
                 </p:column>
-                <p:column headerText="#{labels['dict.acciones']}" styleClass="w150px">
+                <p:column headerText="#{labels['dict.acciones']}" styleClass="w190px">
                     <f:facet name="header"/>
-                    <div class="d-flex flex-nowrap align-items-center">
+                    <div class="d-flex flex-nowrap align-items-center acciones-tabla-homogeneas">
                         <p:commandButton icon="pi pi-copy" title="#{labels['dict.clonar']}" styleClass="mr-1"
                                          rendered="#{viewProcedimientos.mostrarClonar(procedimiento)}"
                                          actionListener="#{viewProcedimientos.clonarProcedimiento(procedimiento)}"
@@ -952,7 +970,7 @@ PÃ gina amb el llistat de procedimiento d'una unitat administrativa.
                               <f:convertDateTime pattern="dd/MM/yyyy HH:mm" />
                           </h:outputText>
                           <h:outputText value=""/>-->
-                        <h:panelGroup class="d-flex flex-nowrap align-items-center">
+                        <h:panelGroup class="d-flex flex-nowrap align-items-center acciones-tabla-homogeneas">
                             <p:commandButton icon="pi pi-eye" title="#{labels['dict.consultar']}"
                                              styleClass="mr-1 btnConsultarBorradorExpansion"
                                              rendered="#{viewProcedimientos.mostrarConsultarBorrador(procedimiento) or (estadoModoConsulta.escrituraRestringida and viewProcedimientos.mostrarEditarBorrador(procedimiento))}"

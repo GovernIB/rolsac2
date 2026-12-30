@@ -150,6 +150,13 @@ Pàgina amb el llistat de normativas
     </ui:define>
     <ui:define name="content">
         <h:form id="form">
+            <h:panelGroup id="avisoModoConsulta" layout="block">
+                <h:panelGroup rendered="#{estadoModoConsulta.escrituraRestringida}"
+                              layout="block" styleClass="alert alert-warning" role="alert">
+                    <h:outputText value="#{labels['modoConsulta.aviso']}"/>
+                </h:panelGroup>
+            </h:panelGroup>
+
           <script>
                 //<![CDATA[
                 function start() {
